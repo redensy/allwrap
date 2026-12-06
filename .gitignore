@@ -1,0 +1,28 @@
+# --- kişisel veri: ASLA repoya girmez ---
+.env
+data/
+cache/
+dist/
+app/data.js
+app/data.js.tmp
+app/data-ver.json
+duzeltmeler.txt
+*.part
+
+# geliştirme: kişisel test verisi ve çıktılar (repodaki anonim örnek: dev/sample/)
+dev/*
+!dev/sample/
+dev/sample/*
+!dev/sample/ornek-takeout.zip
+
+# eski prototip
+eski/
+
+# python / araçlar
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

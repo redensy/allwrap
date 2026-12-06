@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>allwrap · Müzik Geçmişim</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="ambient" aria-hidden="true"><div class="amb-img"></div><div class="amb-img next"></div></div>
+
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#/overview"><svg class="brand-mark" viewBox="0 0 72 56" aria-hidden="true"><defs><linearGradient id="bmg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="56"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs><g fill="none" stroke-linecap="round"><g stroke="currentColor" stroke-width="8"><circle cx="17" cy="39.5" r="9.5"/><path d="M26.5 32v17.5"/></g><g stroke="url(#bmg)" stroke-width="7"><path d="M18 17.5c16 0 26 11 26 34.5"/><path d="M18 4c25 0 40 17 40 48"/></g></g></svg><span class="brand-txt">wrap<b>.</b></span><span class="sr-only">allwrap</span></a>
+    <nav id="nav"></nav>
+    <div class="live job-card setup-only" id="jobCard" hidden role="status" aria-live="polite"></div>
+    <div class="live" id="liveCard" hidden><div class="live-h"><span class="live-dot"></span><span data-i="liveT"></span></div>
+      <a class="now-playing side" id="npSide" hidden></a>
+      <div class="live-rows" id="liveRows"></div>
+    </div>
+    <button class="story-cta" id="storyBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span data-i="playWrapped"></span></button>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="periods" id="periods" role="tablist"></div>
+      <div class="top-actions">
+        <div class="seg" id="sources"></div>
+        <button class="icon-btn" id="searchBtn" data-il="aSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button class="icon-btn lang" id="langBtn" data-il="aLang">EN</button>
+        <button class="icon-btn setup-only" id="setupBtn" aria-label="Ayarlar ve veri" title="Ayarlar ve veri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </header>
+    <div id="view" class="view"></div>
+  </main>
+</div>
+
+<nav class="tabbar" id="tabbar"></nav>
+<div class="sheet" id="moreSheet" hidden role="dialog" aria-modal="true"><nav class="sheet-box" id="moreGrid"></nav></div>
+
+<!-- Arama paleti -->
+<div class="palette" id="palette" hidden>
+  <div class="palette-box">
+    <input id="paletteInput" type="search" autocomplete="off" spellcheck="false" data-il="aSearch">
+    <div id="paletteRes" class="palette-res"></div>
+  </div>
+</div>
+
+<!-- Oynatıcı -->
+<div class="player" id="player" hidden>
+  <div class="player-frame" id="playerFrame"></div>
+  <div class="player-meta"><b id="playerTitle"></b><span id="playerArtist"></span></div>
+  <button class="icon-btn" id="playerClose" data-il="aClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<!-- Wrapped hikaye -->
+<div class="story" id="story" hidden>
+  <div class="story-stage" id="storyStage">
+    <div class="story-bars" id="storyBars"></div>
+    <div class="story-top">
+      <span class="story-brand"><span class="logo-inline" id="storyLogo">wrap<b>.</b><span class="sr-only">allwrap</span></span> <em id="storyYear"></em></span>
+      <div>
+        <button class="icon-btn ghost" id="storyMute" data-il="aMusic"></button>
+        <button class="icon-btn ghost" id="storyPause" data-il="aPause"></button>
+        <button class="icon-btn ghost" id="storyClose" data-il="aClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="story-slides" id="storySlides"></div>
+    <button class="story-nav prev" id="storyPrev" data-il="aPrev"></button>
+    <button class="story-nav next" id="storyNext" data-il="aNext"></button>
+  </div>
+  <div class="story-audio" id="storyAudio"></div>
+</div>
+
+<div class="range-pop" id="rangePop" hidden></div>
+<div class="info-pop" id="infoPop" role="dialog" hidden></div>
+<button class="live-fab" id="liveFab" hidden aria-haspopup="dialog" aria-expanded="false" data-il="liveT"></button>
+<div class="sheet" id="liveSheet" hidden role="dialog" aria-modal="true"><div class="sheet-box live-sheet" id="liveSheetBox"></div></div>
+<a class="now-playing mob" id="npMob" hidden></a>
+<div class="tooltip" id="tip" hidden></div>
+<div class="sheet setup-sheet setup-only" id="setupSheet" hidden role="dialog" aria-modal="true"><div class="setup-box" id="setupBox"></div></div>
+<div class="sheet con-sheet setup-only" id="conSheet" hidden role="dialog" aria-modal="true"></div>
+<div class="sheet fix-sheet setup-only" id="fixSheet" hidden role="dialog" aria-modal="true"></div>
+<button class="job-pill setup-only" id="jobPill" hidden></button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/views.js"></script>
+<script src="js/details.js"></script>
+<script src="js/story.js"></script>
+<script src="js/share.js"></script>
+<script src="js/video.js"></script>
+<script src="js/fixes.js"></script>
+<script src="js/setup.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

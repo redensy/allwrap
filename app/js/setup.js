@@ -1,0 +1,501 @@
+/* Kurulum ve ayarlar: API anahtarı, ListenBrainz kullanıcı adı, Takeout yükleme, arka plandaki veri işlemenin canlı durumu.
+   Sadece run.sh/run.bat sunucusunda çalışır (tek dosyalık paylaşım HTML'inde gizli). */
+'use strict';
+/* Salt okunur geliştirici konsolu: sunucunun /api/log çıktısını canlı gösterir. Komut çalıştırmaz. */
+const Con = (() => {
+  const $ = s => document.querySelector(s);
+  let last = 0, lines = [], timer = 0, follow = true, q = '', errs = false;
+  const ERR = /traceback|error|exception|hata|başarısız|failed|^\s*!|^\s+File "/i;
+  const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const tm = ts => new Date(ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const isErr = l => l[2] === 'err' || ERR.test(l[3]);
+  const cls = l => isErr(l) ? 'e' : /^\[(\d+\/\d+|\+)\]/.test(l[3]) ? 'h' : /✓|⇪|▶/.test(l[3]) ? 'ok' : '';
+  async function poll() {
+    clearTimeout(timer);
+    if ($('#conSheet').hidden) return;
+    try {
+      const r = await fetch('api/log?since=' + last, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        if (j.last < last) { lines = []; last = 0; return poll(); }  // sunucu yeniden başladı
+        last = j.last;
+        if (j.lines.length) { lines = lines.concat(j.lines).slice(-2000); draw(); }
+      }
+    } catch { /* sunucu kapalı */ }
+    timer = setTimeout(poll, document.hidden ? 5000 : 1000);
+  }
+  function draw() {
+    const out = $('#conOut'), ql = q.toLocaleLowerCase();
+    const shown = lines.filter(l => (!errs || isErr(l)) && (!ql || l[3].toLocaleLowerCase().includes(ql)));
+    out.innerHTML = shown.length ? shown.map(l => `<div class="cl ${cls(l)}"><time>${tm(l[1])}</time><span>${esc(l[3])}</span></div>`).join('')
+      : `<div class="cl none">${Setup.tx('empty')}</div>`;
+    $('#conCount').textContent = `${shown.length.toLocaleString()} / ${lines.length.toLocaleString()}`;
+    if (follow) out.scrollTop = out.scrollHeight;
+  }
+  function open() {
+    const sh = $('#conSheet'), tx = Setup.tx;
+    sh.innerHTML = `<div class="con-box"><div class="con-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/></svg>
+        <div><b>${tx('console')}</b><small>${tx('consoleD')}</small></div>
+        <input id="conQ" type="search" placeholder="${tx('filter')}" spellcheck="false" value="${esc(q)}">
+        <label class="con-tg"><input type="checkbox" id="conErr" ${errs ? 'checked' : ''}> ${tx('errorsOnly')}</label>
+        <label class="con-tg"><input type="checkbox" id="conFol" ${follow ? 'checked' : ''}> ${tx('follow')}</label>
+        <button class="btn sm glass" id="conCopy" type="button">${tx('copy')}</button>
+        <button class="icon-btn" id="conClose" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="con-out" id="conOut" tabindex="0"></div><div class="con-foot" id="conCount"></div></div>`;
+    sh.hidden = false;
+    $('#conClose').onclick = close;
+    $('#conQ').oninput = e => { q = e.target.value; draw(); };
+    $('#conErr').onchange = e => { errs = e.target.checked; draw(); };
+    $('#conFol').onchange = e => { follow = e.target.checked; draw(); };
+    $('#conOut').onscroll = e => {  // yukarı kaydırınca takip dursun, en alta inince devam etsin
+      const o = e.target, end = o.scrollTop + o.clientHeight >= o.scrollHeight - 6;
+      if (end !== follow) { follow = end; $('#conFol').checked = end; }
+    };
+    $('#conCopy').onclick = () => navigator.clipboard.writeText(lines.map(l => `${tm(l[1])}  ${l[3]}`).join('\n')).then(() => UI.toast(tx('copied')));
+    draw(); poll();
+  }
+  function close() { $('#conSheet').hidden = true; clearTimeout(timer); }
+  function init() {
+    $('#conSheet').onclick = e => { if (e.target.id === 'conSheet') close(); };
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('#conSheet').hidden) { e.stopImmediatePropagation(); close(); }
+      else if (e.key === '`' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#conSheet').hidden ? open() : close(); }
+    }, true);
+  }
+  return { open, init };
+})();
+
+const Setup = (() => {
+  const $ = s => document.querySelector(s);
+  const ON = /^https?:/.test(location.protocol);
+  const L = {
+    tr: {
+      welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
+      settings: 'Ayarlar ve veri', s1: 'Takeout dosyaları', s1d: 'takeout.google.com\'dan YouTube ve YouTube Music\'i seç, geçmiş biçimini <b>JSON</b> yap. İndirdiğin .zip dosyalarını olduğu gibi bırak. Spotify geçmişi (.json) de olur.',
+      drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
+      s2: 'YouTube API anahtarı', s2d: 'İsteğe bağlı. Normal YouTube\'da dinlediğin müzikleri ayırmak için. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
+      s3: 'ListenBrainz kullanıcı adı', s3d: 'İsteğe bağlı. Takeout\'tan sonraki dinlemeler ve "şu an çalıyor" için.',
+      keyPh: 'AIza…', saved: 'Kayıtlı', keyHint: 'kayıtlı anahtar ••••{k}', save: 'Kaydet', remove: 'Kaldır', checking: 'Kontrol ediliyor…',
+      keyOk: 'Anahtar çalışıyor, kaydedildi', keyRm: 'Anahtar kaldırıldı', lbOk: 'Kullanıcı adı kaydedildi',
+      process: 'Verileri işle', reprocess: 'Yeniden işle', processing: 'İşleniyor…', needFiles: 'Önce en az bir Takeout dosyası yükle',
+      done: 'Hazır', failed: 'Bir şeyler ters gitti', details: 'Ayrıntılar', uploading: 'Yükleniyor', upFail: 'Yüklenemedi',
+      remoteOnly: 'Ayarlar ve yükleme sadece allwrap\'in çalıştığı bilgisayardan yapılabilir.',
+      bgTitle: 'Veriler işleniyor', bgDone: 'Veriler güncellendi', reloadSoon: 'Yeni veri hazır, sayfa yenileniyor…',
+      firstHint: 'İlk işleme biraz sürebilir (video bilgileri, kapaklar). Sayfayı kapatabilirsin, arka planda devam eder.',
+      del: 'Sil', open: 'Uygulamayı aç',
+      console: 'Konsol', consoleD: 'Sunucunun çıktısı (salt okunur)', follow: 'Sona kaydır', filter: 'Filtrele…', empty: 'Henüz kayıt yok',
+      copy: 'Kopyala', copied: 'Kopyalandı', errorsOnly: 'Sadece hatalar',
+      phPreview: 'Ön izleme hazırlanıyor', phFull: 'Ayrıntılar tamamlanıyor', jobDone: 'Veriler güncel', jobFail: 'İşleme yarıda kaldı',
+      s4: 'Telefondan erişim', s4d: 'Açıkken aynı Wi-Fi\'deki telefon ve tabletlerden de girebilirsin. Ayarlar yine sadece bu bilgisayardan değişir.',
+      lanOn: 'Telefondan şu adresi aç:', lanOff: 'Kapalı: sadece bu bilgisayar.', lanBusy: 'Uygulanıyor…', copyUrl: 'Adresi kopyala',
+      needFirst: 'Önce bir Takeout dosyası ekle (4. adım).', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
+      starting: 'Başlatılıyor…', noListens: 'İşleme bitti ama dosyalarda dinleme bulunamadı. Doğru Takeout\'u mu yükledin? (YouTube ve YouTube Music, biçim JSON)',
+      failD: 'İşleme hata verdi. Ayrıntılar konsolda.', backSetup: 'Ayarlara dön', keyFirst: 'Anahtar doğrulanamadı. Düzelt ya da alanı boşalt.',
+      upTitle: 'Dosyalar yükleniyor', waitT: 'Müziğin hazırlanıyor', waitD: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir. İlerlemeyi soldaki karttan takip edebilirsin.',
+      waitDm: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir.',
+      startHint: 'Dosyaları seçince yükleme başlar ve ana sayfaya geçersin.',
+      showLog: 'Konsolu aç', previewNote: 'Şimdilik ön izleme: kapaklar ve bazı şarkılar birazdan gelecek.',
+    },
+    en: {
+      welcome: 'Welcome', welcomeD: 'Upload your listening history and allwrap does the rest. Everything stays on this computer.',
+      settings: 'Settings & data', s1: 'Takeout files', s1d: 'On takeout.google.com pick YouTube and YouTube Music and set the history format to <b>JSON</b>. Keep the downloaded .zip files as they are. Spotify history (.json) works too.',
+      drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
+      s2: 'YouTube API key', s2d: 'Optional. Used to tell music apart on regular YouTube. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
+      s3: 'ListenBrainz username', s3d: 'Optional. For listens after your Takeout and "now playing".',
+      keyPh: 'AIza…', saved: 'Saved', keyHint: 'saved key ••••{k}', save: 'Save', remove: 'Remove', checking: 'Checking…',
+      keyOk: 'Key works, saved', keyRm: 'Key removed', lbOk: 'Username saved',
+      process: 'Process data', reprocess: 'Process again', processing: 'Processing…', needFiles: 'Upload at least one Takeout file first',
+      done: 'Ready', failed: 'Something went wrong', details: 'Details', uploading: 'Uploading', upFail: 'Upload failed',
+      remoteOnly: 'Settings and uploads only work on the computer running allwrap.',
+      bgTitle: 'Processing data', bgDone: 'Data updated', reloadSoon: 'New data is ready, reloading…',
+      firstHint: 'The first run can take a while (video info, covers). You can close the page, it keeps going in the background.',
+      del: 'Delete', open: 'Open the app',
+      console: 'Console', consoleD: 'Server output (read-only)', follow: 'Follow', filter: 'Filter…', empty: 'Nothing logged yet',
+      copy: 'Copy', copied: 'Copied', errorsOnly: 'Errors only',
+      phPreview: 'Building a preview', phFull: 'Filling in the details', jobDone: 'Data is up to date', jobFail: 'Processing stopped',
+      s4: 'Access from phone', s4d: 'When on, phones and tablets on the same Wi-Fi can open it too. Settings still only change from this computer.',
+      lanOn: 'Open this address on your phone:', lanOff: 'Off: this computer only.', lanBusy: 'Applying…', copyUrl: 'Copy address',
+      needFirst: 'Add a Takeout file first (step 4).', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
+      starting: 'Starting…', noListens: 'Processing finished but no listens were found. Is it the right Takeout? (YouTube and YouTube Music, JSON format)',
+      failD: 'Processing failed. Details are in the console.', backSetup: 'Back to settings', keyFirst: 'Couldn\'t verify the key. Fix it or clear the field.',
+      upTitle: 'Uploading files', waitT: 'Getting your music ready', waitD: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow. Track progress in the card on the left.',
+      waitDm: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow.',
+      startHint: 'Uploading starts as soon as you pick files, and you\'ll go to the home page.',
+      showLog: 'Open console', previewNote: 'Preview for now: covers and some songs are on their way.',
+    },
+  };
+  const tx = (k, v) => { let s = (L[LANG] || L.en)[k] ?? L.tr[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+  const H = { 'X-Allwrap': '1' };
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+    .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; });
+
+  // mode: 'setup' (veri yok, karşılama ekranı) | 'wait' (veri yok ama işleniyor: ana sayfa düzeni) | 'app'
+  let st = null, baseVer = null, uploads = [], timer = 0, full = false, mode = 'app', logOpen = false, notified = false;
+  const upActive = () => uploads.some(u => u.state === 'up' || u.state === 'wait');
+
+  // ------------------------------------------------------------ durum yoklama
+  async function poll() {
+    clearTimeout(timer);
+    if (!document.hidden) {
+      try {
+        const r = await fetch('api/status', { cache: 'no-store' });
+        if (r.ok) { st = await r.json(); onStatus(); }
+      } catch { /* sunucu kapalı */ }
+    }
+    const fast = st && (st.running || upActive());
+    timer = setTimeout(poll, fast ? 1200 : full ? 4000 : doneAt ? 3000 : 12000);
+  }
+
+  const busy = () => upActive() || !$('#fixSheet').hidden || !$('#story').hidden || !$('#setupSheet').hidden || !$('#conSheet').hidden || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+  function onStatus() {
+    if (baseVer === null) baseVer = st.dataVer;
+    // yeni veri yazıldı (rapor ya da Shorts sonrası güncelleme) → yenile
+    const noData = !S || !S.n;
+    if (st.hasData && st.dataVer && (st.dataVer !== baseVer || noData)) {
+      if (noData && mode === 'wait' && !upActive()) return reload();  // ilk veri geldi → gerçek ana sayfa
+      if (!noData && !busy()) return reload();
+      if (!notified) { notified = true; UI.toast(tx('reloadSoon')); }
+    }
+    // sayfa işleme sürerken açıldıysa karşılama ekranı yerine doğrudan bekleme düzeni
+    if (first && mode === 'setup' && st.running && st.inputs) goWait();
+    first = false;
+    render();
+    pill();
+  }
+  let first = true;
+  function reload() { sessionStorage.scrollY = scrollY; location.reload(); }
+
+  // ------------------------------------------------------------ arka plan göstergesi
+  let doneAt = 0;
+  function pill() {
+    renderWait();
+    const p = $('#jobPill'), c = $('#jobCard');
+    if (!p || !c) return;
+    if (upActive()) return upCard(p, c);
+    const pct = st.prog ? Math.round(100 * st.prog.done / Math.max(1, st.prog.total)) : null;
+    const multi = st.phases && st.phases.length > 1, pi = multi ? st.phases.indexOf(st.phase) + 1 : 0;
+    const title = !st.running ? (st.ok ? tx('jobDone') : tx('jobFail')) : st.phase === 'preview' ? tx('phPreview') : multi ? tx('phFull') : tx('bgTitle');
+    // bitti → kart birkaç saniye "güncel" yazıp kaybolur; hata → konsol düğmesiyle kalır
+    if (st.running) doneAt = 0; else if (st.ok && !doneAt && st.finished) doneAt = Date.now();
+    const recent = st.finished && Date.now() / 1000 - st.finished < 600;
+    const showCard = mode !== 'setup' && (st.running || (st.ok === false && recent) || (doneAt && Date.now() - doneAt < 6000));
+    c.hidden = !showCard;
+    if (showCard) {
+      c.className = 'live job-card' + (st.running ? '' : st.ok ? ' ok' : ' fail');
+      c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${esc(title)}</span>${multi && st.running ? `<em class="jc-ph">${pi}/${st.phases.length}</em>` : ''}</div>`
+        + (st.running ? `<div class="jc-step">${esc(stepLabel() || tx('processing'))}</div>
+          <div class="jc-bar${pct == null ? ' indet' : ''}"><i style="width:${pct ?? 30}%"></i></div>
+          <div class="jc-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : st.phase === 'full' && S && multi ? tx('previewNote') : '&nbsp;'}</div>` : '')
+        + (st.ok === false ? `<button class="jc-btn" type="button" data-con>${tx('showLog')}</button>` : '');
+      const b = c.querySelector('[data-con]'); if (b) b.onclick = e => { e.stopPropagation(); Con.open(); };
+    }
+    // telefon: alttaki küçük gösterge (kenar çubuğu görünmüyor)
+    const showPill = st.running && mode !== 'setup' && $('#setupSheet').hidden;
+    p.hidden = !showPill;
+    if (showPill) p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${esc(title)}</b><small>${esc(stepLabel())}${pct != null ? ` · %${pct}` : ''}</small></span>`
+      + `<span class="jp-bar"><i style="width:${pct ?? 0}%"></i></span>`;
+  }
+  function upCard(p, c) {
+    const tot = uploads.reduce((a, u) => a + u.size, 0), got = uploads.reduce((a, u) => a + (u.state === 'ok' ? u.size : u.loaded), 0);
+    const cur = uploads.find(u => u.state === 'up') || uploads.find(u => u.state === 'wait');
+    const pct = Math.round(100 * got / Math.max(1, tot));
+    c.hidden = mode === 'setup'; c.className = 'live job-card';
+    c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${tx('upTitle')}</span>${uploads.length > 1 ? `<em class="jc-ph">${uploads.filter(u => u.state === 'ok').length + 1}/${uploads.length}</em>` : ''}</div>
+      <div class="jc-step">${esc(cur ? cur.name : '')}</div><div class="jc-bar"><i style="width:${pct}%"></i></div>
+      <div class="jc-sub">${mb(got)} / ${mb(tot)} · %${pct}</div>`;
+    p.hidden = mode === 'setup' || !$('#setupSheet').hidden;
+    p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${tx('upTitle')}</b><small>${esc(cur ? cur.name : '')} · %${pct}</small></span><span class="jp-bar"><i style="width:${pct}%"></i></span>`;
+  }
+  const stepLabel = () => {
+    if (st.prog) return st.prog.label;
+    return (st.step || '').replace(/^\[[^\]]*\]\s*/, '').replace(/\.\.\.$|…$/, '');
+  };
+
+  // ------------------------------------------------------------ panel
+  function shell(welcome) {
+    return `<div class="setup-head">
+        ${welcome ? `<div class="setup-brand">${$('.brand-mark') ? $('.brand-mark').outerHTML.replace(/bmg/g, 'bmg2') : ''}<span>wrap<b>.</b></span></div>` : ''}
+        <h1>${welcome ? tx('welcome') : tx('settings')}</h1>
+        ${welcome ? `<p>${tx('welcomeD')}</p>` : ''}
+        <button class="btn sm glass con-open" id="conOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/></svg>${tx('console')}</button>
+        ${welcome ? '' : `<button class="icon-btn" id="setupClose" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
+      </div>
+      <div id="setupRemote" class="setup-note" hidden>${tx('remoteOnly')}</div>
+      <section class="setup-step"><div class="sn">1</div><div class="sb">
+        <h3>${tx('s2')}</h3><p class="sd">${tx('s2d')}</p>
+        <form class="field" id="keyForm" autocomplete="off"><input id="keyIn" type="password" spellcheck="false" placeholder="${tx('keyPh')}">
+          <button class="btn sm" type="submit">${tx('save')}</button><button class="btn sm glass" type="button" id="keyRm" hidden>${tx('remove')}</button></form>
+        <div class="fmsg" id="keyMsg"></div>
+      </div></section>
+      <section class="setup-step"><div class="sn">2</div><div class="sb">
+        <h3>${tx('s3')}</h3><p class="sd">${tx('s3d')}</p>
+        <form class="field" id="lbForm" autocomplete="off"><input id="lbIn" type="text" spellcheck="false" placeholder="kullanici_adi">
+          <button class="btn sm" type="submit">${tx('save')}</button></form>
+        <div class="fmsg" id="lbMsg"></div>
+      </div></section>
+      <section class="setup-step"><div class="sn">3</div><div class="sb">
+        <div class="lan-row"><div><h3>${tx('s4')}</h3><p class="sd">${tx('s4d')}</p></div>
+          <label class="switch"><input type="checkbox" id="lanIn" role="switch"><span></span></label></div>
+        <div class="lan-url" id="lanUrl"></div>
+      </div></section>
+      <section class="setup-step"><div class="sn">4</div><div class="sb">
+        <h3>${tx('s1')}</h3><p class="sd">${tx('s1d')}</p>
+        <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept=".zip,.json,.csv" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <b id="dropT">${tx('drop')}</b><span>${tx('browse')} · .zip .json .csv</span></label>
+        <div class="files" id="files"></div>
+        ${welcome ? `<p class="sd start-hint">${tx('startHint')}</p>` : ''}
+      </div></section>
+      ${!welcome && S && S.n ? `<section class="setup-step"><div class="sn">5</div><div class="sb">
+        <div class="lan-row"><div><h3>${Fixes.tx('title')}</h3><p class="sd">${Fixes.tx('sub')}</p></div>
+          <button class="btn sm glass" type="button" id="fixOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('edit')}</button></div>
+      </div></section>` : ''}
+      <section class="setup-run" id="run">
+        <div class="run-top"><button class="btn" id="runBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4v16l13-8z"/></svg><span></span></button>
+          <div class="run-st"><b id="runStep"></b><small id="runSub"></small></div></div>
+        <div class="run-bar" id="runBar" hidden><i></i></div>
+        <details id="runLog" hidden><summary>${tx('details')}</summary><pre></pre></details>
+      </section>`;
+  }
+
+  let mounted = null;
+  function mount(box, welcome) {
+    box.innerHTML = shell(welcome);
+    mounted = box;
+    const drop = box.querySelector('#drop'), fileIn = box.querySelector('#fileIn');
+    fileIn.onchange = () => { addFiles(fileIn.files); fileIn.value = ''; };
+    let depth = 0;
+    drop.ondragenter = e => { e.preventDefault(); depth++; drop.classList.add('over'); box.querySelector('#dropT').textContent = tx('dropHere'); };
+    drop.ondragleave = () => { if (--depth <= 0) { depth = 0; drop.classList.remove('over'); box.querySelector('#dropT').textContent = tx('drop'); } };
+    drop.ondragover = e => e.preventDefault();
+    drop.ondrop = e => { e.preventDefault(); depth = 0; drop.classList.remove('over'); box.querySelector('#dropT').textContent = tx('drop'); addFiles(e.dataTransfer.files); };
+    box.querySelector('#keyForm').onsubmit = e => { e.preventDefault(); saveKey(box.querySelector('#keyIn').value.trim()); };
+    box.querySelector('#keyRm').onclick = () => saveKey('');
+    box.querySelector('#lbForm').onsubmit = e => { e.preventDefault(); saveLb(box.querySelector('#lbIn').value.trim()); };
+    box.querySelector('#runBtn').onclick = startBuild;
+    box.querySelector('#lanIn').onchange = e => setLan(e.target.checked);
+    box.querySelector('#runLog').ontoggle = e => { logOpen = e.target.open; };
+    const c = box.querySelector('#setupClose'); if (c) c.onclick = close;
+    box.querySelector('#conOpen').onclick = Con.open;
+    const fo = box.querySelector('#fixOpen'); if (fo) fo.onclick = () => { close(); Fixes.open(); };
+    filledLb = false;
+    render();
+  }
+
+  let filledLb = false;
+  function render() {
+    const b = mounted; if (!b || !st) return;
+    b.querySelector('#setupRemote').hidden = st.local;
+    b.querySelectorAll('input, button:not(#setupClose), .drop').forEach(el => el.classList.toggle('locked', !st.local));
+    // dosyalar: sunucudakiler + yüklenenler
+    const up = uploads.filter(u => u.state !== 'ok');
+    b.querySelector('#files').innerHTML = up.map(u => `<div class="file ${u.state}"><span class="fi">${u.name.endsWith('.zip') ? '🗜️' : '📄'}</span>
+        <span class="fn">${esc(u.name)}<small>${u.state === 'err' ? esc(u.err || tx('upFail')) : `${tx('uploading')} · ${mb(u.loaded)} / ${mb(u.size)}`}</small></span>
+        <span class="fbar"><i style="width:${Math.round(100 * u.loaded / Math.max(1, u.size))}%"></i></span></div>`).join('')
+      + st.files.map(f => `<div class="file"><span class="fi">${f.name.endsWith('.zip') ? '🗜️' : '📄'}</span><span class="fn">${esc(f.name)}<small>${mb(f.size)}</small></span>
+        ${st.local ? `<button class="fdel" data-del="${esc(f.name)}" title="${tx('del')}" aria-label="${tx('del')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ''}</div>`).join('');
+    b.querySelectorAll('[data-del]').forEach(x => x.onclick = async () => { if (!confirm(x.dataset.del + ' — ' + tx('del') + '?')) return; await post('api/delete', { name: x.dataset.del }).catch(e => UI.toast(e.message)); poll(); });
+    // ayarlar
+    const s = st.settings, ki = b.querySelector('#keyIn');
+    ki.placeholder = s.ytKey ? tx('keyHint', { k: s.ytKeyHint }) : tx('keyPh');
+    b.querySelector('#keyRm').hidden = !s.ytKey;
+    if (!filledLb) { b.querySelector('#lbIn').value = s.lbUser; filledLb = true; }
+    if (!lanBusy) {
+      b.querySelector('#lanIn').checked = s.lan;
+      b.querySelector('#lanUrl').innerHTML = s.lan
+        ? `<span>${tx('lanOn')}</span><code>${esc(s.lanUrl)}</code><button class="btn sm glass" type="button" id="lanCopy">${tx('copyUrl')}</button>`
+        : `<span>${tx('lanOff')}</span>`;
+      const cp = b.querySelector('#lanCopy');
+      if (cp) cp.onclick = () => navigator.clipboard.writeText(s.lanUrl).then(() => UI.toast(tx('copied')));
+    }
+    // çalıştır
+    const btn = b.querySelector('#runBtn'), stepEl = b.querySelector('#runStep'), sub = b.querySelector('#runSub');
+    btn.disabled = st.running || !st.local || !st.inputs || upActive();
+    btn.querySelector('span').textContent = st.running ? tx('processing') : st.hasData ? tx('reprocess') : tx('process');
+    btn.classList.toggle('glass', st.hasData && !st.running && mode === 'app');
+    const bar = b.querySelector('#runBar');
+    if (st.running) {
+      stepEl.textContent = stepLabel() || tx('processing');
+      const pct = st.prog ? Math.round(100 * st.prog.done / Math.max(1, st.prog.total)) : null;
+      sub.textContent = st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : (mode === 'setup' ? tx('firstHint') : '');
+      bar.hidden = false; bar.classList.toggle('indet', pct == null); bar.querySelector('i').style.width = (pct ?? 30) + '%';
+    } else {
+      bar.hidden = true;
+      stepEl.textContent = !st.inputs ? '' : st.ok === false ? tx('failed') : st.ok ? tx('done') : '';
+      if (!st.inputs) { sub.textContent = tx('needFirst'); return; }
+      sub.textContent = st.ok === false ? (st.log.filter(l => /error|hata|!|Traceback|bulunamad/i.test(l)).slice(-1)[0] || '') : '';
+    }
+    const lg = b.querySelector('#runLog');
+    lg.hidden = !st.log.length;
+    if (logOpen) lg.open = true;
+    const pre = lg.querySelector('pre'), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
+    pre.textContent = st.log.join('\n');
+    if (atEnd) pre.scrollTop = pre.scrollHeight;
+  }
+
+  // ------------------------------------------------------------ işlemler
+  function addFiles(list) {
+    if (st && !st.local) return;
+    const ok = [...list].filter(f => /\.(zip|json|csv)$/i.test(f.name));
+    if (!ok.length) return UI.toast('.zip / .json / .csv');
+    ok.forEach(f => uploads.push({ file: f, name: f.name, size: f.size, loaded: 0, state: 'wait' }));
+    render(); pill(); next();
+  }
+  // yazılıp "Kaydet"e basılmamış anahtar / kullanıcı adı: işlemeden önce kaydet (anahtar doğrulanmadan başlama)
+  async function saveInputs() {
+    if (!mounted) return true;
+    const ki = mounted.querySelector('#keyIn'), k = ki.value.trim(), u = mounted.querySelector('#lbIn').value.trim();
+    if (k) {
+      const m = mounted.querySelector('#keyMsg');
+      m.className = 'fmsg'; m.textContent = tx('checking');
+      try { await post('api/settings', { ytKey: k }); m.className = 'fmsg ok'; m.textContent = tx('keyOk'); ki.value = ''; }
+      catch (e) {
+        m.className = 'fmsg err'; m.textContent = e.message;
+        UI.toast(tx('keyFirst')); ki.scrollIntoView({ behavior: 'smooth', block: 'center' }); ki.focus();
+        return false;
+      }
+    }
+    if (st && u !== st.settings.lbUser) {
+      try { await post('api/settings', { lbUser: u }); } catch (e) { mounted.querySelector('#lbMsg').className = 'fmsg err'; mounted.querySelector('#lbMsg').textContent = e.message; return false; }
+    }
+    return true;
+  }
+  let uploading = false;
+  function next() {
+    if (uploading) return;
+    const u = uploads.find(x => x.state === 'wait');
+    if (!u) {
+      if (uploads.length && uploads.every(x => x.state !== 'wait' && x.state !== 'up')) {
+        const any = uploads.some(x => x.state === 'ok');
+        uploads = uploads.filter(x => x.state === 'err');
+        if (any) {  // kullanıcı ayarlarını bitirip kendisi başlatsın
+          UI.toast(tx('upDone'));
+          const rb = mounted?.querySelector('#runBtn'); if (rb) rb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      return;
+    }
+    uploading = true; u.state = 'up';
+    const x = new XMLHttpRequest();
+    x.open('POST', 'api/upload?name=' + encodeURIComponent(u.name));
+    x.setRequestHeader('X-Allwrap', '1');
+    x.upload.onprogress = e => { u.loaded = e.loaded; render(); if (st) pill(); };
+    x.onload = () => {
+      let j = {}; try { j = JSON.parse(x.responseText); } catch { /* */ }
+      if (x.status === 200) u.state = 'ok'; else { u.state = 'err'; u.err = j.error; }
+      done();
+    };
+    x.onerror = () => { u.state = 'err'; done(); };
+    const done = () => { uploading = false; poll().then(next); };
+    x.send(u.file);
+    poll();
+  }
+  async function saveKey(key) {
+    const m = mounted.querySelector('#keyMsg');
+    m.className = 'fmsg'; m.textContent = tx('checking');
+    try {
+      await post('api/settings', { ytKey: key });
+      m.className = 'fmsg ok'; m.textContent = key ? tx('keyOk') : tx('keyRm');
+      mounted.querySelector('#keyIn').value = '';
+    } catch (e) { m.className = 'fmsg err'; m.textContent = e.message; }
+    poll();
+  }
+  let lanBusy = false;
+  async function setLan(on) {
+    lanBusy = true;
+    mounted.querySelector('#lanUrl').innerHTML = `<span>${tx('lanBusy')}</span>`;
+    try { await post('api/settings', { lan: on }); } catch (e) { UI.toast(e.message); }
+    setTimeout(() => { lanBusy = false; poll(); }, 1200);  // sunucu yeniden bağlanırken kısa bekle
+  }
+  async function saveLb(user) {
+    const m = mounted.querySelector('#lbMsg');
+    try { await post('api/settings', { lbUser: user }); m.className = 'fmsg ok'; m.textContent = tx('lbOk'); }
+    catch (e) { m.className = 'fmsg err'; m.textContent = e.message; }
+    poll();
+  }
+  async function startBuild() {
+    if (upActive()) return UI.toast(tx('waitUpload'));
+    if (st && !st.inputs) return UI.toast(tx('needFirst'));
+    const btn = mounted?.querySelector('#runBtn');
+    if (btn) btn.disabled = true;
+    const ok = await saveInputs();
+    if (btn) btn.disabled = false;
+    if (!ok) return;
+    try { await post('api/build'); } catch (e) { return UI.toast(e.message); }
+    if (st) { st.running = true; st.step = tx('starting'); st.prog = null; st.ok = null; st.log = []; }  // sunucu yanıtını beklemeden göster
+    if (mode === 'setup') goWait();  // ana sayfa düzenine geç; ilerleme ortada ve kartta
+    else { pill(); render(); }
+    poll();
+  }
+
+  // ------------------------------------------------------------ bekleme düzeni (veri yok, işleniyor)
+  function goWait() {
+    if (mode === 'wait') return;
+    mode = 'wait'; mounted = null;
+    document.body.classList.remove('setup-full');
+    document.body.classList.add('waiting');
+    $('#view').innerHTML = `<section class="hero wait-hero"><div class="wait-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div><div class="eyebrow">allwrap</div><h1>${tx('waitT')}</h1><p class="wait-d">${tx(matchMedia('(max-width: 860px)').matches ? 'waitDm' : 'waitD')}</p><div class="wait-prog" id="waitProg"></div></div></section>
+      <div class="kpis">${'<div class="card skel"><i></i><b></b></div>'.repeat(4)}</div>
+      <div class="wait-grid">${[0, 1].map(() => `<div class="card skel-list">${'<div class="sk-row"><span></span><div><i></i><i></i></div></div>'.repeat(5)}</div>`).join('')}</div>`;
+    wireApp();
+    if (st) pill();
+  }
+  function renderWait() {
+    const w = mode === 'wait' && $('#waitProg'); if (!w || !st) return;
+    if (upActive()) { w.innerHTML = ''; return; }
+    if (st.running) {
+      const pct = st.prog ? Math.round(100 * st.prog.done / Math.max(1, st.prog.total)) : null;
+      const multi = st.phases && st.phases.length > 1;
+      w.innerHTML = `<div class="wp-top"><span class="jp-spin" aria-hidden="true"></span><b>${esc(stepLabel() || tx('starting'))}</b>
+          ${multi ? `<em>${st.phase === 'preview' ? tx('phPreview') : tx('phFull')} · ${st.phases.indexOf(st.phase) + 1}/${st.phases.length}</em>` : ''}</div>
+        <div class="run-bar${pct == null ? ' indet' : ''}"><i style="width:${pct ?? 30}%"></i></div>
+        <div class="wp-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : '&nbsp;'}</div>
+        <pre class="wp-log">${esc(st.log.slice(-3).join('\n'))}</pre>`;
+    } else if (st.ok === false || (st.ok && !st.hasData)) {
+      w.innerHTML = `<p class="wp-err">${st.ok === false ? tx('failD') : tx('noListens')}</p>
+        <div class="wp-act"><button class="btn sm" type="button" data-w="set">${tx('backSetup')}</button><button class="btn sm glass" type="button" data-w="con">${tx('showLog')}</button></div>`;
+      w.querySelector('[data-w=set]').onclick = () => { sessionStorage.removeItem('scrollY'); location.reload(); };
+      w.querySelector('[data-w=con]').onclick = () => Con.open();
+    }
+  }
+  let wired = false;
+  function wireApp() {
+    if (wired) return; wired = true;
+    $('#setupBtn').onclick = open;
+    $('#setupSheet').onclick = e => { if (e.target.id === 'setupSheet') close(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#setupSheet').hidden) close(); });
+    $('#jobPill').onclick = open;
+    $('#jobCard').onclick = open;
+    // sayfa her yerine dosya bırakılırsa ayarları açıp yükle
+    addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+    addEventListener('drop', e => { if (!e.dataTransfer.files.length || e.target.closest('#drop')) return; e.preventDefault(); if (mode !== 'setup') open(); addFiles(e.dataTransfer.files); });
+  }
+
+  // ------------------------------------------------------------ aç/kapa
+  function open() {
+    const sh = $('#setupSheet');
+    sh.hidden = false;
+    mount($('#setupBox'), false);
+    pill(); poll();
+  }
+  function close() { $('#setupSheet').hidden = true; mounted = null; if (st) pill(); }
+
+  function init() {
+    if (!ON) { document.querySelectorAll('.setup-only').forEach(e => e.remove()); return; }
+    Con.init();
+    Fixes.init();
+    full = !S || !S.n;
+    if (full) {
+      mode = 'setup';
+      document.body.classList.add('setup-full');
+      mount($('#view'), true);
+      if (new URLSearchParams(location.search).has('wait')) goWait();  // test: bekleme düzeni
+    } else wireApp();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+    poll();
+  }
+  return { init, open, tx };
+})();

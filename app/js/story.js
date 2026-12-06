@@ -1,0 +1,248 @@
+/* Wrapped hikaye modu: tam ekran, 9:16, otomatik ilerleyen slaytlar */
+'use strict';
+const Story = (() => {
+  const { esc, num, mins, cover, avatar, date, dayDate, monthName, periodLabel } = UI;
+  const $ = UI.$;
+  const DUR = 7500;
+  let slides = [], cur = 0, timer = null, start = 0, elapsed = 0, paused = false, muted = localStorage.getItem('storyMuted') === '1';
+  let musicVid = null;
+
+  const bgImg = src => src ? `<div class="sbg" style="background-image:url('${esc(src)}')"></div>` : '';
+  const blobs = (a, b) => `<div class="blob" style="width:60%;height:40%;left:-10%;top:5%;background:${a}"></div><div class="blob" style="width:70%;height:45%;right:-20%;bottom:0;background:${b};animation-delay:-4s"></div>`;
+  const ICON = {
+    pause: '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>', play: '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></svg>',
+    on: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+    off: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>',
+  };
+
+  function build(c) {
+    const tot = c.totals(), pv = c.prev(), r = c.records(), p = c.persona(), d = c.discoveries();
+    const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5);
+    const P = periodLabel(c.period), isAll = c.period === 'all';
+    const out = [];
+    const minutes = mins(tot.sec);
+    const yFrom = new Date(S.minTs * 1000).getUTCFullYear(), yTo = new Date(S.maxTs * 1000).getUTCFullYear();
+
+    out.push({ cls: 'grad1', html: `${blobs('#ffb547', '#338ced')}
+      <div class="kick anim d1">${isAll ? t('allTime') : ''}</div>
+      <div class="huge anim d2 pop" style="margin:10px 0 24px;${isAll ? 'font-size:clamp(40px,8cqh,90px)' : ''}">${isAll ? `${yFrom}<br>${yTo}` : esc(c.period)}</div>
+      <div class="big anim d3" style="font-size:clamp(34px,8cqh,72px)">${t('storyIntro')}</div>
+      <div class="lead anim d4" style="margin-top:14px">${t(isAll ? 'storyIntro2All' : 'storyIntro2')}</div>` });
+
+    let cmp = '';
+    if (pv) { const ch = tot.sec / Math.max(1, pv.totals().sec) - 1; cmp = t(ch >= 0 ? 'vsPrevUp' : 'vsPrevDown', { p: num(Math.abs(ch) * 100) }); }
+    out.push({ cls: 'grad2', html: `${blobs('#7c5cff', '#00b3a4')}
+      <div class="kick anim d1">${isAll ? t('storyMinutesAll') : t('storyMinutes')}</div>
+      <div class="huge anim d2" style="margin:18px 0 6px;--len:${num(minutes).length}"><span class="countup" data-to="${minutes}">0</span></div>
+      <div class="big anim d2" style="font-size:clamp(28px,6cqh,56px)">${t('minutes')}</div>
+      <div class="lead anim d3" style="margin-top:22px">${t('storyDaysEq', { d: num(tot.sec / 86400, 1) })}</div>
+      ${cmp ? `<div class="lead anim d4" style="margin-top:8px;opacity:.8">${cmp}</div>` : ''}
+      <div class="lead anim d5" style="margin-top:22px;opacity:.75">${num(tot.plays)} ${t('plays')} · ${num(tot.tracks)} ${t('uniqueTracks').toLowerCase()} · ${num(tot.artists)} ${t('uniqueArtists').toLowerCase()}</div>` });
+
+    if (r.first) out.push({ bg: UI.trackImg(r.first.id, 600).src, html: `
+      <div class="kick anim d1">${t('storyFirst')}</div>
+      ${cover('track', r.first.id, 600).replace('class="cover"', 'class="cover s-cover anim d2"')}
+      <div class="big anim d3" style="font-size:clamp(28px,6cqh,52px)">${esc(S.T[r.first.id][0])}</div>
+      <div class="lead anim d4">${esc(S.A[S.T[r.first.id][1][0]][0])} · ${date(r.first.ts, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</div>` });
+
+    const emoji = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' }[p.top];
+    out.push({ cls: 'grad5', html: `${blobs('#ff4f7b', '#7c5cff')}
+      <div class="kick anim d1">${t('persona')}</div>
+      <div class="anim d2 pop" style="font-size:clamp(70px,14cqh,130px);margin:14px 0">${emoji}</div>
+      <div class="big anim d2" style="font-size:clamp(34px,7cqh,64px)">${t('p_' + p.top)}</div>
+      <div class="lead anim d3" style="margin-top:12px">${t('pd_' + p.top)}</div>
+      <div class="clock24 anim d4" data-clock="1"></div>
+      <div class="lead anim d5" style="text-align:center">${t('peakHour', { h: String(p.peak).padStart(2, '0') + ':00' })}</div>` });
+
+    if (d.artists.length && !isAll) {
+      const na = d.artists[0];
+      out.push({ cls: 'grad4', html: `${blobs('#10b981', '#ffb547')}
+        <div class="kick anim d1">${t('storyDisc')}</div>
+        <div class="huge anim d2" style="margin:14px 0;--len:${num(d.artists.length).length}"><span class="countup" data-to="${d.artists.length}">0</span></div>
+        <div class="lead anim d2">${t('storyDiscD', { n: num(d.artists.length) })}</div>
+        ${avatar(na.id, 500, '').replace('class="avatar"', 'class="avatar anim d3" style="width:44%;align-self:center;margin:26px 0 14px;box-shadow:0 20px 60px rgba(0,0,0,.5)"')}
+        <div class="lead anim d4" style="text-align:center">${t('storyDiscTop', { a: `<b>${esc(S.A[na.id][0])}</b>` })}</div>` });
+    }
+
+    if (topA[0]) {
+      const a = topA[0];
+      out.push({ bg: UI.artistImg(a.id, 600).src || UI.trackImg(topT[0]?.id, 600).src, html: `
+        <div class="kick anim d1">${t('storyTopArtist')}</div>
+        ${avatar(a.id, 700).replace('class="avatar"', 'class="avatar s-avatar anim d2 pop"')}
+        <div class="big anim d3" style="text-align:center">${esc(S.A[a.id][0])}</div>
+        <div class="lead anim d4" style="text-align:center;margin-top:10px">${t('storyTopArtistD', { n: num(a.plays), h: num(a.sec / 3600, 1) })}</div>` });
+      out.push({ cls: 'grad3', html: `${blobs('#ff4f7b', '#ffb547')}
+        <div class="big anim d1" style="font-size:clamp(30px,6cqh,56px)">${t('storyTop5A')}</div>
+        <div class="s-list">${topA.map((x, i) => `<div class="s-item anim d${Math.min(5, i + 1)}"><span class="n">${i + 1}</span>${avatar(x.id, 200)}
+          <div style="min-width:0"><div class="t">${esc(S.A[x.id][0])}</div><div class="s">${num(x.plays)} ${t('plays')}</div></div></div>`).join('')}</div>` });
+    }
+
+    if (topT[0]) {
+      const x = topT[0];
+      out.push({ bg: UI.trackImg(x.id, 600).src, music: true, html: `
+        <div class="kick anim d1">${t('storyTopSong')}</div>
+        ${cover('track', x.id, 700).replace('class="cover"', 'class="cover s-cover anim d2 pop"')}
+        <div class="big anim d3" style="font-size:clamp(30px,6.5cqh,60px)">${esc(S.T[x.id][0])}</div>
+        <div class="lead anim d4">${esc(S.T[x.id][1].map(a => S.A[a][0]).join(', '))}</div>
+        <div class="lead anim d5" style="margin-top:10px;opacity:.8">${t('storyTopSongD', { n: num(x.plays) })}</div>` });
+      out.push({ cls: 'grad2', html: `${blobs('#338ced', '#db2777')}
+        <div class="big anim d1" style="font-size:clamp(30px,6cqh,56px)">${t('storyTop5T')}</div>
+        <div class="s-list">${topT.map((y, i) => `<div class="s-item anim d${Math.min(5, i + 1)}"><span class="n">${i + 1}</span>${cover('track', y.id, 200)}
+          <div style="min-width:0"><div class="t">${esc(S.T[y.id][0])}</div><div class="s">${esc(S.A[S.T[y.id][1][0]][0])} · ${num(y.plays)}</div></div></div>`).join('')}</div>` });
+    }
+
+    if (r.obs && r.obs.id !== topT[0]?.id) out.push({ bg: UI.trackImg(r.obs.id, 600).src, html: `
+      <div class="kick anim d1">${t('storyObs')}</div>
+      ${cover('track', r.obs.id, 600).replace('class="cover"', 'class="cover s-cover anim d2 pop"')}
+      <div class="big anim d3" style="font-size:clamp(28px,6cqh,52px)">${esc(S.T[r.obs.id][0])}</div>
+      <div class="lead anim d4">${t('obsessionV', { n: r.obs.count })} · ${date(r.obs.from, { day: 'numeric', month: 'long' })}</div>` });
+
+    if (r.bigDay) out.push({ cls: 'grad6', html: `${blobs('#ff4f7b', '#338ced')}
+      <div class="kick anim d1">${t('storyBigDay')}</div>
+      <div class="big anim d2" style="margin:16px 0;font-size:clamp(34px,7cqh,64px)">${dayDate(r.bigDay.d)}</div>
+      <div class="lead anim d3">${t('storyBigDayD', { m: num(mins(r.bigDay.sec)) })}</div>
+      ${r.streak.len > 2 ? `<div style="margin-top:50px" class="anim d4"><div class="kick">${t('storyStreak')}</div>
+        <div class="huge" style="margin:10px 0"><span class="countup" data-to="${r.streak.len}">0</span></div>
+        <div class="lead">${t('storyStreakD', { n: r.streak.len })}</div></div>` : ''}` });
+
+    // tüm zamanlar: yıl yıl bir numaralar + en sadık sanatçı
+    if (isAll && S.years.length > 1) {
+      const rows = S.years.map(y => {
+        const yc = S.ctx(String(y), c.mask);
+        if (yc.empty) return null;
+        const ta = yc.top('artist', 'plays', 1)[0], tt = yc.top('track', 'plays', 1)[0];
+        return ta && tt ? { y, ta: ta.id, tt: tt.id, min: mins(yc.totals().sec) } : null;
+      }).filter(Boolean).slice(0, 6);
+      out.push({ cls: 'grad4', html: `${blobs('#10b981', '#338ced')}
+        <div class="big anim d1" style="font-size:clamp(28px,5.5cqh,52px)">${t('yearsRecap')}</div>
+        <div class="lead anim d1" style="opacity:.8">${t('yearsRecapD')}</div>
+        <div class="s-list">${rows.map((r, i) => `<div class="s-item anim d${Math.min(5, i + 1)}" style="grid-template-columns:70px 56px minmax(0,1fr)">
+          <span class="n" style="font-size:20px">${r.y}</span>${cover('track', r.tt, 200)}
+          <div style="min-width:0"><div class="t">${esc(S.T[r.tt][0])}</div><div class="s">${UI.ico('artist')}${esc(S.A[r.ta][0])} · ${num(r.min)} ${t('minShort')}</div></div></div>`).join('')}</div>` });
+      const loyal = S.loyal(c.mask);
+      if (loyal.length) out.push({ bg: UI.artistImg(loyal[0], 600).src, html: `
+        <div class="kick anim d1">${t('loyalArtist')}</div>
+        ${avatar(loyal[0], 700).replace('class="avatar"', 'class="avatar s-avatar anim d2 pop"')}
+        <div class="big anim d3" style="text-align:center">${esc(S.A[loyal[0]][0])}</div>
+        <div class="lead anim d4" style="text-align:center;margin-top:10px">${t('loyalArtistD', { n: S.years.filter(y => !S.ctx(String(y), c.mask).empty).length })}</div>` });
+    }
+
+    const ms = c.monthly().filter(m => m.plays && m.topTrack >= 0).slice(-12);
+    if (ms.length >= 3 && !isAll) out.push({ cls: 'grad1', html: `${blobs('#7c5cff', '#ffb547')}
+      <div class="big anim d1" style="font-size:clamp(26px,5cqh,46px);margin-bottom:16px">${t('storyMonths')}</div>
+      <div class="anim d2" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px">${ms.map(m => `<div style="min-width:0">
+        ${cover('track', m.topTrack, 240)}<div style="font:700 11px var(--display);margin-top:5px;text-transform:uppercase;letter-spacing:.06em;opacity:.8">${monthName(m.m)}${isAll ? ' ' + String(m.y).slice(2) : ''}</div>
+        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.T[m.topTrack][0])}</div></div>`).join('')}</div>` });
+
+    out.push({ bg: UI.artistImg(topA[0]?.id, 600).src, summary: true, html: `
+      <div class="kick anim d1" style="text-align:center">${UI.logoHtml()} ${esc(P)}</div>
+      ${topA[0] ? avatar(topA[0].id, 500).replace('class="avatar"', 'class="avatar anim d1" style="width:38%;align-self:center;margin:16px 0 4px;box-shadow:0 20px 60px rgba(0,0,0,.5)"') : ''}
+      <div class="s-summary anim d2">
+        <div><h5>${t('topArtists')}</h5><ol>${topA.map((x, i) => `<li>${i + 1}. ${esc(S.A[x.id][0])}</li>`).join('')}</ol></div>
+        <div><h5>${t('topTracks')}</h5><ol>${topT.map((x, i) => `<li>${i + 1}. ${esc(S.T[x.id][0])}</li>`).join('')}</ol></div>
+        <div><h5>${t('minutesC')}</h5><div class="sv">${num(minutes)}</div></div>
+        <div><h5>${t('persona')}</h5><div class="sv" style="font-size:20px">${t('p_' + p.top)}</div></div>
+      </div>
+      <div class="s-actions anim d3"><button class="btn" onclick="Share.summary()">${t('downloadCard')}</button>
+        <button class="btn glass" onclick="Story.close();Video.record()">🎬 ${t('downloadVideo')}</button>
+        <button class="btn glass" onclick="Story.go(0)" aria-label="${t('aReplay')}" title="${t('aReplay')}">↺</button></div>` });
+    return out;
+  }
+
+  function render() {
+    $('#storySlides').innerHTML = slides.map((s, i) => `<div class="slide ${s.cls || ''}" data-i="${i}">${bgImg(s.bg)}${s.html}</div>`).join('');
+    $('#storyBars').innerHTML = slides.map(() => '<i><b></b></i>').join('');
+  }
+
+  function countUp(el) {
+    const to = +el.dataset.to, t0 = performance.now(), D = 1600;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = num(Math.round(to * e));
+      if (k < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function go(i) {
+    if (i < 0) i = 0;
+    if (i >= slides.length) { close(); return; }
+    cur = i; elapsed = 0; start = performance.now();
+    document.querySelectorAll('#storySlides .slide').forEach((el, k) => el.classList.toggle('on', k === i));
+    document.querySelectorAll('#storyBars i').forEach((el, k) => { el.classList.toggle('done', k < i); el.querySelector('b').style.width = k < i ? '100%' : '0'; });
+    const el = document.querySelector(`#storySlides .slide[data-i="${i}"]`);
+    el.querySelectorAll('.countup').forEach(countUp);
+    const ck = el.querySelector('[data-clock]');
+    if (ck && !ck.firstChild) Charts.clock(ck, App.ctx().hours(), { size: 260, color: '#fff', labels: true });
+  }
+  function tick(now) {
+    if (!timer) return;
+    if (!paused) {
+      elapsed += now - start;
+      const bar = document.querySelectorAll('#storyBars i b')[cur];
+      if (bar) bar.style.width = Math.min(100, (elapsed / DUR) * 100) + '%';
+      if (elapsed >= DUR && !slides[cur].summary) go(cur + 1);
+    }
+    start = now;
+    timer = requestAnimationFrame(tick);
+  }
+
+  function setMusic() {
+    $('#storyMute').innerHTML = muted ? ICON.off : ICON.on;
+    $('#storyMute').title = muted ? t('musicOff') : t('musicOn');
+    $('#storyAudio').innerHTML = !muted && musicVid
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${musicVid}?autoplay=1&start=30&controls=0&loop=1&playlist=${musicVid}" allow="autoplay"></iframe>` : '';
+  }
+  function setPaused(v) { paused = v; $('#storyPause').innerHTML = paused ? ICON.play : ICON.pause; }
+
+  function open() {
+    const c = App.ctx();
+    if (c.empty) return;
+    UI.stopPlayer();
+    slides = build(c);
+    const top = c.top('track', 'plays', 1)[0];
+    musicVid = top && /^[\w-]{11}$/.test(S.T[top.id][4] || "") ? S.T[top.id][4] : null;
+    $('#storyYear').textContent = periodLabel(c.period);
+    render();
+    $('#story').hidden = false;
+    document.body.style.overflow = 'hidden';
+    setPaused(false); setMusic();
+    go(0);
+    cancelAnimationFrame(timer); timer = requestAnimationFrame(tick);
+  }
+  function close() {
+    $('#story').hidden = true; $('#storyAudio').innerHTML = '';
+    document.body.style.overflow = '';
+    cancelAnimationFrame(timer); timer = null;
+  }
+
+  function init() {
+    $("#storyLogo").insertAdjacentHTML("afterbegin", UI.logoMark("lm"));  // hikaye üstündeki logo
+    $('#storyClose').onclick = close;
+    $('#storyPrev').onclick = () => go(cur - 1);
+    $('#storyNext').onclick = () => go(cur + 1);
+    $('#storyPause').onclick = () => setPaused(!paused);
+    $('#storyMute').onclick = () => { muted = !muted; localStorage.setItem('storyMuted', muted ? '1' : '0'); setMusic(); };
+    // basılı tutunca duraklat
+    let hold;
+    $('#storyStage').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = setTimeout(() => setPaused(true), 220); });
+    $('#storyStage').addEventListener('pointerup', () => { clearTimeout(hold); if (paused && !$('#storyPause').matches(':hover')) setPaused(false); });
+    document.addEventListener('keydown', e => {
+      if ($('#story').hidden) return;
+      if (e.key === 'ArrowRight') go(cur + 1);
+      else if (e.key === 'ArrowLeft') go(cur - 1);
+      else if (e.key === 'Escape') close();
+      else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+    });
+    // kaydırma (mobil)
+    let sx = null;
+    $('#storyStage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    $('#storyStage').addEventListener('touchend', e => {
+      if (sx == null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+    });
+  }
+
+  return { open, close, go, init };
+})();

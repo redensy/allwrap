@@ -1,0 +1,268 @@
+/* Ortak arayüz yardımcıları: biçimlendirme, kapaklar, satırlar, tooltip, oynatıcı, renk çıkarma */
+'use strict';
+const UI = (() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LAZY = /eager/.test(location.search) ? '' : ' loading="lazy"';
+  const locale = () => (LANG === 'tr' ? 'tr-TR' : 'en-US');
+  const num = (v, d = 0) => (v ?? 0).toLocaleString(locale(), { maximumFractionDigits: d, minimumFractionDigits: d });
+  const compact = v => v >= 10000 ? new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(v) : num(v);
+  const mins = sec => Math.round(sec / 60);
+  const hrs = sec => sec / 3600;
+  const pct = (v, d = 0) => num(v * 100, d);
+  // Tek ikon seti: yan panel, satırlar, ipuçları, hikaye — şarkı/sanatçı/albüm her yerde aynı sembol
+  const ICONS = {
+    overview: '<path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/>',
+    tracks: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M9 18V5l12-2v13"/>',
+    artists: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    albums: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+    habits: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    discover: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    timeline: '<path d="M3 6h18M3 12h12M3 18h7"/>',
+    youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
+    lists: '<path d="M4 6h11M4 12h11M4 18h7"/><path d="M18 14v6l4-3z"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  };
+  ICONS.history = '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>';
+  ICONS.calendar = '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+  // (i) açıklama butonu: i18n'de i_<key> varsa gösterilir; metin bizim i18n'imizden gelir (+ isteğe bağlı ek HTML)
+  const info = (key, extra = '') => {
+    const s = I18N[LANG]['i_' + key] ?? I18N.tr['i_' + key];
+    if (!s && !extra) return '';
+    const body = `<p>${esc(s || '')}</p>${extra}`;
+    return `<span class="info-btn" role="button" tabindex="0" aria-label="${esc(t('aInfo'))}" aria-haspopup="dialog" data-tip="${esc(body)}">i</span>`;
+  };
+  // allwrap logosu: küçük kalın "a" + üstüne iki yay ("ll"), yanında "wrap." — wrap'ın x-yüksekliği yaylarla aynı
+  let logoN = 0;
+  const logoMark = (cls = 'brand-mark') => { const id = 'lg' + (logoN++);
+    return `<svg class="${cls}" viewBox="0 0 72 56" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="56"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs><g fill="none" stroke-linecap="round"><g stroke="currentColor" stroke-width="8"><circle cx="17" cy="39.5" r="9.5"/><path d="M26.5 32v17.5"/></g><g stroke="url(#${id})" stroke-width="7"><path d="M18 17.5c16 0 26 11 26 34.5"/><path d="M18 4c25 0 40 17 40 48"/></g></g></svg>`; };
+  const logoHtml = () => `<span class="logo-inline">${logoMark('lm')}wrap<b>.</b><span class="sr-only">allwrap</span></span>`;
+  // canvas'a çiz (paylaşım görseli / video): X = sol kenar, Y = yazı tabanı, fs = "wrap" punto. Toplam genişliği döndürür.
+  const MARK_A = new Path2D('M26.5 32v17.5'), MARK_O = new Path2D(), MARK_L1 = new Path2D('M18 17.5c16 0 26 11 26 34.5'), MARK_L2 = new Path2D('M18 4c25 0 40 17 40 48');
+  MARK_O.arc(17, 39.5, 9.5, 0, Math.PI * 2);
+  function drawLogo(x, X, Y, fs) {
+    const h = fs * .648, k = h / 56;
+    x.save(); x.translate(X, Y - h); x.scale(k, k); x.lineCap = 'round';
+    x.strokeStyle = '#fff'; x.lineWidth = 8; x.stroke(MARK_O); x.stroke(MARK_A);
+    const g = x.createLinearGradient(0, 0, 64, 56); g.addColorStop(0, '#ff4f7b'); g.addColorStop(1, '#ffb547');
+    x.strokeStyle = g; x.lineWidth = 7; x.stroke(MARK_L1); x.stroke(MARK_L2);
+    x.restore();
+    x.save(); x.font = `800 ${fs}px Unbounded`; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    if ('letterSpacing' in x) x.letterSpacing = `${-.04 * fs}px`;
+    const tx = X + fs * .893; x.fillStyle = '#fff'; x.fillText('wrap', tx, Y);
+    const w = x.measureText('wrap').width; x.fillStyle = '#ff4f7b'; x.fillText('.', tx + w, Y);
+    const total = tx + w + x.measureText('.').width - X; x.restore();
+    return total;
+  }
+  const KIND_ICON = { artist: 'artists', track: 'tracks', album: 'albums' };
+  const ico = kind => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[KIND_ICON[kind] || kind]}</svg>`;
+  // favoriler: başta ortak yıldız, altında her biri kendi satırında (sanatçı / şarkı)
+  const favLines = lines => `<div class="favs"><span class="fav-star" aria-hidden="true">★</span><div class="fav-l">${lines.filter(l => l && l.text != null)
+    .map(l => `<div class="fl">${ico(l.kind)}<span>${esc(l.text)}</span></div>`).join('')}</div></div>`;
+  const dur = sec => {
+    sec = Math.round(sec);
+    if (sec < 3600) return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return `${h} ${t('hourShort')} ${m} ${t('minShort')}`;
+  };
+  const date = (ts, opts = { day: 'numeric', month: 'long', year: 'numeric' }) =>
+    new Date(ts * 1000).toLocaleDateString(locale(), { ...opts, timeZone: 'UTC' });
+  const dayDate = d => date(d * 86400);
+  const monthName = (m, long) => t(long ? 'monthsLong' : 'months').split(',')[m];
+  const periodLabel = p => {
+    if (p === 'all') return t('allTime');
+    if (S.isRange(p)) {
+      const [f, tt] = S.periodRange(p), o = { day: 'numeric', month: 'short', year: 'numeric' };
+      return `${date(f, o)} – ${date(tt - 86400, o)}`;
+    }
+    return p;
+  };
+
+  // --------------------------------------------------- görseller
+  const COLORS = ['#ff4f7b', '#7c5cff', '#ffb547', '#00b3a4', '#338ced', '#e76624', '#db2777', '#10b981'];
+  const hashColor = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
+  const initials = s => String(s || '?').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '♪';
+
+  // Kapak URL'si: googleusercontent → istenen boy; yoksa YouTube küçük resmi (kırpılarak)
+  function trackImg(id, size = 300) {
+    const tr = S.T[id];
+    if (!tr) return { src: '' };
+    const img = tr[5], vid = tr[4];
+    if (img && /googleusercontent|ggpht/.test(img)) return { src: `${img}=w${size}-h${size}-l90-rj` };
+    if (img) return { src: img };
+    if (vid) {
+      if (size <= 180) return { src: `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` };
+      return { src: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`, ytq: true };
+    }
+    return { src: '' };
+  }
+  function albumImg(id, size = 300) {
+    const al = S.AL[id];
+    if (!al) return { src: '' };
+    if (al[2] && /googleusercontent|ggpht/.test(al[2])) return { src: `${al[2]}=w${size}-h${size}-l90-rj` };
+    if (al[2]) return { src: al[2] };
+    const tid = S.T.findIndex(t => t[2] === id);
+    return tid >= 0 ? trackImg(tid, size) : { src: '' };
+  }
+  function artistImg(id, size = 300) {
+    const a = S.A[id];
+    if (a && a[1]) return { src: `${a[1]}=s${size}-c-k-c0x00ffffff-no-rj` };
+    return { src: '' };
+  }
+  function imgTag(o, alt) {
+    if (!o.src) return '';
+    return `<img src="${esc(o.src)}" alt=""${LAZY} decoding="async" crossorigin="anonymous"${o.ytq ? ' class="ytq"' : ''} onerror="UI.imgErr(this)">`;
+  }
+  function imgErr(el) {
+    // hq720/maxres yoksa düşük çözünürlüğe in, o da yoksa yer tutucu
+    const src = el.getAttribute('src');
+    if (/hqdefault/.test(src)) { el.src = src.replace('hqdefault', 'mqdefault'); el.classList.remove('ytq'); return; }
+    // Google çok sayıda görsel birden istenince geçici 429 verebiliyor: bir kez, biraz bekleyip tekrar dene
+    if (/googleusercontent|ggpht/.test(src) && !el.dataset.retry) {
+      el.dataset.retry = 1;
+      setTimeout(() => { el.src = src + (src.includes('?') ? '&' : '?') + 'r=1'; }, 1500 + Math.random() * 2500);
+      return;
+    }
+    el.remove();
+  }
+  const ph = (name) => `<div class="ph" style="background:linear-gradient(135deg, ${hashColor(name)}, #1b1b24)">${esc(initials(name))}</div>`;
+  function cover(kind, id, size = 300, extra = '') {
+    const name = kind === 'track' ? S.T[id]?.[0] : S.AL[id]?.[0];
+    const o = kind === 'track' ? trackImg(id, size) : albumImg(id, size);
+    return `<div class="cover" ${extra}>${ph(name)}${imgTag(o, name)}</div>`;
+  }
+  function avatar(id, size = 300, extra = '') {
+    const name = S.A[id]?.[0];
+    return `<div class="avatar" ${extra}>${ph(name)}${imgTag(artistImg(id, size), name)}</div>`;
+  }
+  // iç içe <a> geçersiz olduğu için span + global tıklama yakalayıcı (app.js) kullanılır
+  const artistLinks = (ids, max = 3) => ids.slice(0, max).map(a => `<span class="alink" role="link" tabindex="0" data-href="#/artist/${a}">${esc(S.A[a][0])}</span>`).join(', ');
+  const href = (kind, id) => `#/${kind}/${id}`;
+
+  // --------------------------------------------------- bileşenler
+  function row({ kind, id, rank, value, sub, bar, compact: cmp, move }) {
+    const isA = kind === 'artist';
+    const title = kind === 'track' ? S.T[id][0] : kind === 'album' ? S.AL[id][0] : S.A[id][0];
+    const subt = sub ?? (kind === 'track' ? artistLinks(S.T[id][1]) : kind === 'album' ? esc(S.A[S.AL[id][1]][0]) : '');
+    const mv = move == null ? '' : move === 'new' ? `<span class="move new">${t('newThisYear')}</span>`
+      : move > 0 ? `<span class="move up">▲${move > 99 ? '99+' : move}</span>` : move < 0 ? `<span class="move down">▼${-move > 99 ? '99+' : -move}</span>` : '';
+    return `<a class="row${cmp ? ' compact' : ''}" href="${href(kind, id)}">
+      <span class="rk">${rank ?? ''}</span>
+      ${isA ? avatar(id, 120) : cover(kind, id, 120)}
+      <div class="main"><div class="t">${esc(title)}${mv}</div><div class="s">${subt}</div>
+      ${bar != null ? `<div class="bar"><i style="width:${(bar * 100).toFixed(1)}%"></i></div>` : ''}</div>
+      <div class="v">${value ?? ''}</div></a>`;
+  }
+  function tile({ kind, id, rank, sub }) {
+    const isA = kind === 'artist';
+    const title = kind === 'track' ? S.T[id][0] : kind === 'album' ? S.AL[id][0] : S.A[id][0];
+    const play = kind === 'track' && S.T[id][4] ? `<button class="play-fab" onclick="event.preventDefault();event.stopPropagation();UI.play(${id})" aria-label="${t('play')}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>` : '';
+    return `<a class="tile${isA ? ' artist' : ''}" href="${href(kind, id)}">
+      <div class="tile-wrap">${rank ? `<span class="rank-badge">${rank}</span>` : ''}${isA ? avatar(id, 360) : cover(kind, id, 360)}${play}</div>
+      <div class="t">${esc(title)}</div><div class="s">${sub ?? ''}</div></a>`;
+  }
+  function podium(kind, items, subFn) {
+    return `<div class="podium">${items.slice(0, 3).map((x, i) => {
+      const o = kind === 'artist' ? artistImg(x.id, 600) : kind === 'album' ? albumImg(x.id, 600) : trackImg(x.id, 600);
+      const name = kind === 'track' ? S.T[x.id][0] : kind === 'album' ? S.AL[x.id][0] : S.A[x.id][0];
+      return `<a class="pod${i === 0 ? ' first' : ''}" href="${href(kind, x.id)}">
+        <div class="bgimg${o.ytq ? ' ytq' : ''}" style="background-image:url('${esc(o.src)}'), linear-gradient(135deg, ${hashColor(name)}, #111)"></div>
+        <span class="n">${i + 1}</span><div class="info"><div class="t">${esc(name)}</div><div class="s">${subFn(x)}</div></div></a>`;
+    }).join('')}</div>`;
+  }
+  function fact({ icon, media, k, val, ctx, href: h }) {
+    return `<${h ? `a href="${h}"` : 'div'} class="card fact${h ? ' click' : ''}">
+      ${media || `<div class="ic">${icon}</div>`}
+      <div class="body"><div class="k">${k}</div><div class="val">${val}</div><div class="ctx">${ctx || ''}</div></div></${h ? 'a' : 'div'}>`;
+  }
+  function kpi(label, value, delta, cls = '') {
+    let d = '';
+    if (delta != null && isFinite(delta)) {
+      const up = delta >= 0;
+      d = `<span class="d ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} %${num(Math.abs(delta) * 100)}<span class="vs"> · ${t('vsPrev')}</span></span>`;
+    }
+    return `<div class="card kpi ${cls}"><span class="l">${label}</span><span class="v">${value}</span>${d}</div>`;
+  }
+  const secH = (title, sub, right = '') => `<div class="sec-h"><div><h2>${title}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}</div>${right}</div>`;
+
+  // --------------------------------------------------- tooltip
+  const tip = $('#tip');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let left = x + 14, top = y + 14;
+    if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+    if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  const hideTip = () => { tip.hidden = true; };
+
+  // --------------------------------------------------- renk çıkarma
+  const colorCache = new Map();
+  function dominant(src) {
+    if (!src) return Promise.resolve(null);
+    if (colorCache.has(src)) return colorCache.get(src);
+    const p = new Promise(res => {
+      const img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = 24;
+          const x = c.getContext('2d', { willReadFrequently: true });
+          x.drawImage(img, img.width * .15, img.height * .15, img.width * .7, img.height * .7, 0, 0, 24, 24);
+          const d = x.getImageData(0, 0, 24, 24).data;
+          let best = null, bs = -1, avg = [0, 0, 0];
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            avg[0] += r; avg[1] += g; avg[2] += b;
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+            const sat = mx ? (mx - mn) / mx : 0, val = mx / 255;
+            const score = sat * 1.3 + val * .6 - (val > .95 && sat < .1 ? 1 : 0) - (val < .15 ? 1 : 0);
+            if (score > bs) { bs = score; best = [r, g, b]; }
+          }
+          res(best && bs > .5 ? best : avg.map(v => Math.round(v / (d.length / 4))));
+        } catch { res(null); }
+      };
+      img.onerror = () => res(null);
+      img.src = src;
+    });
+    colorCache.set(src, p);
+    return p;
+  }
+  // sayfanın arka plan rengi + bulanık kapak
+  let ambTurn = 0;
+  function ambient(src) {
+    const layers = document.querySelectorAll('.amb-img');
+    const next = layers[ambTurn % 2], prev = layers[(ambTurn + 1) % 2];
+    ambTurn++;
+    if (!src) { layers.forEach(l => l.classList.remove('on')); return; }
+    next.style.backgroundImage = `url("${src}")`;
+    next.classList.add('on'); prev.classList.remove('on');
+    dominant(src).then(c => { if (c) document.documentElement.style.setProperty('--dyn', boost(c).join(',')); });
+  }
+  function boost([r, g, b]) {
+    // koyu tema için rengi canlandır
+    const mx = Math.max(r, g, b) || 1, k = Math.max(1, 200 / mx);
+    return [r, g, b].map(v => Math.min(255, Math.round(v * k)));
+  }
+
+  // --------------------------------------------------- oynatıcı
+  function play(id) {
+    const tr = S.T[id];
+    if (!tr || !/^[\w-]{11}$/.test(tr[4] || '')) return;
+    $('#playerFrame').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${tr[4]}?autoplay=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    $('#playerTitle').textContent = tr[0];
+    $('#playerArtist').textContent = tr[1].map(a => S.A[a][0]).join(', ');
+    $('#player').hidden = false;
+  }
+  function stopPlayer() { $('#playerFrame').innerHTML = ''; $('#player').hidden = true; }
+
+  let toastT;
+  function toast(msg) {
+    const el = $('#toast'); el.textContent = msg; el.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
+  }
+
+  return { ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
+    imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
+    play, stopPlayer, toast, hashColor, initials, boost, ph };
+})();

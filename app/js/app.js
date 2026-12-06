@@ -1,0 +1,358 @@
+/* Uygulama kabuğu: yönlendirme, filtre durumu, gezinme, arama, PWA */
+'use strict';
+const App = (() => {
+  const $ = UI.$;
+  const ICONS = UI.ICONS;
+  // run.sh sunucusu arka planda yeni dinlemeleri işleyince açık uygulamayı yenile (tek dosyalık HTML'de çalışmaz)
+  function watchData() {
+    if (!/^https?:/.test(location.protocol)) return;
+    let pending = false;
+    const busy = () => !$('#story').hidden || !$('#rangePop').hidden || !$('#infoPop').hidden || !$('#moreSheet').hidden
+      || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const r = await fetch('data-ver.json', { cache: 'no-store' });
+        if (!r.ok) return;
+        const { v } = await r.json();
+        if (!v || v === S.D.meta.generated) return;
+        if (!busy()) { sessionStorage.scrollY = scrollY; location.reload(); return; }
+        if (!pending) { pending = true; UI.toast(t('newData')); }
+      } catch { /* sunucu kapalı: sessizce geç */ }
+    };
+    setInterval(check, 2 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    // yenilemeden sonra kaldığın yere dön
+    if (sessionStorage.scrollY) { const y = +sessionStorage.scrollY; delete sessionStorage.scrollY; setTimeout(() => scrollTo(0, y), 300); }
+  }
+
+  // ListenBrainz'te şu an çalan şarkı (run.sh sunucusunun /now adresinden; tek dosyalık HTML'de yok)
+  function nowPlaying() {
+    const test = new URLSearchParams(location.search).has('np');  // test: sahte "şu an çalan"
+    if (!test && !/^https?:/.test(location.protocol)) return;
+    const els = [$('#npSide')];
+    const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+    let byVid, byKey, last = '';
+    const find = n => {
+      if (!byVid) {
+        byVid = new Map(); byKey = new Map();
+        S.T.forEach((tr, i) => { if (tr[4]) byVid.set(tr[4], i); for (const a of tr[1]) byKey.set(norm(S.A[a][0]) + '|' + norm(tr[0]), i); });
+      }
+      if (n.vid && byVid.has(n.vid)) return byVid.get(n.vid);
+      for (const a of n.artist.split(/,|&| ve | feat\.? | ft\.? | x /i)) { const k = norm(a) + '|' + norm(n.track); if (byKey.has(k)) return byKey.get(k); }
+      return -1;
+    };
+    const render = n => {
+      const key = n.track ? n.artist + '|' + n.track : '';
+      if (key === last) return; last = key;
+      if (!key) { els.forEach(e => e.hidden = true); return; }
+      const id = find(n);
+      const img = id >= 0 ? UI.trackImg(id, 120).src : n.vid ? `https://i.ytimg.com/vi/${n.vid}/mqdefault.jpg` : '';
+      const href = id >= 0 ? `#/track/${id}` : n.vid ? `https://music.youtube.com/watch?v=${n.vid}` : '';
+      const html = `<span class="np-cover">${img ? `<img src="${UI.esc(img)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
+        <span class="np-txt"><span class="np-k">${t('nowPlaying')}</span><span class="np-t">${UI.esc(n.track)}</span><span class="np-a">${UI.esc(n.artist)}</span></span>`;
+      els.forEach(e => {
+        e.innerHTML = html; e.hidden = false;
+        if (href) { e.href = href; if (id < 0) { e.target = '_blank'; e.rel = 'noopener'; } else e.removeAttribute('target'); } else e.removeAttribute('href');
+        e.title = `${n.artist} — ${n.track}`;
+      });
+    };
+    const poll = async () => {
+      if (document.hidden) return;
+      try { const r = await fetch('now', { cache: 'no-store' }); if (r.ok) render(await r.json()); } catch { /* sunucu yok */ }
+    };
+    if (test) return render({ artist: 'Kayra', track: 'Kafamda Cehennem', vid: '' });
+    poll(); setInterval(poll, 30 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  }
+
+  // yan paneldeki "Canlı" kartı: şu anki seri + bugünün özeti (veriden; ListenBrainz güncellemeleriyle tazelenir)
+  function liveCard() {
+    const box = $('#liveCard'), rows = $('#liveRows');
+    if (!S.n) return;
+    const nowL = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 1000), today = S.dayOf(nowL);
+    const st = S.ctx('all', 7).streaks().list, last = st[st.length - 1];
+    let n = 0, sec = 0; const tc = new Map();
+    for (let i = S.n - 1; i >= 0; i--) {
+      const d = S.dayOf(S.evTs[i]); if (d < today) break;
+      if (d !== today || S.skip[i]) continue;
+      n++; sec += S.evSec[i]; tc.set(S.evT[i], (tc.get(S.evT[i]) || 0) + 1);
+    }
+    const out = [];
+    if (last && last[1] >= today - 1) {
+      const len = last[1] - last[0] + 1, risk = last[1] < today;
+      out.push(`<div class="live-row${risk ? ' risk' : ''}"><span class="li">🔥</span><span class="lt"><b>${t('liveStreak', { n: UI.num(len) })}</b>
+        <small>${risk ? t('liveRisk') : len === 1 ? t('liveNew') : t('liveSince', { d: UI.date(last[0] * 86400, { day: 'numeric', month: 'short' }) })}</small></span></div>`);
+    }
+    if (n) {
+      const top = [...tc].sort((a, b) => b[1] - a[1])[0];
+      out.push(`<div class="live-row"><span class="li">🎧</span><span class="lt"><b>${t('liveToday', { n: UI.num(n), m: UI.num(Math.round(sec / 60)) })}</b>
+        ${top && top[1] > 1 ? `<small><a href="#/track/${top[0]}">${UI.esc(S.T[top[0]][0])}</a> · ${top[1]}×</small>` : ''}</span></div>`);
+    } else if (out.length) out.push(`<div class="live-row"><span class="li">🎧</span><span class="lt"><small>${t('liveNone')}</small></span></div>`);
+    rows.innerHTML = out.join('');
+    const fab = $('#liveFab'), sheet = $('#liveSheet'), sbox = $('#liveSheetBox');
+    const streakN = last && last[1] >= today - 1 ? last[1] - last[0] + 1 : 0;
+    const sync = () => {
+      const np = $('#npSide');
+      box.hidden = !out.length && np.hidden;
+      fab.hidden = box.hidden;
+      // buton: çalıyorsa kapak + ekolayzır, yoksa 🔥 seri
+      fab.innerHTML = !np.hidden ? `<span class="lf-cover">${np.querySelector('.np-cover')?.innerHTML || ''}</span>`
+        : `<span class="lf-fire">🔥</span><span class="lf-n">${UI.num(streakN)}</span>`;
+      fab.classList.toggle('playing', !np.hidden);
+      fab.setAttribute('aria-label', t('liveT'));
+      if (!sheet.hidden) sbox.innerHTML = box.innerHTML;
+    };
+    sync();
+    new MutationObserver(sync).observe($('#npSide'), { attributes: true, childList: true, subtree: true });
+    const openSheet = open => { sheet.hidden = !open; fab.setAttribute('aria-expanded', String(open)); if (open) { sbox.innerHTML = box.innerHTML; sbox.querySelector('a')?.focus(); } };
+    fab.onclick = () => openSheet(sheet.hidden);
+    sheet.onclick = e => { if (e.target === sheet || e.target.closest('a')) openSheet(false); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) openSheet(false); });
+  }
+
+  function toggleMore(open) {
+    const sh = document.getElementById('moreSheet');
+    sh.hidden = !open;
+    document.getElementById('moreBtn2')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) sh.querySelector('a')?.focus();
+  }
+  // dışa aktarılmış (gizlilik filtreli) raporda YouTube verisi yoksa o sayfayı gizle
+  const hasYT = (S && ((S.D.yt?.ev?.length || 0) > 0 || (S.D.search || []).length > 0));
+  const ROUTES = ['overview', 'tracks', 'artists', 'albums', 'habits', 'discover', 'timeline', 'history', 'youtube', 'lists'].filter(r => r !== 'youtube' || hasYT);
+  // mobil alt çubuk: en sık kullanılan 3 sayfa + "Daha fazla" paneli (gizli kaydırma yerine)
+  const MOBILE = ['overview', 'tracks', 'artists'];
+  const MORE = ROUTES.filter(r => !MOBILE.includes(r));
+  const saved = JSON.parse(localStorage.getItem('state') || '{}');
+  const qp = new URLSearchParams(location.search).get('period');  // ?period=2025 / ?period=all
+  if (qp) saved.period = qp;
+  const state = {
+    period: S && saved.period && (saved.period === 'all' || S.years.includes(+saved.period) || S.isRange(saved.period)) ? saved.period : String(S?.years[0] ?? 'all'),
+    // kayıtlı kaynak filtresi artık olmayan bir kaynağı seçiyorsa (ör. Spotify verisi kaldırıldı) hepsine dön
+    mask: (S && (saved.mask & S.srcAvail.reduce((m, s) => m | (1 << s), 0))) || 7, sort: 'plays', route: 'overview', param: null,
+  };
+
+  const ctx = () => S.ctx(state.period, state.mask);
+  const icon = k => `<svg viewBox="0 0 24 24">${ICONS[k]}</svg>`;
+
+  function chrome() {
+    document.documentElement.lang = LANG;
+    document.querySelectorAll('[data-i]').forEach(el => el.textContent = t(el.dataset.i));
+    document.querySelectorAll('[data-il]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.il)); el.title = t(el.dataset.il); });
+    $('#nav').innerHTML = ROUTES.map((r, i) => `${r === 'youtube' || (r === 'lists' && !hasYT) ? '<div class="nav-sep"></div>' : ''}<a class="nav-a" data-r="${r}" href="#/${r}">${icon(r)}<span>${t(r)}</span></a>`).join('');
+    $('#tabbar').innerHTML = `<a class="tb-story" href="javascript:Story.open()"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${t('story')}</a>` +
+      MOBILE.map(r => `<a data-r="${r}" href="#/${r}">${icon(r)}<span>${t(r)}</span></a>`).join('') +
+      `<button class="tb-more" id="moreBtn2" aria-haspopup="dialog" aria-expanded="false">${icon('more')}<span>${t('more')}</span></button>`;
+    $('#moreGrid').innerHTML = MORE.map(r => `<a data-r="${r}" href="#/${r}">${icon(r)}<span>${t(r)}</span></a>`).join('');
+    $('#moreBtn2').onclick = () => toggleMore(true);
+    $('#periods').innerHTML = [['all', t('allTime')], ...S.years.map(y => [String(y), y])]
+      .map(([v, l]) => `<button class="chip" data-p="${v}" role="tab">${l}</button>`).join('') +
+      `<button class="chip range-chip" id="rangeChip" aria-haspopup="dialog">${UI.ico('calendar')}<span></span></button>`;
+    const srcNames = [t('ytm'), t('yt'), t('sp')], cols = Charts.SRC_COLORS();
+    const srcBtns = S.srcAvail.length > 1 ? [`<button data-m="7"><span class="lbl">${t('all')}</span><span class="dot" style="background:conic-gradient(${cols.join(',')})"></span></button>`,
+      ...S.srcAvail.map(s => `<button data-m="${1 << s}"><span class="dot" style="background:${cols[s]}"></span><span class="lbl">${srcNames[s]}</span></button>`)] : [];
+    $('#sources').innerHTML = srcBtns.join('');
+    $('#sources').hidden = !srcBtns.length;
+    $('#langBtn').textContent = LANG === 'tr' ? 'EN' : 'TR';
+    $('#paletteInput').placeholder = t('searchPh');
+    syncChrome();
+  }
+  function syncChrome() {
+    document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.p === state.period));
+    const rc = document.getElementById('rangeChip');
+    if (rc) { rc.classList.toggle('on', S.isRange(state.period)); rc.querySelector('span').textContent = S.isRange(state.period) ? UI.periodLabel(state.period) : t('customRange'); }
+    document.querySelectorAll('#sources button').forEach(b => b.classList.toggle('on', +b.dataset.m === state.mask));
+    document.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === state.route));
+    document.getElementById('moreBtn2')?.classList.toggle('on', MORE.includes(state.route));
+    const on = document.querySelector('.chip.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  // özel tarih aralığı: başlangıç–bitiş (gün/ay/yıl)
+  function openRange(anchor) {
+    const pop = $('#rangePop');
+    const iso = ts => new Date(ts * 1000).toISOString().slice(0, 10);
+    const [f, tt] = S.isRange(state.period) ? S.periodRange(state.period) : state.period === 'all' ? [S.minTs, S.maxTs + 1] : S.periodRange(state.period);
+    const lo = iso(S.minTs), hi = iso(S.maxTs);
+    pop.innerHTML = `<div class="rp-box" role="dialog" aria-label="${t('customRange')}">
+      <label>${t('rangeFrom')}<input type="date" id="rpFrom" min="${lo}" max="${hi}" value="${iso(Math.max(f, S.minTs))}"></label>
+      <label>${t('rangeTo')}<input type="date" id="rpTo" min="${lo}" max="${hi}" value="${iso(Math.min(tt - 86400, S.maxTs))}"></label>
+      <div class="rp-act"><button class="btn glass" id="rpCancel">${t('cancel')}</button><button class="btn" id="rpApply">${t('apply')}</button></div></div>`;
+    const r = anchor.getBoundingClientRect();
+    pop.style.top = (r.bottom + 8) + 'px'; pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + 'px';
+    pop.hidden = false;
+    $('#rpFrom').focus();
+    $('#rpCancel').onclick = () => { pop.hidden = true; };
+    $('#rpApply').onclick = () => {
+      let a = $('#rpFrom').value, b = $('#rpTo').value;
+      if (!a || !b) return;
+      if (a > b) [a, b] = [b, a];
+      pop.hidden = true;
+      set({ period: `${a}_${b}` });
+    };
+  }
+
+  function parseHash() {
+    const [r, p] = location.hash.replace(/^#\/?/, '').split('/');
+    state.route = ROUTES.includes(r) || ['artist', 'track', 'album'].includes(r) ? r : 'overview';
+    state.param = p != null ? +p : null;
+  }
+
+  let renderToken = 0;
+  function render() {
+    const tok = ++renderToken;
+    UI.hideTip();
+    syncChrome();
+    const c = ctx();
+    let v;
+    try {
+      if (state.route === 'artist') v = Details.artist(c, state.param);
+      else if (state.route === 'track') v = Details.track(c, state.param);
+      else if (state.route === 'album') v = Details.album(c, state.param);
+      else v = Views[state.route](c, state);
+    } catch (e) { console.error(e); v = { html: `<div class="empty">⚠️ ${UI.esc(e.message)}</div>` }; }
+    const el = $('#view');
+    el.innerHTML = v.html;
+    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    if (v.ambient !== undefined) UI.ambient(v.ambient);
+    else if (!c.empty) UI.ambient(UI.trackImg(c.top('track', 'plays', 1)[0]?.id, 400).src);
+    requestAnimationFrame(() => {
+      if (tok !== renderToken) return;
+      try { v.after && v.after(); } catch (e) { console.error(e); }
+    });
+    localStorage.setItem('state', JSON.stringify({ period: state.period, mask: state.mask }));
+    document.title = `${['artist', 'track', 'album'].includes(state.route) ? '' : t(state.route) + ' · '}allwrap ${UI.periodLabel(state.period)}`;
+  }
+
+  function set(patch) {
+    const routeChange = patch.route && patch.route !== state.route;
+    Object.assign(state, patch);
+    if (routeChange) { location.hash = '#/' + patch.route; return; }
+    render();
+  }
+
+  // ------------------------------------------------------------ arama paleti
+  let palSel = 0, palRes = [];
+  function openPalette() {
+    $('#palette').hidden = false; $('#paletteInput').value = ''; $('#paletteRes').innerHTML = ''; $('#paletteInput').focus();
+  }
+  function closePalette() { $('#palette').hidden = true; }
+  function renderPalette() {
+    palRes = S.search($('#paletteInput').value, 30);
+    if (!palRes.length) { $('#paletteRes').innerHTML = $('#paletteInput').value ? `<div class="empty">${t('noResults')}</div>` : ''; return; }
+    palSel = Math.min(palSel, palRes.length - 1);
+    $('#paletteRes').innerHTML = palRes.map((r, i) => {
+      const media = r.kind === 'artist' ? UI.avatar(r.id, 100) : UI.cover(r.kind, r.id, 100);
+      const title = r.kind === 'artist' ? S.A[r.id][0] : r.kind === 'track' ? S.T[r.id][0] : S.AL[r.id][0];
+      const sub = r.kind === 'artist' ? t('artistS') : r.kind === 'track' ? `${t('trackS')} · ${S.A[S.T[r.id][1][0]][0]}` : `${t('album')} · ${S.A[S.AL[r.id][1]][0]}`;
+      return `<a class="row${i === palSel ? ' sel' : ''}" href="#/${r.kind}/${r.id}">${media}<div class="main"><div class="t">${UI.esc(title)}</div><div class="s">${UI.esc(sub)}</div></div><div class="v">${UI.num(r.w)}</div></a>`;
+    }).join('');
+  }
+
+  function init() {
+    if (!S || !S.n) {  // henüz veri yok: kurulum ekranı (sunucu yoksa kısa açıklama)
+      if (/^https?:/.test(location.protocol)) return Setup.init();
+      $('#view').innerHTML = `<div class="empty" style="padding-top:20vh"><h1>🎧</h1><p>Veri bulunamadı.<br>run.sh / run.bat ile başlat.</p></div>`;
+      return;
+    }
+    sessionStorage.removeItem('navIn');  // ilk sayfa (paylaşılan/yenilenen detay linki) → Geri ana sayfaya gider
+    chrome();
+    $('#periods').onclick = e => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      if (b.id === 'rangeChip') return openRange(b);
+      set({ period: b.dataset.p });
+    };
+    $('#sources').onclick = e => { const b = e.target.closest('button'); if (b) set({ mask: +b.dataset.m }); };
+    $('#langBtn').onclick = () => { LANG = LANG === 'tr' ? 'en' : 'tr'; localStorage.setItem('lang', LANG); chrome(); render(); };
+    $('#storyBtn').onclick = () => Story.open();
+    $('#playerClose').onclick = UI.stopPlayer;
+    $('#searchBtn').onclick = openPalette;
+    $('#palette').onclick = e => { if (e.target.id === 'palette' || e.target.closest('a')) closePalette(); };
+    $('#paletteInput').oninput = () => { palSel = 0; renderPalette(); };
+    $('#paletteInput').onkeydown = e => {
+      if (e.key === 'ArrowDown') { palSel = Math.min(palSel + 1, palRes.length - 1); renderPalette(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { palSel = Math.max(palSel - 1, 0); renderPalette(); e.preventDefault(); }
+      else if (e.key === 'Enter' && palRes[palSel]) { location.hash = `#/${palRes[palSel].kind}/${palRes[palSel].id}`; closePalette(); }
+      else if (e.key === 'Escape') closePalette();
+    };
+    document.addEventListener('keydown', e => {
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName))) { e.preventDefault(); openPalette(); }
+    });
+    // "…" ile kesilen metinler: üzerine gelince tamamı ipucu olarak, dokununca yerinde açılır
+    const CLAMP = '.t,.s,.ctx,.val,.mn,b,h1,h3,.k,.lbl';
+    const truncated = el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    document.addEventListener('pointerover', e => {
+      const el = e.target.closest && e.target.closest(CLAMP);
+      if (el && !el.title && truncated(el)) el.title = el.textContent.trim();
+    });
+    document.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest(CLAMP);
+      if (!el || e.target.closest('a,button,.alink')) return;
+      if (el.classList.contains('unclamp')) el.classList.remove('unclamp');
+      else if (truncated(el)) el.classList.add('unclamp');
+    });
+    // iç içe bağlantı yerine kullanılan span'lar
+    document.addEventListener('click', e => {
+      const l = e.target.closest('.alink');
+      if (l) { e.preventDefault(); e.stopPropagation(); location.hash = l.dataset.href; }
+    }, true);
+    document.addEventListener('keydown', e => {  // klavyeyle sanatçı bağlantısı
+      const l = e.target.closest && e.target.closest('.alink');
+      if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); location.hash = l.dataset.href; }
+    }, true);
+    // (i) açıklama kutusu: tıklayınca/Enter'la açılır, aynı butona, dışarıya ya da Escape'e basınca kapanır
+    let infoFor = null;
+    const closeInfo = () => { $('#infoPop').hidden = true; infoFor = null; };
+    const openInfo = btn => {
+      const pop = $('#infoPop');
+      if (infoFor === btn) return closeInfo();
+      pop.innerHTML = btn.dataset.tip; pop.hidden = false; infoFor = btn;
+      const r = btn.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
+      pop.style.width = w + 'px';
+      pop.style.left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 12)) + 'px';
+      const h = pop.offsetHeight, below = r.bottom + 10 + h < innerHeight;
+      const top = below ? r.bottom + 10 : r.top - 10 - h >= 12 ? r.top - 10 - h : innerHeight - h - 12;  // hiçbir yöne sığmazsa ekranın altına yasla
+      pop.style.top = Math.max(12, top) + 'px';
+    };
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('.info-btn');
+      if (b) { e.preventDefault(); e.stopPropagation(); openInfo(b); }
+    }, true);
+    document.addEventListener('keydown', e => {
+      const b = e.target.closest && e.target.closest('.info-btn');
+      if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openInfo(b); }
+      else if (e.key === 'Escape' && infoFor) closeInfo();
+    }, true);
+    document.addEventListener('pointerdown', e => { if (infoFor && !e.target.closest('#infoPop, .info-btn')) closeInfo(); });
+    window.addEventListener('scroll', () => infoFor && closeInfo(), { passive: true });
+    window.addEventListener('hashchange', () => infoFor && closeInfo());
+    document.addEventListener('pointerdown', e => {  // tarih aralığı penceresi: dışına tıklayınca kapan
+      const pop = $('#rangePop'); if (!pop.hidden && !e.target.closest('#rangePop, #rangeChip')) pop.hidden = true;
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#rangePop').hidden = true; });
+    $('#moreSheet').onclick = e => { if (e.target.id === 'moreSheet' || e.target.closest('a')) toggleMore(false); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) toggleMore(false); });
+    window.addEventListener('hashchange', () => { sessionStorage.navIn = 1; parseHash(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); });
+    Story.init();
+    watchData();
+    nowPlaying();
+    // arkada açıkken animasyonları durdur (CPU/GPU'yu boşuna yormasın)
+    const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
+    addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle); idle();
+    liveCard();
+    Setup.init();
+    parseHash();
+    render();
+    const sp = new URLSearchParams(location.search);
+    if (sp.has('vframe')) setTimeout(() => Video.still(+sp.get('vframe')), 0);
+    if (sp.has('hold')) { const h = new Image(); h.src = sp.get('hold'); h.style.display = 'none'; document.body.appendChild(h); } // test: load olayını geciktir
+    if (sp.has('more')) toggleMore(true);
+    if (sp.has('live')) setTimeout(() => $('#liveFab').click(), 200);  // test: telefon canlı kartı açık  // test: mobil "Daha fazla" paneli açık
+    if (sp.has('info')) setTimeout(() => { const b = [...document.querySelectorAll('.info-btn')].find(x => x.dataset.tip.includes(sp.get('info')) || x.closest('h3, .k, .l')?.textContent.includes(sp.get('info'))); if (b) b.click(); }, 300);  // test: açıklama kutusu açık
+    if (sp.has('story')) { Story.open(); if (sp.get('story')) Story.go(+sp.get('story')); }
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  return { init, set, ctx, state, render };
+})();
+window.addEventListener('error', e => UI.toast('⚠️ ' + (e.message || 'Hata')));
+App.init();
