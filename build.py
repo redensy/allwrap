@@ -11,11 +11,11 @@ Kullanım:
 import argparse
 import sys as _s
 
-# Terminalsiz exe (Windows, tray modu): stdout/stderr yok → exe'nin yanındaki allwrap.log'a yaz.
+# Terminalsiz exe (Windows, tray modu): stdout/stderr yok → veri klasöründeki allwrap.log'a yaz (Belgeler\allwrap).
 # Arka plan işleri aynı exe'nin kopyası ama çıktıları boruya bağlı, onlar buraya girmez.
 if _s.stdout is None or _s.stderr is None:
-    import os as _o
-    _log = open(_o.path.join(_o.path.dirname(_s.executable), "allwrap.log"), "w", encoding="utf-8", buffering=1)
+    from core.paths import user_root as _ur
+    _log = open(_ur() / "allwrap.log", "w", encoding="utf-8", buffering=1)
     _s.stdout = _s.stdout or _log
     _s.stderr = _s.stderr or _log
 
@@ -52,7 +52,7 @@ from core import enrich
 from core.model import Builder
 from core.export import export_html, package
 from core.sources import extract_zips
-from core.util import APP_DIR, FROZEN, OUT_DIR, ROOT, load_env, log, save_env_value
+from core.util import APP_DIR, CACHE_DIR, FROZEN, OUT_DIR, ROOT, load_env, log, save_env_value
 
 
 def get_api_key(offline):
@@ -167,7 +167,8 @@ class Job:
             cls.started, cls.finished, cls.again = time.time(), 0, False
             base = [sys.executable, "--no-serve"] if FROZEN else [sys.executable, str(ROOT / "build.py"), "--no-serve"]
             # önce internetsiz hızlı geçiş (birkaç saniyede rapor açılır), sonra tam geçiş (kapaklar, sanatçılar, Shorts)
-            cls.phases = ([("preview", base + ["--offline"])] if cls.need_preview() else []) + [("full", base)]
+            # ilk kurulum / yeni dosya: ön izleme (internetsiz, saniyeler) → kapaklar (görseller, dakikalar) → tam (YouTube videoları, Shorts)
+            cls.phases = ([("preview", base + ["--offline"]), ("covers", base)] if cls.need_preview() else []) + [("full", base)]
             cls.phase = cls.phases[0][0]
             cls.proc = cls._spawn(cls.phases[0][1])
         threading.Thread(target=cls._run, daemon=True).start()
@@ -176,6 +177,8 @@ class Job:
     @classmethod
     def _spawn(cls, cmd):
         env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8", "ALLWRAP_JOB": "1"}
+        if cls.phase == "covers":
+            env["ALLWRAP_DEFER_VIDEOS"] = "1"
         if len(cls.phases) > 1:  # ilk kurulum: tam geçiş de ara sonuç yazsın, site adım adım dolsun
             env["ALLWRAP_PARTIAL"] = "1"
         return subprocess.Popen(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -562,7 +565,7 @@ def auto_refresh(minutes):
     import urllib.request
     if minutes <= 0:
         return
-    cache_file = ROOT / "cache" / "listenbrainz.json"
+    cache_file = CACHE_DIR / "listenbrainz.json"
 
     def newest_cached():
         try:

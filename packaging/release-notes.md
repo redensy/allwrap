@@ -1,7 +1,15 @@
+## 1.2.0'da yeni
+
+- Görseller (kapaklar, sanatçı fotoğrafları) artık uzun YouTube taramasını beklemeden önce gelir.
+- Hikâye: düğmeler hikâyeyi ileri/geri atlatmıyor; sese ses seviyesi kaydırıcısı eklendi.
+- "Yılın favorileri" kartlarında favori şarkı ve favori sanatçı ayrı etiketlerle gösteriliyor.
+- ListenBrainz için adım adım "Nasıl yapılır?" rehberi; bağlı değilse canlı kartında kırmızı nokta ve **Bağla**.
+- Windows: veriler **Belgeler\allwrap**'ta (exe artık her yerden çalışır); uygulama olarak yüklenince başlık çubuğu temaya uyar.
+
 ## İndir
 
-- **Windows:** `allwrap.exe`: kurulum yok, Python gerekmez. Boş bir klasöre koyup çift tıkla; site tarayıcıda açılır.
-  Verilerin, ayarların ve raporun exe'nin yanındaki klasörlerde tutulur.
+- **Windows:** `allwrap.exe`: kurulum yok, Python gerekmez. İstediğin yere koyup çift tıkla; uygulama penceresi açılır.
+  Verilerin, ayarların ve raporun **Belgeler\allwrap** klasöründe tutulur (eski sürümün exe yanındaki verisi oraya taşınır).
   Windows "bilgisayarınız korundu" uyarısı verirse: **Ek bilgi → Yine de çalıştır** (exe imzasız olduğu için).
 - **Linux / macOS / Python ile:** `allwrap-program.zip`: aç, `run.sh` (Windows'ta `run.bat`) çalıştır.
 

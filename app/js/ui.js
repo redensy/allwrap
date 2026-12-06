@@ -57,8 +57,9 @@ const UI = (() => {
   const KIND_ICON = { artist: 'artists', track: 'tracks', album: 'albums' };
   const ico = kind => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[KIND_ICON[kind] || kind]}</svg>`;
   // favoriler: başta ortak yıldız, altında her biri kendi satırında (sanatçı / şarkı)
-  const favLines = lines => `<div class="favs"><span class="fav-star" aria-hidden="true">★</span><div class="fav-l">${lines.filter(l => l && l.text != null)
-    .map(l => `<div class="fl">${ico(l.kind)}<span>${esc(l.text)}</span></div>`).join('')}</div></div>`;
+  // Favori satırları: her satırın kendi etiketi var (Favori sanatçı / Favori şarkı) — şarkının sanatçısıyla karışmasın
+  const favLines = lines => `<div class="favs"><div class="fav-l">${lines.filter(l => l && l.text != null)
+    .map(l => `<div class="fl fl-${l.kind}">${l.kind === 'artist' && l.id != null && artistImg(l.id, 64).src ? `<img class="fav-av" src="${esc(artistImg(l.id, 64).src)}" alt="" loading="lazy">` : ico(l.kind)}<em>${esc(t(l.kind === 'artist' ? 'favArtistL' : 'favTrackL'))}</em><span>${esc(l.text)}</span></div>`).join('')}</div></div>`;
   const dur = sec => {
     sec = Math.round(sec);
     if (sec < 3600) return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;

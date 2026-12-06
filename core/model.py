@@ -73,7 +73,11 @@ class Builder:
         all_vids = list(dict.fromkeys(w["vid"] for w in watch))
 
         log("[2/5] Video bilgileri (süre, kategori)...")
-        if self.key and not self.offline:
+        # "kapaklar" aşaması: uzun video taramasını sonraya bırak, önce görseller gelsin (büyük geçmişte saatler sürebiliyor)
+        defer = bool(os.environ.get("ALLWRAP_DEFER_VIDEOS"))
+        if defer:
+            log("  Önce kapaklar ve sanatçı görselleri; YouTube video bilgileri bir sonraki aşamada.")
+        elif self.key and not self.offline:
             enrich.fetch_videos(all_vids, self.key, self.c_videos)
         elif not self.offline:  # anahtarsız: sadece normal YouTube izlemeleri (YT Music bilgisi ayrıca geliyor)
             enrich.fetch_videos_keyless([v for v in all_vids if v not in ytm_vids], self.c_videos)
@@ -181,7 +185,7 @@ class Builder:
         self._add_spotify(spotify, events)
         self._add_listenbrainz(watch, spotify, events)
 
-        if os.environ.get("ALLWRAP_PARTIAL") and not self.offline:  # şarkı bilgileri geldi: siteye hemen yansısın
+        if os.environ.get("ALLWRAP_PARTIAL") and not self.offline and not defer:  # şarkı bilgileri geldi: siteye hemen yansısın
             log("[+] Ara sonuç yazılıyor (kapaklar, albümler)...")
             self._serialize(events, watch, searches, playlists, extras, spotify)
 
@@ -194,7 +198,7 @@ class Builder:
             c.save()
 
         # Shorts kontrolü en sona: rapor önce açılır, kontrol bitince veri yeniden yazılır (site kendini yeniler)
-        if not self.offline:  # müzik dışı 61-180 sn videolar: gerçekten Shorts mu?
+        if not self.offline and not defer:  # müzik dışı 61-180 sn videolar: gerçekten Shorts mu?
             vids = [w["vid"] for w in watch if not w["music"]
                     and 60 < ((self.c_videos.get(w["vid"]) or {}).get("d") or 0) <= 180]
             before = len(self.c_shorts.data)

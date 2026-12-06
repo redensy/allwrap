@@ -235,7 +235,7 @@ const Views = (() => {
     return `<a class="bucket${small ? ' sm' : ''}" href="#/track/${tt.id}">${cover('track', tt.id, small ? 96 : 160)}
       <div class="bb"><div class="k">${label}</div><div class="t">${esc(S.T[tt.id][0])}</div>
       <div class="s">${esc(S.T[tt.id][1].slice(0, 2).map(a => S.A[a][0]).join(', '))}</div>
-      ${small ? '' : `<div class="s fav">${UI.ico('artist')}${t('favArtistL')}: <b>${ta ? esc(S.A[ta.id][0]) : '—'}</b></div>`}</div></a>`;
+      ${small || !ta ? '' : UI.favLines([{ kind: 'artist', id: ta.id, text: S.A[ta.id][0] }])}</div></a>`;
   }
   function timeSplitsHtml(c) {
     const sp = c.timeSplits();
@@ -349,7 +349,7 @@ const Views = (() => {
       if (!ta || !tt) return '';  // o yıl sadece kaldırılmış videolar
       return `<a class="card fact click" href="javascript:App.set({period:'${y}', route:'overview'})">
         ${cover('track', tt.id, 160)}<div class="body"><div class="k">${y}</div><div class="val">${num(mins(tot.sec))} ${t('minShort')}</div>
-        <div class="ctx">${UI.favLines([{ kind: 'artist', text: S.A[ta.id][0] }, { kind: 'track', text: S.T[tt.id][0] }])}</div></div></a>`;
+        <div class="ctx">${UI.favLines([{ kind: 'track', text: S.T[tt.id][0] }, { kind: 'artist', id: ta.id, text: S.A[ta.id][0] }])}</div></div></a>`;
     }).join('');
     const showC = c.period === 'all' ? S.ctx('all', st.mask) : c;
     const ms = showC.monthly().filter(m => m.plays && m.topTrack >= 0 && m.topArtist >= 0).reverse();

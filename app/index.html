@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="titlebar" aria-hidden="true"><img src="img/icon.svg" alt=""><span>allwrap</span></div>
 <div id="ambient" aria-hidden="true"><div class="amb-img"></div><div class="amb-img next"></div></div>
 
 <div class="app">
@@ -23,7 +24,7 @@
     <a class="brand" href="#/overview"><svg class="brand-mark" viewBox="0 0 72 56" aria-hidden="true"><defs><linearGradient id="bmg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="56"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs><g fill="none" stroke-linecap="round"><g stroke="currentColor" stroke-width="8"><circle cx="17" cy="39.5" r="9.5"/><path d="M26.5 32v17.5"/></g><g stroke="url(#bmg)" stroke-width="7"><path d="M18 17.5c16 0 26 11 26 34.5"/><path d="M18 4c25 0 40 17 40 48"/></g></g></svg><span class="brand-txt">wrap<b>.</b></span><span class="sr-only">allwrap</span></a>
     <nav id="nav"></nav>
     <div class="live job-card setup-only" id="jobCard" hidden role="status" aria-live="polite"></div>
-    <div class="live" id="liveCard" hidden><div class="live-h"><span class="live-dot"></span><span data-i="liveT"></span></div>
+    <div class="live" id="liveCard" hidden><div class="live-h"><span class="live-dot"></span><span data-i="liveT"></span><span class="live-off setup-only"><span data-i="lbOff"></span><button class="btn sm" type="button" onclick="Setup.openLb()" data-i="lbConnect"></button></span></div>
       <a class="now-playing side" id="npSide" hidden></a>
       <div class="live-rows" id="liveRows"></div>
     </div>
@@ -69,7 +70,7 @@
     <div class="story-top">
       <span class="story-brand"><span class="logo-inline" id="storyLogo">wrap<b>.</b><span class="sr-only">allwrap</span></span> <em id="storyYear"></em></span>
       <div>
-        <button class="icon-btn ghost" id="storyMute" data-il="aMusic"></button>
+        <span class="story-vol"><button class="icon-btn ghost" id="storyMute" data-il="aMusic"></button><input type="range" id="storyVol" min="0" max="100" step="1" aria-label="Ses seviyesi"></span>
         <button class="icon-btn ghost" id="storyPause" data-il="aPause"></button>
         <button class="icon-btn ghost" id="storyClose" data-il="aClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>

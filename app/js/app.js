@@ -67,6 +67,13 @@ const App = (() => {
   }
 
   // yan paneldeki "Canlı" kartı: şu anki seri + bugünün özeti (veriden; ListenBrainz güncellemeleriyle tazelenir)
+  // ListenBrainz bağlı değilse canlı kartta kırmızı nokta + "Bağla" (Setup her durum yoklamasında bildirir)
+  let lbOff = false, liveSync = null;
+  function lbState(on) {
+    if (lbOff === !on) return;
+    lbOff = !on;
+    liveSync?.();
+  }
   function liveCard() {
     const box = $('#liveCard'), rows = $('#liveRows');
     if (!S.n) return;
@@ -92,9 +99,10 @@ const App = (() => {
     rows.innerHTML = out.join('');
     const fab = $('#liveFab'), sheet = $('#liveSheet'), sbox = $('#liveSheetBox');
     const streakN = last && last[1] >= today - 1 ? last[1] - last[0] + 1 : 0;
-    const sync = () => {
+    const sync = liveSync = () => {
       const np = $('#npSide');
-      box.hidden = !out.length && np.hidden;
+      box.classList.toggle('lb-off', lbOff);
+      box.hidden = !out.length && np.hidden && !lbOff;
       fab.hidden = box.hidden;
       // buton: çalıyorsa kapak + ekolayzır, yoksa 🔥 seri
       fab.innerHTML = !np.hidden ? `<span class="lf-cover">${np.querySelector('.np-cover')?.innerHTML || ''}</span>`
@@ -352,7 +360,7 @@ const App = (() => {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  return { init, set, ctx, state, render };
+  return { init, set, ctx, state, render, lbState };
 })();
 window.addEventListener('error', e => UI.toast('⚠️ ' + (e.message || 'Hata')));
 App.init();

@@ -6,15 +6,17 @@ import sys
 import unicodedata
 from pathlib import Path
 
-# Tek dosyalık Windows exe'si (PyInstaller): site dosyaları her açılışta geçici bir klasöre açılır ve kapanınca silinir;
+# Tek dosyalık exe (PyInstaller): site dosyaları her açılışta geçici bir klasöre açılır ve kapanınca silinir;
 # arka plan işi de ayrı bir exe kopyası olduğu için kendi geçici klasörünü görür. Bu yüzden kullanıcı verisi (data, cache,
-# .env, rapor) exe'nin yanında, site dosyaları geçici klasörde.
+# .env, rapor) kalıcı bir yerde: Windows'ta Belgeler\allwrap, diğerlerinde exe'nin yanı (bkz. core/paths.py).
+from .paths import user_root
+
 FROZEN = bool(getattr(sys, "frozen", False))
-ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent.parent
+ROOT = user_root()
 APP_DIR = Path(getattr(sys, "_MEIPASS", ROOT)) / "app" if FROZEN else ROOT / "app"
 # --test modunda (build.py --test) girdi ve çıktı ayrı klasörlere gider: gerçek veriye dokunulmaz
 DATA_DIR = Path(os.environ["ALLWRAP_DATA"]) if os.environ.get("ALLWRAP_DATA") else ROOT / "data"
-CACHE_DIR = ROOT / "cache"
+CACHE_DIR = Path(os.environ["ALLWRAP_CACHE"]) if os.environ.get("ALLWRAP_CACHE") else ROOT / "cache"  # test: boş önbellek
 OUT_DIR = (Path(os.environ["ALLWRAP_OUT"]) if os.environ.get("ALLWRAP_OUT")
            else ROOT / "rapor" if FROZEN else APP_DIR)  # data.js, data-ver.json
 

@@ -4,7 +4,8 @@ const Story = (() => {
   const { esc, num, mins, cover, avatar, date, dayDate, monthName, periodLabel } = UI;
   const $ = UI.$;
   const DUR = 7500;
-  let slides = [], cur = 0, timer = null, start = 0, elapsed = 0, paused = false, muted = localStorage.getItem('storyMuted') === '1';
+  let slides = [], cur = 0, timer = null, start = 0, elapsed = 0, paused = false, muted = localStorage.getItem('storyMuted') === '1',
+    vol = Math.max(0, Math.min(100, +(localStorage.getItem('storyVol') ?? 60)));
   let musicVid = null;
 
   const bgImg = src => src ? `<div class="sbg" style="background-image:url('${esc(src)}')"></div>` : '';
@@ -118,7 +119,7 @@ const Story = (() => {
         <div class="lead anim d1" style="opacity:.8">${t('yearsRecapD')}</div>
         <div class="s-list">${rows.map((r, i) => `<div class="s-item anim d${Math.min(5, i + 1)}" style="grid-template-columns:70px 56px minmax(0,1fr)">
           <span class="n" style="font-size:20px">${r.y}</span>${cover('track', r.tt, 200)}
-          <div style="min-width:0"><div class="t">${esc(S.T[r.tt][0])}</div><div class="s">${UI.ico('artist')}${esc(S.A[r.ta][0])} · ${num(r.min)} ${t('minShort')}</div></div></div>`).join('')}</div>` });
+          <div style="min-width:0">${UI.favLines([{ kind: 'track', text: S.T[r.tt][0] }, { kind: 'artist', id: r.ta, text: S.A[r.ta][0] }])}<div class="s" style="margin-top:2px">${num(r.min)} ${t('minShort')}</div></div></div>`).join('')}</div>` });
       const loyal = S.loyal(c.mask);
       if (loyal.length) out.push({ bg: UI.artistImg(loyal[0], 600).src, html: `
         <div class="kick anim d1">${t('loyalArtist')}</div>
@@ -188,10 +189,23 @@ const Story = (() => {
   }
 
   function setMusic() {
-    $('#storyMute').innerHTML = muted ? ICON.off : ICON.on;
-    $('#storyMute').title = muted ? t('musicOff') : t('musicOn');
-    $('#storyAudio').innerHTML = !muted && musicVid
-      ? `<iframe src="https://www.youtube-nocookie.com/embed/${musicVid}?autoplay=1&start=30&controls=0&loop=1&playlist=${musicVid}" allow="autoplay"></iframe>` : '';
+    const off = muted || vol === 0;
+    $('#storyMute').innerHTML = off ? ICON.off : ICON.on;
+    $('#storyMute').title = off ? t('musicOff') : t('musicOn');
+    $('#storyVol').value = muted ? 0 : vol;
+    $('#storyVol').style.setProperty('--v', (muted ? 0 : vol) + '%');
+    const want = !off && musicVid;
+    const fr = $('#storyAudio iframe');
+    if (!want) { $('#storyAudio').innerHTML = ''; return; }
+    if (fr && fr.dataset.vid === musicVid) return sendVol();  // çalıyor: sadece sesi ayarla
+    // enablejsapi: ses seviyesini postMessage ile değiştirebilmek için (YouTube'un betiğini yüklemeden)
+    $('#storyAudio').innerHTML = `<iframe data-vid="${musicVid}" src="https://www.youtube-nocookie.com/embed/${musicVid}?autoplay=1&start=30&controls=0&loop=1&playlist=${musicVid}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay"></iframe>`;
+    const f = $('#storyAudio iframe');
+    f.addEventListener('load', () => [300, 1200, 2500].forEach(ms => setTimeout(sendVol, ms)));  // çalar hazır olunca
+  }
+  function sendVol() {
+    const f = $('#storyAudio iframe');
+    if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [vol] }), '*');
   }
   function setPaused(v) { paused = v; $('#storyPause').innerHTML = paused ? ICON.play : ICON.pause; }
 
@@ -222,11 +236,33 @@ const Story = (() => {
     $('#storyPrev').onclick = () => go(cur - 1);
     $('#storyNext').onclick = () => go(cur + 1);
     $('#storyPause').onclick = () => setPaused(!paused);
-    $('#storyMute').onclick = () => { muted = !muted; localStorage.setItem('storyMuted', muted ? '1' : '0'); setMusic(); };
-    // basılı tutunca duraklat
+    $('#storyMute').onclick = () => {
+      if (!muted && vol === 0) { vol = 60; localStorage.setItem('storyVol', vol); } else muted = !muted;
+      localStorage.setItem('storyMuted', muted ? '1' : '0'); setMusic();
+    };
+    $('#storyVol').addEventListener('input', e => {
+      vol = +e.target.value; localStorage.setItem('storyVol', vol);
+      if (muted && vol > 0) { muted = false; localStorage.setItem('storyMuted', '0'); }
+      setMusic();
+    });
+    // dokunmatik/tıklama: ileri/geri kararını sahne verir; düğme, bağlantı, kaydırıcı ise karışmaz
+    const INTERACTIVE = 'button, a, input, label, select, textarea, .s-actions, .story-top, [onclick]';
+    let held = false;
+    // basılı tutunca duraklat (bırakınca devam; bu bırakma ileri/geri sayılmaz)
     let hold;
-    $('#storyStage').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; hold = setTimeout(() => setPaused(true), 220); });
-    $('#storyStage').addEventListener('pointerup', () => { clearTimeout(hold); if (paused && !$('#storyPause').matches(':hover')) setPaused(false); });
+    $('#storyStage').addEventListener('pointerdown', e => {
+      held = false;
+      if (e.target.closest(INTERACTIVE)) return;
+      hold = setTimeout(() => { held = true; setPaused(true); }, 220);
+    });
+    $('#storyStage').addEventListener('pointerup', () => { clearTimeout(hold); if (held && paused) setPaused(false); });
+    $('#storyStage').addEventListener('click', e => {
+      if (held) { held = false; return; }
+      if (e.target.closest(INTERACTIVE) || e.target.closest('.story-nav')?.matches(':focus-visible')) return;
+      const r = $('#storyStage').getBoundingClientRect();
+      if (e.clientY - r.top < 70) return;  // üst çubuk bölgesi
+      go(cur + (e.clientX - r.left < r.width * .35 ? -1 : 1));
+    });
     document.addEventListener('keydown', e => {
       if ($('#story').hidden) return;
       if (e.key === 'ArrowRight') go(cur + 1);
@@ -236,11 +272,11 @@ const Story = (() => {
     });
     // kaydırma (mobil)
     let sx = null;
-    $('#storyStage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    $('#storyStage').addEventListener('touchstart', e => { sx = e.target.closest(INTERACTIVE) ? null : e.touches[0].clientX; }, { passive: true });
     $('#storyStage').addEventListener('touchend', e => {
       if (sx == null) return;
       const dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 60) { held = true; go(cur + (dx < 0 ? 1 : -1)); }  // kaydırma sonrası gelen tıklama sayılmasın
     });
   }
 

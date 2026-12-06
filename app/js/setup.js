@@ -86,6 +86,11 @@ const Setup = (() => {
       adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
       s2: 'YouTube API anahtarı', s2d: 'Gerekli değil: anahtarsız da çalışır. Anahtar ilk işlemeyi çok hızlandırır (video bilgileri 50\'şer alınır). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
+      lbHow: 'Nasıl yapılır?', lbH1: '<a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a>\'da ücretsiz bir <b>MetaBrainz hesabı</b> aç ve giriş yap.',
+      lbH2: '<b>Spotify</b> kullanıyorsan: ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Ayarlar › Müzik servisleri</a> → Spotify\'ı bağla. Dinlemeler kendiliğinden gelir.',
+      lbH3: '<b>YouTube Music (telefon)</b>: Android\'de <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> uygulamasını kur, ListenBrainz\'i seç ve <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">kullanıcı token</a>\'ını yapıştır.',
+      lbH4: '<b>Bilgisayarda tarayıcıdan</b>: <a href="https://web-scrobbler.com/" target="_blank" rel="noopener">Web Scrobbler</a> eklentisini kur (Chrome/Firefox/Edge) → Hesaplar → ListenBrainz → token\'ı yapıştır.',
+      lbH5: 'Profil adresindeki adı (<code>listenbrainz.org/user/<b>AD</b></code>) aşağıya yaz ve kaydet. Yeni dinlemeler birkaç dakikada burada görünür.',
       s3: 'ListenBrainz kullanıcı adı', s3d: 'İsteğe bağlı. Takeout\'tan sonraki dinlemeler ve "şu an çalıyor" için.',
       keyPh: 'AIza…', saved: 'Kayıtlı', keyHint: 'kayıtlı anahtar ••••{k}', save: 'Kaydet', remove: 'Kaldır', checking: 'Kontrol ediliyor…',
       keyOk: 'Anahtar çalışıyor, kaydedildi', keyRm: 'Anahtar kaldırıldı', lbOk: 'Kullanıcı adı kaydedildi',
@@ -97,7 +102,7 @@ const Setup = (() => {
       del: 'Sil', open: 'Uygulamayı aç',
       console: 'Konsol', consoleD: 'Sunucunun çıktısı (salt okunur)', follow: 'Sona kaydır', filter: 'Filtrele…', empty: 'Henüz kayıt yok',
       copy: 'Kopyala', copied: 'Kopyalandı', errorsOnly: 'Sadece hatalar',
-      phPreview: 'Ön izleme hazırlanıyor', phFull: 'Ayrıntılar tamamlanıyor', jobDone: 'Veriler güncel', jobFail: 'İşleme yarıda kaldı',
+      phPreview: 'Ön izleme hazırlanıyor', phCovers: 'Kapaklar ve görseller', phFull: 'YouTube videoları ve ayrıntılar', jobDone: 'Veriler güncel', jobFail: 'İşleme yarıda kaldı',
       s4: 'Telefondan erişim', s4d: 'Açıkken aynı Wi-Fi\'deki telefon ve tabletlerden de girebilirsin. Ayarlar yine sadece bu bilgisayardan değişir.',
       lanOn: 'Telefondan şu adresi aç:', lanOff: 'Kapalı: sadece bu bilgisayar.', lanBusy: 'Uygulanıyor…', copyUrl: 'Adresi kopyala',
       needFirst: 'Önce bir Takeout dosyası ekle (4. adım).', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
@@ -120,6 +125,11 @@ const Setup = (() => {
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
       s2: 'YouTube API key', s2d: 'Not required: it works without one. A key makes the first run much faster (video info in batches of 50). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
+      lbHow: 'How to?', lbH1: 'Create a free <b>MetaBrainz account</b> at <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a> and sign in.',
+      lbH2: 'Using <b>Spotify</b>? ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Settings › Music services</a> → connect Spotify. Listens arrive automatically.',
+      lbH3: '<b>YouTube Music (phone)</b>: install <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> on Android, choose ListenBrainz and paste your <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">user token</a>.',
+      lbH4: '<b>Browser on a computer</b>: install the <a href="https://web-scrobbler.com/" target="_blank" rel="noopener">Web Scrobbler</a> extension (Chrome/Firefox/Edge) → Accounts → ListenBrainz → paste the token.',
+      lbH5: 'Type the name from your profile URL (<code>listenbrainz.org/user/<b>NAME</b></code>) below and save. New listens show up here within minutes.',
       s3: 'ListenBrainz username', s3d: 'Optional. For listens after your Takeout and "now playing".',
       keyPh: 'AIza…', saved: 'Saved', keyHint: 'saved key ••••{k}', save: 'Save', remove: 'Remove', checking: 'Checking…',
       keyOk: 'Key works, saved', keyRm: 'Key removed', lbOk: 'Username saved',
@@ -131,7 +141,7 @@ const Setup = (() => {
       del: 'Delete', open: 'Open the app',
       console: 'Console', consoleD: 'Server output (read-only)', follow: 'Follow', filter: 'Filter…', empty: 'Nothing logged yet',
       copy: 'Copy', copied: 'Copied', errorsOnly: 'Errors only',
-      phPreview: 'Building a preview', phFull: 'Filling in the details', jobDone: 'Data is up to date', jobFail: 'Processing stopped',
+      phPreview: 'Building a preview', phCovers: 'Covers and artist images', phFull: 'YouTube videos and details', jobDone: 'Data is up to date', jobFail: 'Processing stopped',
       s4: 'Access from phone', s4d: 'When on, phones and tablets on the same Wi-Fi can open it too. Settings still only change from this computer.',
       lanOn: 'Open this address on your phone:', lanOff: 'Off: this computer only.', lanBusy: 'Applying…', copyUrl: 'Copy address',
       needFirst: 'Add a Takeout file first (step 4).', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
@@ -169,6 +179,7 @@ const Setup = (() => {
 
   const busy = () => upActive() || !$('#fixSheet').hidden || !$('#story').hidden || !$('#setupSheet').hidden || !$('#conSheet').hidden || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
   function onStatus() {
+    if (typeof App !== "undefined") App.lbState(!!(st.settings && st.settings.lbUser));
     if (baseVer === null) baseVer = st.dataVer;
     // yeni veri yazıldı (rapor ya da Shorts sonrası güncelleme) → yenile
     const noData = !S || !S.n;
@@ -195,7 +206,7 @@ const Setup = (() => {
     if (upActive()) return upCard(p, c);
     const pct = st.prog ? Math.round(100 * st.prog.done / Math.max(1, st.prog.total)) : null;
     const multi = st.phases && st.phases.length > 1, pi = multi ? st.phases.indexOf(st.phase) + 1 : 0;
-    const title = !st.running ? (st.ok ? tx('jobDone') : tx('jobFail')) : st.phase === 'preview' ? tx('phPreview') : multi ? tx('phFull') : tx('bgTitle');
+    const title = !st.running ? (st.ok ? tx('jobDone') : tx('jobFail')) : multi ? phaseName() : tx('bgTitle');
     // bitti → kart birkaç saniye "güncel" yazıp kaybolur; hata → konsol düğmesiyle kalır
     if (st.running) doneAt = 0; else if (st.ok && !doneAt && st.finished) doneAt = Date.now();
     const recent = st.finished && Date.now() / 1000 - st.finished < 600;
@@ -227,6 +238,7 @@ const Setup = (() => {
     p.hidden = mode === 'setup' || !$('#setupSheet').hidden;
     p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${tx('upTitle')}</b><small>${esc(cur ? cur.name : '')} · %${pct}</small></span><span class="jp-bar"><i style="width:${pct}%"></i></span>`;
   }
+  const phaseName = () => tx({ preview: 'phPreview', covers: 'phCovers', full: 'phFull' }[st.phase] || 'bgTitle');
   const stepLabel = () => {
     if (st.prog) return st.prog.label;
     return (st.step || '').replace(/^\[[^\]]*\]\s*/, '').replace(/\.\.\.$|…$/, '');
@@ -250,6 +262,8 @@ const Setup = (() => {
       </div></section>
       <section class="setup-step"><div class="sn">2</div><div class="sb">
         <h3>${tx('s3')}</h3><p class="sd">${tx('s3d')}</p>
+        <details class="adv lb-how" id="lbHow"><summary><span>${tx('lbHow')}</span></summary>
+          <ol class="guide">${['lbH1', 'lbH2', 'lbH3', 'lbH4', 'lbH5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol></details>
         <form class="field" id="lbForm" autocomplete="off"><input id="lbIn" type="text" spellcheck="false" placeholder="kullanici_adi">
           <button class="btn sm" type="submit">${tx('save')}</button></form>
         <div class="fmsg" id="lbMsg"></div>
@@ -483,7 +497,7 @@ const Setup = (() => {
       const pct = st.prog ? Math.round(100 * st.prog.done / Math.max(1, st.prog.total)) : null;
       const multi = st.phases && st.phases.length > 1;
       w.innerHTML = `<div class="wp-top"><span class="jp-spin" aria-hidden="true"></span><b>${esc(stepLabel() || tx('starting'))}</b>
-          ${multi ? `<em>${st.phase === 'preview' ? tx('phPreview') : tx('phFull')} · ${st.phases.indexOf(st.phase) + 1}/${st.phases.length}</em>` : ''}</div>
+          ${multi ? `<em>${phaseName()} · ${st.phases.indexOf(st.phase) + 1}/${st.phases.length}</em>` : ''}</div>
         <div class="run-bar${pct == null ? ' indet' : ''}"><i style="width:${pct ?? 30}%"></i></div>
         <div class="wp-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : '&nbsp;'}</div>
         <pre class="wp-log">${esc(st.log.slice(-3).join('\n'))}</pre>`;
@@ -514,6 +528,13 @@ const Setup = (() => {
     mount($('#setupBox'), false);
     pill(); poll();
   }
+  // canlı karttaki "Bağla": ayarları açıp ListenBrainz rehberine git
+  function openLb() {
+    open();
+    const h = $('#setupBox').querySelector('#lbHow');
+    if (h) { h.open = true; h.closest('.setup-step').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    setTimeout(() => $('#setupBox').querySelector('#lbIn')?.focus({ preventScroll: true }), 400);
+  }
   function close() { $('#setupSheet').hidden = true; mounted = null; if (st) pill(); }
 
   function init() {
@@ -530,5 +551,5 @@ const Setup = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
     poll();
   }
-  return { init, open, tx };
+  return { init, open, openLb, tx };
 })();

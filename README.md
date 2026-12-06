@@ -5,9 +5,9 @@ Arayüz bir web uygulaması (PWA): Linux, Windows, macOS ve telefonda aynı şek
 
 ## İndir
 
-- **Windows:** [Releases](https://github.com/redensy/allwrap/releases)'tan `allwrap.exe`'yi indir, boş bir klasöre koyup
-  çift tıkla. Kurulum ve Python gerekmez; veriler (`data`, `cache`, `rapor`, `.env`, `duzeltmeler.txt`) exe'nin yanındaki
-  klasörlerde durur. "Bilgisayarınız korundu" uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** (exe imzasız).
+- **Windows:** [Releases](https://github.com/redensy/allwrap/releases)'tan `allwrap.exe`'yi indir, istediğin yere koyup
+  çift tıkla. Kurulum ve Python gerekmez; veriler (`data`, `cache`, `rapor`, `.env`, `duzeltmeler.txt`, `allwrap.log`)
+  **Belgeler\allwrap** klasöründe durur (1.1 ve öncesinde exe'nin yanındaydı: ilk açılışta oraya taşınır). "Bilgisayarınız korundu" uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** (exe imzasız).
   Terminal penceresi açılmaz: allwrap sağ alttaki simge alanında çalışır (sağ tık → Aç / Klasörü aç / Çıkış);
   loglar sitedeki **Konsol**'da ve `allwrap.log`'da.
 - **Linux / macOS (ya da Python'lu Windows):** kodu indir, `run.sh` / `run.bat` çalıştır (ilk seferde Python ortamını kurar).
