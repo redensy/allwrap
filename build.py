@@ -9,6 +9,14 @@ Kullanım:
     python build.py --no-serve   # sadece app/data.js üret
 """
 import argparse
+import sys as _s
+
+# Windows konsolu / yönlendirilmiş çıktı UTF-8 olmayabilir (cp1252, cp857): ▶ ve Türkçe karakterler çökertmesin
+for _st in (_s.stdout, _s.stderr):
+    try:
+        _st.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import os as _os
 import sys as _sys
 from pathlib import Path as _P

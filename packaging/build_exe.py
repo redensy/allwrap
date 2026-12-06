@@ -5,9 +5,17 @@
     python packaging/build_exe.py            # → dist/allwrap(.exe)
 
 Windows exe'si Windows'ta üretilmeli (PyInstaller çapraz derleme yapmaz): GitHub Actions bunu
-.github/workflows/windows.yml ile yapar. Kişisel veri pakete girmez: site dosyaları temiz bir kopyadan alınır.
+.github/workflows/release.yml ile yapar. Kişisel veri pakete girmez: site dosyaları temiz bir kopyadan alınır.
 """
 import os
+import sys as _s
+
+# Windows konsolu / yönlendirilmiş çıktı UTF-8 olmayabilir (cp1252, cp857): ▶ ve Türkçe karakterler çökertmesin
+for _st in (_s.stdout, _s.stderr):
+    try:
+        _st.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import shutil
 import sys
 import tempfile
