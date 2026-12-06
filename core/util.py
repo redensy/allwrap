@@ -6,12 +6,17 @@ import sys
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+# Tek dosyalık Windows exe'si (PyInstaller): site dosyaları her açılışta geçici bir klasöre açılır ve kapanınca silinir;
+# arka plan işi de ayrı bir exe kopyası olduğu için kendi geçici klasörünü görür. Bu yüzden kullanıcı verisi (data, cache,
+# .env, rapor) exe'nin yanında, site dosyaları geçici klasörde.
+FROZEN = bool(getattr(sys, "frozen", False))
+ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent.parent
+APP_DIR = Path(getattr(sys, "_MEIPASS", ROOT)) / "app" if FROZEN else ROOT / "app"
 # --test modunda (build.py --test) girdi ve çıktı ayrı klasörlere gider: gerçek veriye dokunulmaz
 DATA_DIR = Path(os.environ["ALLWRAP_DATA"]) if os.environ.get("ALLWRAP_DATA") else ROOT / "data"
 CACHE_DIR = ROOT / "cache"
-APP_DIR = ROOT / "app"
-OUT_DIR = Path(os.environ["ALLWRAP_OUT"]) if os.environ.get("ALLWRAP_OUT") else APP_DIR  # data.js, data-ver.json
+OUT_DIR = (Path(os.environ["ALLWRAP_OUT"]) if os.environ.get("ALLWRAP_OUT")
+           else ROOT / "rapor" if FROZEN else APP_DIR)  # data.js, data-ver.json
 
 
 def log(msg, end="\n"):

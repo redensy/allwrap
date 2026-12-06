@@ -75,8 +75,8 @@ class Builder:
         log("[2/5] Video bilgileri (süre, kategori)...")
         if self.key and not self.offline:
             enrich.fetch_videos(all_vids, self.key, self.c_videos)
-        elif not self.c_videos.data:
-            log("  API anahtarı yok: normal YouTube'daki müzikler sadece tahminle ayrılacak (Topic/VEVO/YTM'de dinlenenler).")
+        elif not self.offline:  # anahtarsız: sadece normal YouTube izlemeleri (YT Music bilgisi ayrıca geliyor)
+            enrich.fetch_videos_keyless([v for v in all_vids if v not in ytm_vids], self.c_videos)
 
         # --- bilinen sanatçılar (YT Music'te dinlenenler + resmi Topic kanalları)
         def build_known():
@@ -563,10 +563,13 @@ class Builder:
             gap = (watch[n + 1]["t"] - w["t"]).total_seconds() if n + 1 < len(watch) else 0
             watched = int(max(0, min(dur, gap))) if dur else int(max(0, min(gap, 1800)))
             yt_ev.append([chan_idx[cid], local_ts(w["t"]), api.get("c", 0), watched, 1 if is_short(dur, api.get("t") or w["title"], self.c_shorts.get(w["vid"])) else 0])
-        if self.key and not self.offline:
+        if not self.offline:
             ccount = Counter(e[0] for e in yt_ev)
             top_c = [chans[i][1] for i, _ in ccount.most_common(150) if chans[i][1]]
-            enrich.fetch_channels(top_c, self.key, self.c_chan)
+            if self.key:
+                enrich.fetch_channels(top_c, self.key, self.c_chan)
+            else:
+                enrich.fetch_channels_keyless(top_c, self.c_chan)
         for c in chans:
             c[2] = self.c_chan.get(c[1], "") if c[1] else ""
 

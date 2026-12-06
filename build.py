@@ -9,7 +9,6 @@ Kullanım:
     python build.py --no-serve   # sadece app/data.js üret
 """
 import argparse
-import getpass
 import os as _os
 import sys as _sys
 from pathlib import Path as _P
@@ -37,32 +36,19 @@ from core import enrich
 from core.model import Builder
 from core.export import export_html, package
 from core.sources import extract_zips
-from core.util import APP_DIR, OUT_DIR, ROOT, load_env, log, save_env_value
+from core.util import APP_DIR, FROZEN, OUT_DIR, ROOT, load_env, log, save_env_value
 
 
 def get_api_key(offline):
+    """.env'deki YouTube API anahtarı (yoksa None: anahtarsız mod). Artık hiç sorulmuyor; sitedeki Gelişmiş'ten girilir."""
     load_env()
     key = os.environ.get("YT_API_KEY", "").strip()
-    if offline:
-        return key or None
-    if key and key != "BURAYA_ANAHTARINI_YAPISTIR":
-        if enrich.check_api_key(key):
-            return key
-        key = ""
-    # site üzerinden (arka plan işi) çalışıyorsa asla sorma: cevap verecek kimse yok.
-    # Windows'ta boş girdi (NUL) isatty() için True döner, tek başına bu kontrol yetmiyor.
-    if os.environ.get("ALLWRAP_JOB") or not sys.stdin.isatty():
+    if not key or key == "BURAYA_ANAHTARINI_YAPISTIR":
         return None
-    log("\nYouTube Data API anahtarı bulunamadı (normal YouTube'daki müzikleri ayırmak için kullanılıyor).")
-    key = getpass.getpass("Anahtarı yapıştır ve Enter'a bas (boş bırakırsan API'siz devam eder): ").strip()
-    if not key:
-        return None
-    if not enrich.check_api_key(key):
-        return None
-    if input("Anahtar .env dosyasına kaydedilsin mi? Bir daha sorulmaz. [E/h] ").strip().lower() in ("", "e", "y", "evet"):
-        save_env_value("YT_API_KEY", key)
-        log("  .env dosyasına kaydedildi.")
-    return key
+    if offline or enrich.check_api_key(key):
+        return key
+    log("  ! .env'deki API anahtarı çalışmadı; anahtarsız devam ediliyor.")
+    return None
 
 
 def lan_ip():
@@ -163,7 +149,7 @@ class Job:
                 return False
             cls.lines, cls.step, cls.prog, cls.ok = [], "Başlatılıyor...", None, None
             cls.started, cls.finished, cls.again = time.time(), 0, False
-            base = [sys.executable, str(ROOT / "build.py"), "--no-serve"]
+            base = [sys.executable, "--no-serve"] if FROZEN else [sys.executable, str(ROOT / "build.py"), "--no-serve"]
             # önce internetsiz hızlı geçiş (birkaç saniyede rapor açılır), sonra tam geçiş (kapaklar, sanatçılar, Shorts)
             cls.phases = ([("preview", base + ["--offline"])] if cls.need_preview() else []) + [("full", base)]
             cls.phase = cls.phases[0][0]

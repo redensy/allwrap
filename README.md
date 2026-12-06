@@ -3,6 +3,13 @@
 YouTube Music, YouTube, (isteğe bağlı) Spotify ve ListenBrainz geçmişinden yıl özeti tarzında, detaylı bir uygulama üretir.
 Arayüz bir web uygulaması (PWA): Linux, Windows, macOS ve telefonda aynı şekilde çalışır, ana ekrana kurulabilir.
 
+## İndir
+
+- **Windows:** [Releases](https://github.com/redensy/allwrap/releases)'tan `allwrap.exe`'yi indir, boş bir klasöre koyup
+  çift tıkla. Kurulum ve Python gerekmez; veriler exe'nin yanındaki klasörlerde durur. "Bilgisayarınız korundu" uyarısı
+  çıkarsa **Ek bilgi → Yine de çalıştır** (exe imzasız).
+- **Linux / macOS (ya da Python'lu Windows):** kodu indir, `run.sh` / `run.bat` çalıştır (ilk seferde Python ortamını kurar).
+
 ## Çalıştırma
 
 `run.sh`'e (Windows'ta `run.bat`'a) çift tıkla, gerisi sitede: uygulama hemen açılır, veriyi arka planda işler ve
@@ -46,10 +53,10 @@ zip'ler otomatik açılır, videolar atlanır):
 
 ## Otomatik güncel tutma
 
-**1. Takeout'u otomatik al (her ay):** takeout.google.com → sadece "YouTube ve YouTube Music"i seç →
+**1. Takeout'u otomatik al:** sitedeki **Google Takeout'u aç** düğmesi YouTube seçili hâlde açar (adımlar sitede) →
 "Tüm YouTube verileri dahil"den *geçmiş*, *müzik (kütüphane)* ve *oynatma listeleri*ni bırak, **biçimi JSON** yap →
-Sonraki adım → Sıklık: **"1 yıl boyunca her ay dışa aktar"** (yoksa "2 ayda bir"). Google her seferinde e-postayla link yollar;
-zip'i sitedeki ⚙ penceresine sürüklemen yeterli, kendiliğinden işlenir: önce birkaç saniyede bir ön izleme açılır,
+Sonraki adım → Sıklık: **düzenli dışa aktarma** (1 yıl boyunca 2 ayda bir). Google her seferinde e-postayla link yollar;
+zip'i sitedeki ⚙ penceresine sürükleyip **Verileri işle**'ye basman yeterli: önce birkaç saniyede bir ön izleme açılır,
 kapaklar ve ayrıntılar arkadan gelir (ilerleme kenar çubuğundaki kartta). Her zip tüm geçmişi içerir: eskileri silebilirsin, kalsalar da
 tekrarlar ayıklanır. Bir yıl dolunca düzenli dışa aktarmayı aynı ayarlarla yeniden kur.
 
@@ -82,10 +89,11 @@ Bir Kanal => -                         # listeden çıkar
 
 Başlıkta sanatçı adı geçen hayran yüklemeleri ("Şarkı (ft. Kayra)") zaten otomatik olarak gerçek sanatçıya yazılır.
 
-## YouTube API anahtarı (önerilen)
+## YouTube API anahtarı (isteğe bağlı)
 
-Normal YouTube'da izlediğin müzik videolarını ayırmak, şarkı sürelerini ve kanal fotoğraflarını almak için kullanılır.
-Sitede ⚙ → YouTube API anahtarı alanına yapıştır (çalışıp çalışmadığı hemen kontrol edilir; `.env`'e `YT_API_KEY=...` olarak kaydedilir).
+Gerekmez: video bilgileri (süre, kategori, kanal) anahtarsız da YouTube'dan alınır. Anahtarsız yöntem video başına bir
+istek yaptığı için ilk işleme uzun sürebilir (dakikada ~1000 video; sonuçlar önbellekte kalır). Anahtar bunu 50'şer
+toplu sorguyla hızlandırır: sitede ⚙ → **Gelişmiş** → YouTube API anahtarı (hemen denenir, `.env`'e kaydedilir).
 Anahtar: console.cloud.google.com → yeni proje → "YouTube Data API v3"ü etkinleştir → Kimlik bilgileri → API anahtarı.
 
 ## Nasıl hesaplanıyor?
@@ -118,4 +126,7 @@ git config user.email "<id>+<kullanıcı>@users.noreply.github.com"   # GitHub �
 - Çalışma düzeni: `main`'e doğrudan yazmak yerine dal aç (`git switch -c ozellik-adi`), push'la, GitHub'da pull
   request aç; diğerimiz bakıp birleştirir.
 - Sitede değişiklik yapınca `app/sw.js`'teki `APP` sürümünü bir artır (yoksa tarayıcı eski dosyaları önbellekten gösterebilir).
+- Her push'ta GitHub Actions (`kontrol`) kodu derler ve anonim örnekle baştan sona işler; kırmızıysa birleştirme.
+- **Sürüm çıkarmak:** `git tag v1.2.0 && git push origin v1.2.0` → Actions Windows'ta `allwrap.exe`'yi derler, Release'i
+  açar (notlar: `packaging/release-notes.md`). Exe'yi yerelde denemek: `pip install pyinstaller pillow && python packaging/build_exe.py`.
 

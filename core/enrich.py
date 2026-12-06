@@ -152,6 +152,100 @@ def fetch_channels(ids, key, cache: JsonCache):
     cache.save()
 
 
+# ---------------------------------------------------------------- anahtarsız (YouTube'un kendi sitesinin kullandığı arayüz)
+# Resmi API'nin yerine: anahtar gerekmez ama video başına bir istek yapılır (API 50'yi tek istekte alır).
+# Resmi değil: YouTube değiştirirse bozulabilir; bu yüzden anahtar girilmişse her zaman resmi API kullanılır.
+_IT_CLIENT = {"clientName": "WEB", "clientVersion": "2.20241201.00.00", "hl": "en", "gl": "US"}
+_CATEGORIES = {"Film & Animation": 1, "Autos & Vehicles": 2, "Music": 10, "Pets & Animals": 15, "Sports": 17,
+               "Travel & Events": 19, "Gaming": 20, "People & Blogs": 22, "Comedy": 23, "Entertainment": 24,
+               "News & Politics": 25, "Howto & Style": 26, "Education": 27, "Science & Technology": 28,
+               "Nonprofits & Activism": 29}
+
+
+class Throttled(Exception):
+    pass
+
+
+def _innertube(endpoint, body):
+    req = urllib.request.Request(f"https://www.youtube.com/youtubei/v1/{endpoint}?prettyPrint=false",
+                                 data=json.dumps({"context": {"client": _IT_CLIENT}, **body}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0", "Accept-Language": "en"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            raise Throttled() from e
+        raise
+
+
+def _parallel(items, work, cache, label, workers):
+    """work(x) → değer | None (geçici hata: önbelleğe yazma). 429 gelirse durur, kalanlar sonraki çalıştırmaya."""
+    stop = threading.Event()
+
+    def guarded(x):
+        if stop.is_set():
+            return x, None
+        try:
+            return x, work(x)
+        except Throttled:
+            stop.set()
+        except Exception:  # noqa: BLE001  ağ hatası: sonraki çalıştırmada tekrar
+            pass
+        return x, None
+
+    done = 0
+    with ThreadPoolExecutor(workers) as ex:
+        for f in as_completed([ex.submit(guarded, x) for x in items]):
+            x, res = f.result()
+            if res is not None:
+                cache[x] = res
+            done += 1
+            if done % 100 == 0 or done == len(items):
+                progress(label, done, len(items))
+    cache.save()
+    if stop.is_set():
+        log(f"\n  ! YouTube istekleri yavaşlatmamızı istedi; kalan {label.lower()} sonraki işlemede alınacak.")
+
+
+def fetch_videos_keyless(vids, cache: JsonCache, workers=12):
+    """fetch_videos ile aynı önbellek biçimi, anahtarsız."""
+    missing = [v for v in dict.fromkeys(vids) if v not in cache]
+    if not missing:
+        return
+    log(f"  YouTube (anahtarsız): {len(missing):,} video sorgulanacak — ilk sefer uzun sürebilir"
+        f" (~{max(1, len(missing) // 900)} dk), sonra önbellekten. API anahtarı girersen çok daha hızlı.")
+
+    def work(v):
+        d = _innertube("player", {"videoId": v})
+        vd = d.get("videoDetails") or {}
+        mf = (d.get("microformat") or {}).get("playerMicroformatRenderer") or {}
+        if not vd and not mf:  # silinmiş / gizli video
+            st = (d.get("playabilityStatus") or {}).get("status")
+            return {"x": 1} if st in ("ERROR", "LOGIN_REQUIRED") else None
+        return {"d": int(vd.get("lengthSeconds") or mf.get("lengthSeconds") or 0),
+                "c": _CATEGORIES.get(mf.get("category") or "", 0), "ch": vd.get("channelId") or mf.get("externalChannelId"),
+                "cn": vd.get("author") or mf.get("ownerChannelName"), "t": vd.get("title") or "",
+                "p": (mf.get("publishDate") or "")[:10]}
+
+    _parallel(missing, work, cache, "Video bilgileri", workers)
+
+
+def fetch_channels_keyless(ids, cache: JsonCache, workers=8):
+    """fetch_channels ile aynı önbellek biçimi (kanal fotoğrafı), anahtarsız."""
+    missing = [c for c in dict.fromkeys(ids) if c and c not in cache]
+    if not missing:
+        return
+
+    def work(c):
+        d = _innertube("browse", {"browseId": c})
+        m = (d.get("metadata") or {}).get("channelMetadataRenderer") or {}
+        url = (((m.get("avatar") or {}).get("thumbnails") or [{}])[0]).get("url", "")
+        return re.sub(r"=s\d+.*$", "", url)
+
+    _parallel(missing, work, cache, "Kanal görselleri", workers)
+
+
 # ---------------------------------------------------------------- ytmusicapi
 def ytmusic_available():
     try:

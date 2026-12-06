@@ -71,9 +71,15 @@ const Setup = (() => {
   const L = {
     tr: {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
-      settings: 'Ayarlar ve veri', s1: 'Takeout dosyaları', s1d: 'takeout.google.com\'dan YouTube ve YouTube Music\'i seç, geçmiş biçimini <b>JSON</b> yap. İndirdiğin .zip dosyalarını olduğu gibi bırak. Spotify geçmişi (.json) de olur.',
+      settings: 'Ayarlar ve veri', s1: 'Takeout dosyalarını yükle', s1d: 'Google\'ın e-postasındaki linkten indirdiğin .zip dosyalarını olduğu gibi buraya bırak. Spotify geçmişi (.json) de olur.',
+      t1: 'Takeout\'unu iste', t1d: 'Dinleme geçmişin Google Takeout\'tan gelir. Düğme, YouTube seçili hâlde Takeout\'u yeni sekmede açar.', t1b: 'Google Takeout\'u aç',
+      g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın (videolar gereksiz ve çok büyük).',
+      g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b> → sıklık: <b>12 ay boyunca her 2 ayda bir</b> seçersen yeni Takeout\'lar kendiliğinden gelir.',
+      g4: '<b>Dışa aktarma oluştur</b>. Google hazır olunca e-postayla link gönderir (genelde birkaç dakika–birkaç saat).',
+      g5: 'İndirdiğin .zip\'i aşağıdaki 4. adıma bırak.',
+      adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
-      s2: 'YouTube API anahtarı', s2d: 'İsteğe bağlı. Normal YouTube\'da dinlediğin müzikleri ayırmak için. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
+      s2: 'YouTube API anahtarı', s2d: 'Gerekli değil: anahtarsız da çalışır. Anahtar ilk işlemeyi çok hızlandırır (video bilgileri 50\'şer alınır). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
       s3: 'ListenBrainz kullanıcı adı', s3d: 'İsteğe bağlı. Takeout\'tan sonraki dinlemeler ve "şu an çalıyor" için.',
       keyPh: 'AIza…', saved: 'Kayıtlı', keyHint: 'kayıtlı anahtar ••••{k}', save: 'Kaydet', remove: 'Kaldır', checking: 'Kontrol ediliyor…',
       keyOk: 'Anahtar çalışıyor, kaydedildi', keyRm: 'Anahtar kaldırıldı', lbOk: 'Kullanıcı adı kaydedildi',
@@ -93,14 +99,20 @@ const Setup = (() => {
       failD: 'İşleme hata verdi. Ayrıntılar konsolda.', backSetup: 'Ayarlara dön', keyFirst: 'Anahtar doğrulanamadı. Düzelt ya da alanı boşalt.',
       upTitle: 'Dosyalar yükleniyor', waitT: 'Müziğin hazırlanıyor', waitD: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir. İlerlemeyi soldaki karttan takip edebilirsin.',
       waitDm: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir.',
-      startHint: 'Dosyaları seçince yükleme başlar ve ana sayfaya geçersin.',
+      startHint: 'Yükleme bitince aşağıdaki "Verileri işle" düğmesine bas.',
       showLog: 'Konsolu aç', previewNote: 'Şimdilik ön izleme: kapaklar ve bazı şarkılar birazdan gelecek.',
     },
     en: {
       welcome: 'Welcome', welcomeD: 'Upload your listening history and allwrap does the rest. Everything stays on this computer.',
-      settings: 'Settings & data', s1: 'Takeout files', s1d: 'On takeout.google.com pick YouTube and YouTube Music and set the history format to <b>JSON</b>. Keep the downloaded .zip files as they are. Spotify history (.json) works too.',
+      settings: 'Settings & data', s1: 'Upload your Takeout', s1d: 'Drop the .zip files from Google\'s email link here as they are. Spotify history (.json) works too.',
+      t1: 'Request your Takeout', t1d: 'Your listening history comes from Google Takeout. The button opens Takeout in a new tab with YouTube already selected.', t1b: 'Open Google Takeout',
+      g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
+      g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
+      g4: '<b>Create export</b>. Google emails you a link when it\'s ready (usually minutes to hours).',
+      g5: 'Drop the downloaded .zip into step 4 below.',
+      adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
-      s2: 'YouTube API key', s2d: 'Optional. Used to tell music apart on regular YouTube. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
+      s2: 'YouTube API key', s2d: 'Not required: it works without one. A key makes the first run much faster (video info in batches of 50). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
       s3: 'ListenBrainz username', s3d: 'Optional. For listens after your Takeout and "now playing".',
       keyPh: 'AIza…', saved: 'Saved', keyHint: 'saved key ••••{k}', save: 'Save', remove: 'Remove', checking: 'Checking…',
       keyOk: 'Key works, saved', keyRm: 'Key removed', lbOk: 'Username saved',
@@ -120,7 +132,7 @@ const Setup = (() => {
       failD: 'Processing failed. Details are in the console.', backSetup: 'Back to settings', keyFirst: 'Couldn\'t verify the key. Fix it or clear the field.',
       upTitle: 'Uploading files', waitT: 'Getting your music ready', waitD: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow. Track progress in the card on the left.',
       waitDm: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow.',
-      startHint: 'Uploading starts as soon as you pick files, and you\'ll go to the home page.',
+      startHint: 'When the upload finishes, press "Process data" below.',
       showLog: 'Open console', previewNote: 'Preview for now: covers and some songs are on their way.',
     },
   };
@@ -224,10 +236,10 @@ const Setup = (() => {
       </div>
       <div id="setupRemote" class="setup-note" hidden>${tx('remoteOnly')}</div>
       <section class="setup-step"><div class="sn">1</div><div class="sb">
-        <h3>${tx('s2')}</h3><p class="sd">${tx('s2d')}</p>
-        <form class="field" id="keyForm" autocomplete="off"><input id="keyIn" type="password" spellcheck="false" placeholder="${tx('keyPh')}">
-          <button class="btn sm" type="submit">${tx('save')}</button><button class="btn sm glass" type="button" id="keyRm" hidden>${tx('remove')}</button></form>
-        <div class="fmsg" id="keyMsg"></div>
+        <h3>${tx('t1')}</h3><p class="sd">${tx('t1d')}</p>
+        <a class="btn sm takeout-btn" href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${tx('t1b')}</a>
+        <ol class="guide">${['g1', 'g2', 'g3', 'g4', 'g5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol>
       </div></section>
       <section class="setup-step"><div class="sn">2</div><div class="sb">
         <h3>${tx('s3')}</h3><p class="sd">${tx('s3d')}</p>
@@ -257,7 +269,13 @@ const Setup = (() => {
           <div class="run-st"><b id="runStep"></b><small id="runSub"></small></div></div>
         <div class="run-bar" id="runBar" hidden><i></i></div>
         <details id="runLog" hidden><summary>${tx('details')}</summary><pre></pre></details>
-      </section>`;
+      </section>
+      <details class="adv" id="adv"><summary><span>${tx('adv')}</span><small id="advSum"></small></summary>
+        <div class="adv-in"><h3>${tx('s2')}</h3><p class="sd">${tx('s2d')}</p>
+        <form class="field" id="keyForm" autocomplete="off"><input id="keyIn" type="password" spellcheck="false" placeholder="${tx('keyPh')}">
+          <button class="btn sm" type="submit">${tx('save')}</button><button class="btn sm glass" type="button" id="keyRm" hidden>${tx('remove')}</button></form>
+        <div class="fmsg" id="keyMsg"></div></div>
+      </details>`;
   }
 
   let mounted = null;
@@ -301,6 +319,7 @@ const Setup = (() => {
     const s = st.settings, ki = b.querySelector('#keyIn');
     ki.placeholder = s.ytKey ? tx('keyHint', { k: s.ytKeyHint }) : tx('keyPh');
     b.querySelector('#keyRm').hidden = !s.ytKey;
+    b.querySelector('#advSum').textContent = s.ytKey ? tx('advKey', { k: s.ytKeyHint }) : tx('advNoKey');
     if (!filledLb) { b.querySelector('#lbIn').value = s.lbUser; filledLb = true; }
     if (!lanBusy) {
       b.querySelector('#lanIn').checked = s.lan;
@@ -353,6 +372,7 @@ const Setup = (() => {
       try { await post('api/settings', { ytKey: k }); m.className = 'fmsg ok'; m.textContent = tx('keyOk'); ki.value = ''; }
       catch (e) {
         m.className = 'fmsg err'; m.textContent = e.message;
+        mounted.querySelector('#adv').open = true;
         UI.toast(tx('keyFirst')); ki.scrollIntoView({ behavior: 'smooth', block: 'center' }); ki.focus();
         return false;
       }

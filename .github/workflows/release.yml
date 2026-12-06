@@ -1,0 +1,43 @@
+# v1.2.3 gibi bir etiket push'lanınca: Windows'ta tek dosyalık allwrap.exe derle, program zip'iyle birlikte Release'e koy.
+# Elle de çalıştırılabilir (Actions → release → Run workflow): o zaman Release açmaz, exe'yi indirilebilir dosya olarak bırakır.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıklar
+        run: pip install -r requirements.txt pyinstaller pillow
+      - name: allwrap.exe
+        run: python packaging/build_exe.py
+      - name: Program zip'i (run.bat ile)
+        run: python build.py --package
+      - name: Dosyaları topla
+        shell: bash
+        run: |
+          mkdir out
+          cp dist/allwrap.exe out/
+          cp dist/ytstats-program-*.zip out/allwrap-program.zip
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allwrap-windows
+          path: out/*
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/* --title "allwrap $GITHUB_REF_NAME" --notes-file packaging/release-notes.md

@@ -1,0 +1,25 @@
+# Her push ve pull request'te: kod derleniyor mu, örnek veriyle baştan sona çalışıyor mu?
+name: kontrol
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıklar
+        run: pip install -r requirements.txt
+      - name: Python sözdizimi
+        run: python -m py_compile build.py core/*.py packaging/*.py
+      - name: JavaScript sözdizimi
+        run: for f in app/js/*.js app/sw.js; do node --check "$f" || exit 1; done
+      - name: Örnek veriyle işleme (internetsiz, anonim örnek)
+        run: |
+          python build.py --test --no-serve --offline
+          test -s dev/test-out/data.js
+          python -c "import json; d=json.load(open('dev/test-out/data-ver.json')); assert d['n'] > 0, d; print('dinleme:', d['n'])"
