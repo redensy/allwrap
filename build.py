@@ -11,6 +11,14 @@ Kullanım:
 import argparse
 import sys as _s
 
+# Terminalsiz exe (Windows, tray modu): stdout/stderr yok → exe'nin yanındaki allwrap.log'a yaz.
+# Arka plan işleri aynı exe'nin kopyası ama çıktıları boruya bağlı, onlar buraya girmez.
+if _s.stdout is None or _s.stderr is None:
+    import os as _o
+    _log = open(_o.path.join(_o.path.dirname(_s.executable), "allwrap.log"), "w", encoding="utf-8", buffering=1)
+    _s.stdout = _s.stdout or _log
+    _s.stderr = _s.stderr or _log
+
 # Windows konsolu / yönlendirilmiş çıktı UTF-8 olmayabilir (cp1252, cp857): ▶ ve Türkçe karakterler çökertmesin
 for _st in (_s.stdout, _s.stderr):
     try:
@@ -171,6 +179,7 @@ class Job:
         if len(cls.phases) > 1:  # ilk kurulum: tam geçiş de ara sonuç yazsın, site adım adım dolsun
             env["ALLWRAP_PARTIAL"] = "1"
         return subprocess.Popen(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", bufsize=1)
 
     @classmethod
@@ -433,7 +442,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             try:
                 subprocess.run([ffmpeg, "-v", "error", "-y", "-i", src, "-c:v", "libx264", "-preset", "fast", "-crf", "20",
                                 "-pix_fmt", "yuv420p", "-r", "30", "-movflags", "+faststart", "-an", dst],
-                               check=True, timeout=300, capture_output=True)
+                               check=True, timeout=300, capture_output=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             except (subprocess.SubprocessError, OSError):
                 return self.send_error(500)
             data = open(dst, "rb").read()
@@ -600,7 +610,95 @@ def already_running(port, build, open_browser):
         except Exception:
             pass
     if open_browser:
-        webbrowser.open(url)
+        open_app_window(url)
+    return True
+
+
+def _chromium():
+    """Uygulama penceresi açabilen tarayıcı (Edge / Chrome / Chromium / Brave) yolu ya da None."""
+    names = ["msedge", "chrome", "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+             "brave", "brave-browser", "microsoft-edge", "microsoft-edge-stable"]
+    for n in names:
+        p = shutil.which(n)
+        if p:
+            return p
+    if sys.platform == "win32":  # Windows'ta genelde PATH'te değiller
+        roots = [os.environ.get(k, "") for k in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")]
+        rel = [r"Microsoft\Edge\Application\msedge.exe", r"Google\Chrome\Application\chrome.exe",
+               r"BraveSoftware\Brave-Browser\Application\brave.exe"]
+        for r in rel:
+            for root in roots:
+                p = os.path.join(root, r) if root else ""
+                if p and os.path.isfile(p):
+                    return p
+    if sys.platform == "darwin":
+        for p in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+                  "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"):
+            if os.path.isfile(p):
+                return p
+    return None
+
+
+def open_app_window(url):
+    """Siteyi adres çubuğu/sekme olmadan ayrı bir pencerede aç (Chromium tabanlı tarayıcının uygulama modu).
+    Uygun tarayıcı yoksa ya da ALLWRAP_BROWSER=1 ise normal tarayıcı."""
+    exe = None if os.environ.get("ALLWRAP_BROWSER") else _chromium()
+    if exe:
+        try:
+            flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            subprocess.Popen([exe, f"--app={url}", "--window-size=1320,880"], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
+                             start_new_session=sys.platform != "win32")
+            return
+        except OSError:
+            pass
+    webbrowser.open(url)
+
+
+def run_tray(url, stop):
+    """Simge alanında (system tray) allwrap simgesi: Aç / Klasörü aç / Çıkış. Ana iş parçacığında çalışır.
+    pystray yoksa ya da masaüstü desteklemiyorsa False döner (o zaman eskisi gibi terminalde çalışılır)."""
+    try:
+        import pystray
+        from PIL import Image
+    except Exception:  # noqa: BLE001
+        return False
+    try:
+        img = Image.open(APP_DIR / "img" / "icon-192.png")
+    except OSError:
+        img = Image.new("RGBA", (64, 64), (255, 79, 123, 255))
+
+    def open_folder(_icon=None, _item=None):
+        p = str(ROOT)
+        if sys.platform == "win32":
+            os.startfile(p)  # noqa: S606
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", p])
+
+    def quit_app(icon, _item=None):
+        icon.visible = False
+        icon.stop()
+        stop()
+
+    menu = pystray.Menu(pystray.MenuItem("allwrap'i aç", lambda *_: open_app_window(url), default=True),
+                        pystray.MenuItem("Klasörü aç", open_folder),
+                        pystray.Menu.SEPARATOR,
+                        pystray.MenuItem("Çıkış", quit_app))
+    icon = pystray.Icon("allwrap", img, "allwrap çalışıyor", menu)
+
+    def ready(ic):
+        ic.visible = True
+        try:
+            ic.notify("allwrap simge alanında çalışıyor. Kapatmak için simgeye sağ tıkla → Çıkış.", "allwrap")
+        except Exception:  # noqa: BLE001  bildirim desteklenmiyorsa önemli değil
+            pass
+
+    try:
+        icon.run(setup=ready)
+    except Exception as e:  # noqa: BLE001
+        log(f"  ! Simge alanı kullanılamadı ({e}).")
+        return False
     return True
 
 
@@ -626,7 +724,7 @@ def lan_wanted(cli_lan):
     return cli_lan and os.environ.get("ALLWRAP_LAN", "1").strip() != "0"
 
 
-def serve(port, lan, open_browser=True, refresh=20, build=False):
+def serve(port, lan, open_browser=True, refresh=20, build=False, tray=False):
     if already_running(port, build, open_browser):
         return
     sys.stdout, sys.stderr = Console.Tee(sys.stdout, "out"), Console.Tee(sys.stderr, "err")
@@ -650,10 +748,10 @@ def serve(port, lan, open_browser=True, refresh=20, build=False):
     if build and has_inputs():  # dosya yoksa boşuna işleme: site kurulum ekranını açar
         Job.start()
         log("  Veri arka planda işleniyor; ilerlemeyi sitede görebilirsin.")
-    log("  Kapatmak için Ctrl+C")
     if open_browser:
-        webbrowser.open(url)
-    try:
+        open_app_window(url)
+
+    def loop():
         while True:
             Server.httpd.serve_forever()
             if not Server.rebind:
@@ -667,6 +765,28 @@ def serve(port, lan, open_browser=True, refresh=20, build=False):
                 Server.lan = not Server.lan
                 Server.httpd = socketserver.ThreadingTCPServer(("0.0.0.0" if Server.lan else "127.0.0.1", p), handler)
             log(f"▶ Telefondan erişim açık: http://{lan_ip()}:{p}/" if Server.lan else "▶ Telefondan erişim kapatıldı (sadece bu bilgisayar).")
+
+    if tray:
+        import threading
+
+        def stop():
+            Server.rebind = False
+            if Job.proc and Job.proc.poll() is None:  # yarım kalan işleme: sonraki açılışta baştan yapılır
+                Job.proc.kill()
+            threading.Thread(target=Server.httpd.shutdown, daemon=True).start()
+
+        t = threading.Thread(target=loop, daemon=True)
+        t.start()
+        if run_tray(url, stop):
+            t.join(timeout=5)
+            log("Kapatıldı.")
+            return
+        log("  (simge alanı yok; terminalde çalışılıyor)")
+        t.join()
+        return
+    log("  Kapatmak için Ctrl+C")
+    try:
+        loop()
     except KeyboardInterrupt:
         log("\nKapatıldı.")
 
@@ -682,6 +802,9 @@ def main():
     ap.add_argument("--refresh", type=int, default=20, metavar="DK",
                     help="sunucu açıkken ListenBrainz'i kaç dakikada bir kontrol etsin (0 = kapalı, varsayılan 20)")
     ap.add_argument("--no-open", action="store_true", help="tarayıcıyı otomatik açma")
+    ap.add_argument("--tray", action="store_true", default=None,
+                    help="terminal yerine simge alanında çalış (Windows exe'sinde varsayılan)")
+    ap.add_argument("--no-tray", dest="tray", action="store_false", help="simge alanı kullanma")
     ap.add_argument("--offline", action="store_true", help="ağ isteği yapma, sadece önbelleği kullan")
     ap.add_argument("--no-ytmusic", action="store_true", help="ytmusicapi zenginleştirmesini atla")
     ap.add_argument("--export", action="store_true", help="paylaşmak için tek dosyalık HTML üret (dist/)")
@@ -712,7 +835,8 @@ def main():
         args.serve = True
     # Sunucu hemen açılır; veri arka planda işlenir, site ilerlemeyi canlı gösterir.
     # Hiç veri yoksa site kurulum ekranını açar (anahtar, kullanıcı adı, Takeout yükleme).
-    serve(args.port, args.lan, open_browser=not args.no_open, refresh=args.refresh, build=not args.serve)
+    serve(args.port, args.lan, open_browser=not args.no_open, refresh=args.refresh, build=not args.serve,
+          tray=args.tray if args.tray is not None else (FROZEN and sys.platform == "win32"))
 
 
 if __name__ == "__main__":

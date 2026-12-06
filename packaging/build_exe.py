@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tek dosyalık allwrap programı üretir (PyInstaller). Windows'ta allwrap.exe, Linux/macOS'ta allwrap.
 
-    pip install -r requirements.txt pyinstaller pillow
+    pip install -r requirements.txt pyinstaller pillow pystray
     python packaging/build_exe.py            # → dist/allwrap(.exe)
 
 Windows exe'si Windows'ta üretilmeli (PyInstaller çapraz derleme yapmaz): GitHub Actions bunu
@@ -36,9 +36,11 @@ def main():
         if leaked:
             raise SystemExit(f"Kişisel dosya pakete girecekti: {leaked}")
 
-        args = [str(ROOT / "build.py"), "--onefile", "--console", "--name", "allwrap", "--noconfirm",
+        # Windows: terminal penceresi yok, allwrap simge alanında (tray) çalışır; loglar sitede ve allwrap.log'da
+        mode = "--windowed" if sys.platform == "win32" else "--console"
+        args = [str(ROOT / "build.py"), "--onefile", mode, "--name", "allwrap", "--noconfirm",
                 "--distpath", str(ROOT / "dist"), "--workpath", str(tmp / "build"), "--specpath", str(tmp),
-                "--add-data", f"{app}{os.pathsep}app", "--collect-data", "ytmusicapi",
+                "--add-data", f"{app}{os.pathsep}app", "--collect-data", "ytmusicapi", "--hidden-import", "pystray._win32" if sys.platform == "win32" else "pystray",
                 "--paths", str(ROOT)]
         try:  # Windows simgesi: PNG'den .ico (Pillow yoksa simgesiz)
             from PIL import Image

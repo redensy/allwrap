@@ -65,6 +65,11 @@ const Con = (() => {
   return { open, init };
 })();
 
+// Tarayıcı "uygulama olarak yükle"yi destekliyorsa (Chrome/Edge) olayı erkenden yakala; Ayarlar'da düğme olur
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; const r = document.querySelector('#installRow'); if (r) r.remove(); });
+
 const Setup = (() => {
   const $ = s => document.querySelector(s);
   const ON = /^https?:/.test(location.protocol);
@@ -77,6 +82,7 @@ const Setup = (() => {
       g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b> → sıklık: <b>12 ay boyunca her 2 ayda bir</b> seçersen yeni Takeout\'lar kendiliğinden gelir.',
       g4: '<b>Dışa aktarma oluştur</b>. Google hazır olunca e-postayla link gönderir (genelde birkaç dakika–birkaç saat).',
       g5: 'İndirdiğin .zip\'i aşağıdaki 4. adıma bırak.',
+      inst: 'Uygulama olarak yükle', instD: 'Başlat menüsüne ve masaüstüne allwrap kısayolu eklenir, kendi penceresinde açılır. allwrap kapalıyken bile son raporun görünür.', instB: 'Yükle',
       adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
       s2: 'YouTube API anahtarı', s2d: 'Gerekli değil: anahtarsız da çalışır. Anahtar ilk işlemeyi çok hızlandırır (video bilgileri 50\'şer alınır). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
@@ -110,6 +116,7 @@ const Setup = (() => {
       g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
       g4: '<b>Create export</b>. Google emails you a link when it\'s ready (usually minutes to hours).',
       g5: 'Drop the downloaded .zip into step 4 below.',
+      inst: 'Install as an app', instD: 'Adds an allwrap shortcut to the Start menu and desktop; it opens in its own window. Your last report shows even when allwrap is closed.', instB: 'Install',
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
       s2: 'YouTube API key', s2d: 'Not required: it works without one. A key makes the first run much faster (video info in batches of 50). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
@@ -260,6 +267,10 @@ const Setup = (() => {
         <div class="files" id="files"></div>
         ${welcome ? `<p class="sd start-hint">${tx('startHint')}</p>` : ''}
       </div></section>
+      ${!welcome && installEvt && !matchMedia('(display-mode: standalone)').matches ? `<div class="install-row" id="installRow">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+        <span><b>${tx('inst')}</b><small>${tx('instD')}</small></span>
+        <button class="btn sm" type="button" id="installBtn">${tx('instB')}</button></div>` : ''}
       ${!welcome && S && S.n ? `<section class="setup-step"><div class="sn">5</div><div class="sb">
         <div class="lan-row"><div><h3>${Fixes.tx('title')}</h3><p class="sd">${Fixes.tx('sub')}</p></div>
           <button class="btn sm glass" type="button" id="fixOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('edit')}</button></div>
@@ -297,6 +308,8 @@ const Setup = (() => {
     box.querySelector('#runLog').ontoggle = e => { logOpen = e.target.open; };
     const c = box.querySelector('#setupClose'); if (c) c.onclick = close;
     box.querySelector('#conOpen').onclick = Con.open;
+    const ib = box.querySelector('#installBtn');
+    if (ib) ib.onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; box.querySelector('#installRow')?.remove(); };
     const fo = box.querySelector('#fixOpen'); if (fo) fo.onclick = () => { close(); Fixes.open(); };
     filledLb = false;
     render();

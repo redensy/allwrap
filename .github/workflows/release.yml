@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Bağımlılıklar
-        run: pip install -r requirements.txt pyinstaller pillow
+        run: pip install -r requirements.txt pyinstaller pillow pystray
       - name: allwrap.exe
         run: python packaging/build_exe.py
       - name: Program zip'i (run.bat ile)

@@ -6,11 +6,18 @@ Arayüz bir web uygulaması (PWA): Linux, Windows, macOS ve telefonda aynı şek
 ## İndir
 
 - **Windows:** [Releases](https://github.com/redensy/allwrap/releases)'tan `allwrap.exe`'yi indir, boş bir klasöre koyup
-  çift tıkla. Kurulum ve Python gerekmez; veriler exe'nin yanındaki klasörlerde durur. "Bilgisayarınız korundu" uyarısı
-  çıkarsa **Ek bilgi → Yine de çalıştır** (exe imzasız).
+  çift tıkla. Kurulum ve Python gerekmez; veriler (`data`, `cache`, `rapor`, `.env`, `duzeltmeler.txt`) exe'nin yanındaki
+  klasörlerde durur. "Bilgisayarınız korundu" uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** (exe imzasız).
+  Terminal penceresi açılmaz: allwrap sağ alttaki simge alanında çalışır (sağ tık → Aç / Klasörü aç / Çıkış);
+  loglar sitedeki **Konsol**'da ve `allwrap.log`'da.
 - **Linux / macOS (ya da Python'lu Windows):** kodu indir, `run.sh` / `run.bat` çalıştır (ilk seferde Python ortamını kurar).
 
 ## Çalıştırma
+
+Site, Edge / Chrome / Chromium / Brave varsa adres çubuğu olmadan **kendi penceresinde** açılır (yoksa normal
+tarayıcıda; her zaman normal tarayıcı için `ALLWRAP_BROWSER=1`). Chrome/Edge'de Ayarlar'daki **Uygulama olarak yükle**
+ile Başlat menüsüne kısayol eklenir. Simge alanı (tray) exe'de varsayılan; kaynak koddan `--tray` ile açılır
+(`pip install pystray pillow` gerekir), `--no-tray` kapatır.
 
 `run.sh`'e (Windows'ta `run.bat`'a) çift tıkla, gerisi sitede: uygulama hemen açılır, veriyi arka planda işler ve
 ilerlemeyi canlı gösterir. İlk açılışta (veri yoksa) kurulum ekranı gelir: Takeout zip'lerini sürükle-bırak ya da
