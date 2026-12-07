@@ -43,6 +43,7 @@ const Fixes = (() => {
 
   // ------------------------------------------------------------ sanatçı önerileri (dinlemeye göre)
   let pool = null;
+  document.addEventListener('allwrap:data', () => { pool = null; });
   function artists() {
     if (pool) return pool;
     pool = [];

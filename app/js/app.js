@@ -3,26 +3,55 @@
 const App = (() => {
   const $ = UI.$;
   const ICONS = UI.ICONS;
-  // run.sh sunucusu arka planda yeni dinlemeleri işleyince açık uygulamayı yenile (tek dosyalık HTML'de çalışmaz)
+  // Sunucu arka planda yeni veri yazınca (data-ver.json değişir) sayfayı YENİLEMEDEN güncelle: data.js'i arka planda
+  // indir, istatistik motorunu (S) yeniden kur, açık sayfayı yerinde yeniden çiz (kaydırma/sayfa/filtre korunur).
+  // Hikâye ya da bir pencere açıksa kapanınca uygulanır. (Tek dosyalık HTML'de sunucu yok: çalışmaz.)
+  const busy = () => !$('#story').hidden || !$('#rangePop').hidden || !$('#infoPop').hidden || !$('#moreSheet').hidden
+    || !$('#fixSheet')?.hidden || !$('#setupSheet')?.hidden
+    || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
+  let refreshing = null, waitT = 0;
+  function refreshData() {
+    if (refreshing) return refreshing;
+    if (busy()) {  // meşgul: birkaç saniyede bir bak, boşalınca uygula
+      clearTimeout(waitT); waitT = setTimeout(refreshData, 2500);
+      return Promise.resolve(false);
+    }
+    return refreshing = (async () => {
+      try {
+        const r = await fetch('data.js', { cache: 'no-cache' });
+        if (!r.ok) return false;
+        const code = await r.text();
+        const hadYT = hasYT, hadS = !!(S && S.n);
+        (0, eval)(code);  // window.YTS'i yeniden tanımlar
+        const nS = makeS();
+        if (!nS || !nS.n) return false;
+        const nYT = (nS.D.yt?.ev?.length || 0) > 0 || (nS.D.search || []).length > 0;
+        if (!hadS || nYT !== hadYT || busy()) {  // menü değişiyor / ilk veri / tam o an meşgul: tam yenile
+          sessionStorage.scrollY = scrollY; location.reload(); return true;
+        }
+        S = nS;
+        const y = scrollY;
+        document.dispatchEvent(new Event('allwrap:data'));  // modüller önbelleklerini atsın
+        chrome(); render(); liveSync?.();
+        requestAnimationFrame(() => scrollTo(0, y));
+        return true;
+      } catch (e) { console.error(e); return false; } finally { refreshing = null; }
+    })();
+  }
   function watchData() {
     if (!/^https?:/.test(location.protocol)) return;
-    let pending = false;
-    const busy = () => !$('#story').hidden || !$('#rangePop').hidden || !$('#infoPop').hidden || !$('#moreSheet').hidden
-      || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
     const check = async () => {
       if (document.hidden) return;
       try {
         const r = await fetch('data-ver.json', { cache: 'no-store' });
         if (!r.ok) return;
         const { v } = await r.json();
-        if (!v || v === S.D.meta.generated) return;
-        if (!busy()) { sessionStorage.scrollY = scrollY; location.reload(); return; }
-        if (!pending) { pending = true; UI.toast(t('newData')); }
+        if (v && v !== S.D.meta.generated) refreshData();
       } catch { /* sunucu kapalı: sessizce geç */ }
     };
     setInterval(check, 2 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-    // yenilemeden sonra kaldığın yere dön
+    // (tam yenileme gerektiyse) kaldığın yere dön
     if (sessionStorage.scrollY) { const y = +sessionStorage.scrollY; delete sessionStorage.scrollY; setTimeout(() => scrollTo(0, y), 300); }
   }
 
@@ -33,6 +62,7 @@ const App = (() => {
     const els = [$('#npSide')];
     const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
     let byVid, byKey, last = '';
+    document.addEventListener('allwrap:data', () => { byVid = byKey = null; last = ''; });  // yeni veri: eşleştirmeyi yeniden kur
     const find = n => {
       if (!byVid) {
         byVid = new Map(); byKey = new Map();
@@ -368,7 +398,7 @@ const App = (() => {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  return { init, set, ctx, state, render, lbState };
+  return { init, set, ctx, state, render, lbState, refreshData };
 })();
 window.addEventListener('error', e => UI.toast('⚠️ ' + (e.message || 'Hata')));
 App.init();

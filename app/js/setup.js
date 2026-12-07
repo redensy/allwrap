@@ -185,8 +185,8 @@ const Setup = (() => {
     const noData = !S || !S.n;
     if (st.hasData && st.dataVer && (st.dataVer !== baseVer || noData)) {
       if (noData && mode === 'wait' && !upActive()) return reload();  // ilk veri geldi → gerçek ana sayfa
-      if (!noData && !busy()) return reload();
-      if (!notified) { notified = true; UI.toast(tx('reloadSoon')); }
+      // veri zaten vardı: sayfayı yenilemeden yerinde güncelle (meşgulse App kendisi bekler)
+      if (!noData) { baseVer = st.dataVer; App.refreshData(); }
     }
     // sayfa işleme sürerken açıldıysa karşılama ekranı yerine doğrudan bekleme düzeni
     if (first && mode === 'setup' && st.running && st.inputs) goWait();
