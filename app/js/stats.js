@@ -1,7 +1,8 @@
 /* İstatistik motoru: data.js'deki sıkıştırılmış veriyi çözer, filtreler ve hesaplar.
    Zaman damgaları "yerel saat UTC gibi" kodlanmıştır → getUTC* yerel saati verir. */
 'use strict';
-const S = (() => {
+// makeS: window.YTS'ten motoru kurar; yeni veri gelince App.refreshData yeniden çağırır (S yerinde değişir)
+const makeS = () => {
   const D = window.YTS;
   if (!D) return null;
   const DAY = 86400;
@@ -685,4 +686,5 @@ const S = (() => {
     minTs, maxTs, years, srcAvail, ctx, isRange, periodRange, multiYear, entityStats, forgotten, forgottenTracks, loyal, ytStats, searchStats, search,
     dayOf, dateOf, DAY, history,
   };
-})();
+};
+let S = makeS();

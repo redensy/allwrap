@@ -321,13 +321,75 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                       ".webmanifest": "application/manifest+json", ".js": "text/javascript"}
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-cache")
+        # görseller değişmez (adres = içerik): tarayıcı bir kez alsın; geri kalan her şey hep tazelensin
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable" if self.path.startswith("/img?") else "no-cache")
         super().end_headers()
 
     def log_message(self, *a):
         pass
 
+    # /img?u=<adres>: kapak/sanatçı görselleri sunucu üzerinden. Her görsel bir kez indirilip diske yazılır
+    # (cache/img), sonra hep oradan verilir. Google aynı anda çok görsel istenince 429 veriyor: aynı anda en fazla
+    # 4 indirme, 429/5xx'te bekleyip yeniden dene. Sadece bilinen görsel sunucuları (açık vekil olmasın).
+    _img_sem = __import__("threading").Semaphore(4)
+    _img_miss = {}  # adres → bulunamadı zamanı (404'leri tekrar tekrar sorma)
+    IMG_HOSTS = ("googleusercontent.com", "ggpht.com", "ytimg.com", "scdn.co", "spotifycdn.com")
+
+    def _img(self):
+        import hashlib
+        import time
+        import urllib.parse
+        import urllib.request
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        url = (q.get("u") or [""])[0]
+        host = urllib.parse.urlparse(url).hostname or ""
+        if not url.startswith("https://") or not any(host == h or host.endswith("." + h) for h in Handler.IMG_HOSTS):
+            return self._json({"error": "izin verilmeyen adres"}, 400)
+        d = CACHE_DIR / "img"
+        f = d / hashlib.sha1(url.encode("utf-8")).hexdigest()
+        body, ctype = None, "image/jpeg"
+        if f.exists():
+            body = f.read_bytes()
+        elif time.time() - Handler._img_miss.get(url, 0) > 3600:
+            with Handler._img_sem:
+                if f.exists():  # aynı anda başka istek indirmiş olabilir
+                    body = f.read_bytes()
+                for wait in (0, 2, 5, 10):
+                    if body is not None:
+                        break
+                    time.sleep(wait)
+                    try:
+                        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                        with urllib.request.urlopen(req, timeout=20) as r:
+                            body = r.read()
+                        d.mkdir(parents=True, exist_ok=True)
+                        tmp = f.with_suffix(".tmp")
+                        tmp.write_bytes(body)
+                        tmp.replace(f)
+                    except urllib.error.HTTPError as e:
+                        if e.code in (404, 410, 400, 403):
+                            Handler._img_miss[url] = time.time()
+                            break
+                    except Exception:
+                        pass
+        if body is None:
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if body[:4] == b"\x89PNG":
+            ctype = "image/png"
+        elif body[:4] == b"RIFF":
+            ctype = "image/webp"
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Img-Cache", "1")
+        self.end_headers()
+        self.wfile.write(body)
+
     _now = {"t": 0, "body": b"{}"}
+    _now_lock = __import__("threading").Lock()
 
     def _json(self, obj, code=200):
         import json
@@ -385,6 +447,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             lines, last = Console.since(int((q.get("since") or ["0"])[0] or 0))
             return self._json({"lines": lines, "last": last})
+        if path == "/img":
+            return self._img()
         # /now: ListenBrainz'te şu an çalan şarkı. Kullanıcı adı .env'de kalır, uygulama verisine girmez.
         if path != "/now":
             return super().do_GET()
@@ -394,7 +458,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         import urllib.request
         c = Handler._now
         user = os.environ.get("LB_USER", "").strip()
-        if user and time.time() - c["t"] > 20:  # 20 sn önbellek: her sekme/telefon ayrı istek atmasın
+        # 5 sn önbellek: her sekme/telefon ayrı istek atmasın (LB hız sınırı). Kilit: aynı anda tek istek.
+        if user and time.time() - c["t"] > 5 and Handler._now_lock.acquire(blocking=False):
             c["t"] = time.time()
             try:
                 url = f"https://api.listenbrainz.org/1/user/{urllib.parse.quote(user)}/playing-now"
@@ -409,8 +474,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                            "album": md.get("release_name") or "", "vid": m.group(1) if m else "",
                            "dur": int(ai.get("duration") or (ai.get("duration_ms") or 0) / 1000)}
                 c["body"] = json.dumps(out, ensure_ascii=False).encode("utf-8")
-            except Exception:  # ağ / bot sayfası: son bilinen yanıtı koru
-                pass
+            except Exception:  # ağ / bot sayfası: son bilinen yanıtı koru, ~2 sn sonra yeniden dene
+                c["t"] = time.time() - 3
+            finally:
+                Handler._now_lock.release()
         body = c["body"] if user else b"{}"
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")

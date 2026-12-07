@@ -188,25 +188,70 @@ const Story = (() => {
     timer = requestAnimationFrame(tick);
   }
 
+  // Müzik: gizli YouTube oynatıcısı (enablejsapi + postMessage; YouTube betiği yüklenmez).
+  // Hikâye açılmadan önce duraklatılmış olarak hazırlanır (prepare) → açılınca hemen çalar.
+  // Ses kapatılınca oynatıcı kaldırılmaz, sadece susturulur → açınca kaldığı yerden devam eder.
+  const topVid = c => {
+    const top = !c || c.empty ? null : c.top('track', 'plays', 1)[0];
+    return top && /^[\w-]{11}$/.test(S.T[top.id][4] || '') ? S.T[top.id][4] : null;
+  };
+  let pstate = -1, started = false, fallback = 0;
+  const cmd = (func, args = []) => {
+    const f = $('#storyAudio iframe');
+    if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+  };
+  addEventListener('message', e => {
+    const f = $('#storyAudio iframe');
+    if (!f || e.source !== f.contentWindow) return;
+    try {
+      const d = JSON.parse(e.data);
+      if (!d.info || d.info.playerState == null) return;
+      pstate = d.info.playerState;
+      // ön yükleme: sessizce kısa süre çalıp (tampon dolsun) başa sarıp duraklat
+      if (!started && pstate === 1) { cmd('pauseVideo'); cmd('seekTo', [30, true]); }
+    } catch { /* başka mesaj */ }
+  });
+  function mount(vid, autoplay) {
+    pstate = -1;
+    $('#storyAudio').innerHTML = `<iframe data-vid="${vid}" src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=${autoplay ? 1 : 0}&start=30&controls=0&loop=1&playlist=${vid}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay"></iframe>`;
+    const f = $('#storyAudio iframe');
+    // durum bildirimlerini aç (playerState), çalar hazır olunca ses seviyesini gönder
+    f.addEventListener('load', () => [100, 600, 1500, 3000].forEach(ms => setTimeout(() => {
+      if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'story' }), '*');
+      if (started) sendVol();
+      else if (ms === 600) { cmd('mute'); cmd('playVideo'); }  // ön yükleme (sessiz)
+    }, ms)));
+  }
+  // hikâye kapalıyken: o anki dönemin şarkısını duraklatılmış hazırla
+  function prepare() {
+    if (!$('#story').hidden || muted || vol === 0) return;
+    const vid = topVid(App.ctx());
+    if (!vid) return;
+    const fr = $('#storyAudio iframe');
+    if (!fr || fr.dataset.vid !== vid) { started = false; mount(vid, false); }
+  }
   function setMusic() {
     const off = muted || vol === 0;
     $('#storyMute').innerHTML = off ? ICON.off : ICON.on;
     $('#storyMute').title = off ? t('musicOff') : t('musicOn');
     $('#storyVol').value = muted ? 0 : vol;
     $('#storyVol').style.setProperty('--v', (muted ? 0 : vol) + '%');
-    const want = !off && musicVid;
+    if (!musicVid) { $('#storyAudio').innerHTML = ''; return; }
     const fr = $('#storyAudio iframe');
-    if (!want) { $('#storyAudio').innerHTML = ''; return; }
-    if (fr && fr.dataset.vid === musicVid) return sendVol();  // çalıyor: sadece sesi ayarla
-    // enablejsapi: ses seviyesini postMessage ile değiştirebilmek için (YouTube'un betiğini yüklemeden)
-    $('#storyAudio').innerHTML = `<iframe data-vid="${musicVid}" src="https://www.youtube-nocookie.com/embed/${musicVid}?autoplay=1&start=30&controls=0&loop=1&playlist=${musicVid}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay"></iframe>`;
-    const f = $('#storyAudio iframe');
-    f.addEventListener('load', () => [300, 1200, 2500].forEach(ms => setTimeout(sendVol, ms)));  // çalar hazır olunca
+    if (off) { if (fr) cmd('mute'); return; }  // susturuldu: çalmaya devam eder, açınca kaldığı yerden
+    if (fr && fr.dataset.vid === musicVid) {
+      if (!started) {  // hazırlanmış oynatıcı: başlat
+        started = true;
+        cmd('seekTo', [30, true]); cmd('playVideo');
+        // tarayıcı postMessage ile başlatmaya izin vermezse eski yönteme dön (autoplay=1 ile yeniden yükle)
+        clearTimeout(fallback);
+        fallback = setTimeout(() => { if (!$('#story').hidden && started && pstate !== 1 && pstate !== 3) mount(musicVid, true); }, 2500);
+      }
+      cmd('unMute'); return sendVol();
+    }
+    started = true; mount(musicVid, true);
   }
-  function sendVol() {
-    const f = $('#storyAudio iframe');
-    if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [vol] }), '*');
-  }
+  function sendVol() { cmd('setVolume', [vol]); }
   function setPaused(v) { paused = v; $('#storyPause').innerHTML = paused ? ICON.play : ICON.pause; }
 
   function open() {
@@ -214,8 +259,7 @@ const Story = (() => {
     if (c.empty) return;
     UI.stopPlayer();
     slides = build(c);
-    const top = c.top('track', 'plays', 1)[0];
-    musicVid = top && /^[\w-]{11}$/.test(S.T[top.id][4] || "") ? S.T[top.id][4] : null;
+    musicVid = topVid(c);
     $('#storyYear').textContent = periodLabel(c.period);
     render();
     $('#story').hidden = false;
@@ -225,12 +269,16 @@ const Story = (() => {
     cancelAnimationFrame(timer); timer = requestAnimationFrame(tick);
   }
   function close() {
-    $('#story').hidden = true; $('#storyAudio').innerHTML = '';
+    $('#story').hidden = true; $('#storyAudio').innerHTML = ''; started = false; clearTimeout(fallback);
     document.body.style.overflow = '';
     cancelAnimationFrame(timer); timer = null;
   }
 
   function init() {
+    // müziği önceden hazırla: açılıştan biraz sonra ve hikâye düğmesine yaklaşınca (dönem değişmiş olabilir)
+    setTimeout(() => (window.requestIdleCallback || setTimeout)(prepare), 2500);
+    const TRIG = '#storyBtn, .tb-story, [onclick*="Story.open"]';
+    ['pointerover', 'touchstart', 'focusin'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest?.(TRIG)) prepare(); }, { passive: true }));
     $("#storyLogo").insertAdjacentHTML("afterbegin", UI.logoMark("lm"));  // hikaye üstündeki logo
     $('#storyClose').onclick = close;
     $('#storyPrev').onclick = () => go(cur - 1);
@@ -280,5 +328,5 @@ const Story = (() => {
     });
   }
 
-  return { open, close, go, init };
+  return { open, close, go, init, prepare };
 })();

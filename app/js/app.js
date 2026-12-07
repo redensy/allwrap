@@ -47,7 +47,7 @@ const App = (() => {
       if (key === last) return; last = key;
       if (!key) { els.forEach(e => e.hidden = true); return; }
       const id = find(n);
-      const img = id >= 0 ? UI.trackImg(id, 120).src : n.vid ? `https://i.ytimg.com/vi/${n.vid}/mqdefault.jpg` : '';
+      const img = id >= 0 ? UI.trackImg(id, 120).src : n.vid ? UI.px(`https://i.ytimg.com/vi/${n.vid}/mqdefault.jpg`) : '';
       const href = id >= 0 ? `#/track/${id}` : n.vid ? `https://music.youtube.com/watch?v=${n.vid}` : '';
       const html = `<span class="np-cover">${img ? `<img src="${UI.esc(img)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
         <span class="np-txt"><span class="np-k">${t('nowPlaying')}</span><span class="np-t">${UI.esc(n.track)}</span><span class="np-a">${UI.esc(n.artist)}</span></span>`;
@@ -57,12 +57,20 @@ const App = (() => {
         e.title = `${n.artist} — ${n.track}`;
       });
     };
+    // 8 sn'de bir sor (sunucu LB'yi 5 sn önbellekliyor); hata olursa 3 sn sonra yeniden dene.
+    // Gizli sekmede sorma (LB hız sınırı); sekmeye dönünce hemen sor.
+    let timer = 0, busy = false;
     const poll = async () => {
-      if (document.hidden) return;
-      try { const r = await fetch('now', { cache: 'no-store' }); if (r.ok) render(await r.json()); } catch { /* sunucu yok */ }
+      clearTimeout(timer);
+      if (document.hidden || busy) return;
+      busy = true;
+      let ok = false;
+      try { const r = await fetch('now', { cache: 'no-store' }); if (r.ok) { render(await r.json()); ok = true; } } catch { /* sunucu yok */ }
+      busy = false;
+      timer = setTimeout(poll, ok ? 8000 : 3000);
     };
     if (test) return render({ artist: 'Kayra', track: 'Kafamda Cehennem', vid: '' });
-    poll(); setInterval(poll, 30 * 1000);
+    poll();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   }
 
@@ -108,8 +116,8 @@ const App = (() => {
       fab.innerHTML = !np.hidden ? `<span class="lf-cover">${np.querySelector('.np-cover')?.innerHTML || ''}</span>`
         : `<span class="lf-fire">🔥</span><span class="lf-n">${UI.num(streakN)}</span>`;
       fab.classList.toggle('playing', !np.hidden);
-      fab.setAttribute('aria-label', t('liveT'));
-      if (!sheet.hidden) sbox.innerHTML = box.innerHTML;
+      fab.setAttribute('aria-label', t(lbOff ? 'liveOffT' : 'liveT'));
+      sbox.classList.toggle('lb-off', lbOff); if (!sheet.hidden) sbox.innerHTML = box.innerHTML;
     };
     sync();
     new MutationObserver(sync).observe($('#npSide'), { attributes: true, childList: true, subtree: true });

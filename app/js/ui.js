@@ -58,8 +58,13 @@ const UI = (() => {
   const ico = kind => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[KIND_ICON[kind] || kind]}</svg>`;
   // favoriler: başta ortak yıldız, altında her biri kendi satırında (sanatçı / şarkı)
   // Favori satırları: her satırın kendi etiketi var (Favori sanatçı / Favori şarkı) — şarkının sanatçısıyla karışmasın
-  const favLines = lines => `<div class="favs"><div class="fav-l">${lines.filter(l => l && l.text != null)
-    .map(l => `<div class="fl fl-${l.kind}">${l.kind === 'artist' && l.id != null && artistImg(l.id, 64).src ? `<img class="fav-av" src="${esc(artistImg(l.id, 64).src)}" alt="" loading="lazy">` : ico(l.kind)}<em>${esc(t(l.kind === 'artist' ? 'favArtistL' : 'favTrackL'))}</em><span>${esc(l.text)}</span></div>`).join('')}</div></div>`;
+  // Favori satırları: küçük görsel (sanatçı fotoğrafı ya da simge) solda, renkli etiket üstte, ad altta tam genişlikte
+  // (en fazla 2 satır; tam ad üzerine gelince). Fotoğraf yüklenmezse baş harfli yedek görünür.
+  const favLines = lines => `<div class="favs"><div class="fav-l">${lines.filter(l => l && l.text != null).map(l => {
+    const pic = l.kind === 'artist' && l.id != null && artistImg(l.id, 360).src;  // ana sayfa rafıyla aynı boy → önbellekten gelir
+    const vis = pic ? `<span class="fav-av">${ph(l.text)}<img src="${esc(pic)}" alt=""${LAZY} decoding="async" crossorigin="anonymous" onerror="UI.imgErr(this)"></span>` : ico(l.kind);
+    return `<div class="fl fl-${l.kind}" title="${esc(l.text)}">${vis}<em>${esc(t(l.kind === 'artist' ? 'favArtistL' : 'favTrackL'))}</em><span>${esc(l.text)}</span></div>`;
+  }).join('')}</div></div>`;
   const dur = sec => {
     sec = Math.round(sec);
     if (sec < 3600) return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -84,8 +89,17 @@ const UI = (() => {
   const hashColor = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
   const initials = s => String(s || '?').replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '♪';
 
+  // Görseller allwrap sunucusu üzerinden (/img): her görsel bir kez indirilip diskte saklanır, Google'a sırayla
+  // gidilir (aynı anda çok istek → 429). Tek dosyalık HTML'de (sunucu yok) doğrudan adres kullanılır.
+  const PROXY = /^https?:/.test(location.protocol);
+  const px = u => PROXY && u && /^https:\/\//.test(u) ? `img?u=${encodeURIComponent(u)}` : u;
+  const unpx = u => { const m = /^img\?u=([^&]+)/.exec(u || ''); return m ? decodeURIComponent(m[1]) : u; };
+  // istenen boyu 3 sabit boya yuvarla: aynı görsel farklı boylarda tekrar tekrar indirilmesin
+  const bucket = size => size <= 130 ? 120 : size <= 400 ? 360 : 720;
+  const wrap = o => (o.src = px(o.src), o);
   // Kapak URL'si: googleusercontent → istenen boy; yoksa YouTube küçük resmi (kırpılarak)
-  function trackImg(id, size = 300) {
+  const trackImg = (id, size = 300) => wrap(trackRaw(id, bucket(size)));
+  function trackRaw(id, size) {
     const tr = S.T[id];
     if (!tr) return { src: '' };
     const img = tr[5], vid = tr[4];
@@ -100,14 +114,15 @@ const UI = (() => {
   function albumImg(id, size = 300) {
     const al = S.AL[id];
     if (!al) return { src: '' };
-    if (al[2] && /googleusercontent|ggpht/.test(al[2])) return { src: `${al[2]}=w${size}-h${size}-l90-rj` };
-    if (al[2]) return { src: al[2] };
+    size = bucket(size);
+    if (al[2] && /googleusercontent|ggpht/.test(al[2])) return wrap({ src: `${al[2]}=w${size}-h${size}-l90-rj` });
+    if (al[2]) return wrap({ src: al[2] });
     const tid = S.T.findIndex(t => t[2] === id);
     return tid >= 0 ? trackImg(tid, size) : { src: '' };
   }
   function artistImg(id, size = 300) {
     const a = S.A[id];
-    if (a && a[1]) return { src: `${a[1]}=s${size}-c-k-c0x00ffffff-no-rj` };
+    if (a && a[1]) return wrap({ src: `${a[1]}=s${bucket(size)}-c-k-c0x00ffffff-no-rj` });
     return { src: '' };
   }
   function imgTag(o, alt) {
@@ -118,10 +133,15 @@ const UI = (() => {
     // hq720/maxres yoksa düşük çözünürlüğe in, o da yoksa yer tutucu
     const src = el.getAttribute('src');
     if (/hqdefault/.test(src)) { el.src = src.replace('hqdefault', 'mqdefault'); el.classList.remove('ytq'); return; }
+    // sunucu getiremediyse (ya da /img yok: dışa aktarılmış sayfa) bir kez doğrudan adresi dene
+    if (/^img\?u=/.test(src)) { el.src = unpx(src); return; }
     // Google çok sayıda görsel birden istenince geçici 429 verebiliyor: bir kez, biraz bekleyip tekrar dene
-    if (/googleusercontent|ggpht/.test(src) && !el.dataset.retry) {
-      el.dataset.retry = 1;
-      setTimeout(() => { el.src = src + (src.includes('?') ? '&' : '?') + 'r=1'; }, 1500 + Math.random() * 2500);
+    // (en fazla 3 kez, giderek uzayan aralıklarla: ~2, ~5, ~10 sn)
+    const n = +(el.dataset.retry || 0);
+    if (/googleusercontent|ggpht/.test(src) && n < 3) {
+      el.dataset.retry = n + 1;
+      const base = src.replace(/[?&]r=\d+$/, '');
+      setTimeout(() => { el.src = base + (base.includes('?') ? '&' : '?') + 'r=' + (n + 1); }, [1500, 4000, 9000][n] + Math.random() * 2500);
       return;
     }
     el.remove();
@@ -263,7 +283,53 @@ const UI = (() => {
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
   }
 
-  return { ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
+  return { px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
     imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
     play, stopPlayer, toast, hashColor, initials, boost, ph };
+})();
+
+/* Yatay kart rafları (.shelf, .months): sağ/sol ok düğmeleri. Tekerlek/sürükleme serbest kayar;
+   hizalama sadece oklarda: bir sonraki (ya da önceki) sayfanın ilk kartı rafın başına oturur. */
+(() => {
+  const SEL = '.shelf, .months';
+  const svg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  function sync(el, w) {
+    const max = el.scrollWidth - el.clientWidth;
+    w.classList.toggle('hs-none', max <= 2);
+    w.querySelector('.hs-prev').disabled = el.scrollLeft <= 2;
+    w.querySelector('.hs-next').disabled = el.scrollLeft >= max - 2;
+  }
+  function go(el, dir) {
+    const kids = [...el.children], base = el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft || 0);
+    const pos = k => k.getBoundingClientRect().left - base + el.scrollLeft;  // kartın raf içindeki konumu
+    const s = el.scrollLeft, w = el.clientWidth;
+    let target;
+    if (dir > 0) {
+      const k = kids.find(k => pos(k) + k.offsetWidth > s + w + 1);  // yarım görünen ilk kart
+      target = k ? pos(k) : el.scrollWidth;
+    } else {
+      const k = kids.find(k => pos(k) >= s - w - 1);  // bir sayfa gerideki ilk kart
+      target = k && pos(k) < s - 1 ? pos(k) : 0;
+    }
+    el.scrollTo({ left: target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function enhance(el) {
+    if (el.parentElement?.classList.contains('hs-wrap')) return;
+    const w = document.createElement('div');
+    w.className = 'hs-wrap';
+    el.replaceWith(w);
+    w.innerHTML = `<button type="button" class="hs-btn hs-prev" aria-label="‹">${svg('M15 6l-6 6 6 6')}</button><button type="button" class="hs-btn hs-next" aria-label="›">${svg('M9 6l6 6-6 6')}</button>`;
+    w.insertBefore(el, w.firstChild);
+    w.querySelector('.hs-prev').onclick = () => go(el, -1);
+    w.querySelector('.hs-next').onclick = () => go(el, 1);
+    let raf = 0;
+    const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(el, w); }); };
+    el.addEventListener('scroll', later, { passive: true });
+    new ResizeObserver(later).observe(el);
+    sync(el, w);
+  }
+  const scan = root => root.querySelectorAll?.(SEL).forEach(enhance);
+  new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(SEL)) enhance(n); else scan(n); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => scan(document));
 })();
