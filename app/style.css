@@ -467,7 +467,23 @@ table.data td.n, table.data th.n { text-align: right; }
 .chart svg, .cal svg, .clock24 svg, #ovClock svg, #hClock svg, #dC svg, #ytClock svg { stroke: none; }
 .cal text, .chart text, svg text.lbl { fill: var(--tx-3); stroke: none; font: 500 11px var(--font); }
 .clock24 text.lbl { fill: rgba(255,255,255,.8); }
-.grid.g2 { align-items: start; }
+/* yan yana kartlar eşit yükseklikte; içerik dikeyde ortalanır */
+.grid.g2, .grid.g3 { align-items: stretch; }
+.grid.g2 > .card, .grid.g3 > .card { display: flex; flex-direction: column; }
+.grid.g2 > .card > .chart:last-child, .grid.g3 > .card > .chart:last-child { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.grid.g2 > .card > .pc-body { flex: 1; align-content: center; }
+/* dinleyici profili: genişse iki sütun (metin + saat halkası) */
+.persona-card { container-type: inline-size; }
+.pc-body { display: grid; gap: 18px; }
+.pc-text { display: grid; gap: 18px; align-content: center; }
+.pc-clock { width: min(100%, 230px); justify-self: center; }
+@container (min-width: 540px) { .pc-clock { width: min(100%, 280px); } }
+.p-parts { justify-content: center; }
+.p-parts span { color: var(--tx-3); } .p-parts span b { color: var(--tx-2); font-weight: 600; } .p-parts span.on b, .p-parts span.on { color: var(--tx); }
+@container (min-width: 540px) {
+  .pc-body { grid-template-columns: minmax(0, 1fr) minmax(0, 280px); align-items: center; }
+  .pc-text .p-parts { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 22px; justify-content: start; }
+}
 .shelf, .months { scrollbar-color: rgba(255,255,255,.12) transparent; }
 /* büyük sayılar: karakter sayısına göre genişliğe sığdır */
 .slide .huge { font-size: min(clamp(60px, 15cqh, 170px), calc((100cqw - 56px) / (var(--len, 4) * .8))); }
@@ -1031,3 +1047,10 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
 .hs-btn:hover { background: rgba(40, 40, 54, .95); transform: translateY(-50%) scale(1.06); }
 .hs-btn:disabled { opacity: 0 !important; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .hs-btn { display: grid; } .hs-wrap.hs-none .hs-btn { display: none; } }
+/* tek kalan uzun liste kartı: tam genişlik, satırlar iki sütunda (ui.js pack) */
+.grid.g2 > .wide-list { grid-column: 1 / -1; }
+.wide-list .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; column-gap: 28px; }
+/* yan yana sütunda üst üste kartlar: sütun komşusuyla aynı boyda biter, son kart kalan boşluğu doldurur */
+.grid.g2 > .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.stack > .card:last-child { flex: 1; display: flex; flex-direction: column; }
+.stack-fill { flex: 1; display: grid; place-items: center; }

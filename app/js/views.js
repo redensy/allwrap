@@ -37,11 +37,12 @@ const Views = (() => {
   function personaCard(c, clockId) {
     const p = c.persona();
     const emoji = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' }[p.top];
-    return `<div class="card"><h3>${t('persona')}${UI.info('persona', `<p class="ip-h">${t('personaAll')}</p><ul class="ip-list">${['morning', 'afternoon', 'evening', 'night'].map(k => `<li class="${k === p.top ? 'on' : ''}"><b>${t('p_' + k)}${k === p.top ? ` <em>${t('personaYou')}</em>` : ''}</b><span>${t('pd_' + k)}</span><small>${({ morning: '05–12', afternoon: '12–17', evening: '17–22', night: '22–05' })[k]}</small></li>`).join('')}</ul>`)}</h3>
+    return `<div class="card persona-card"><h3>${t('persona')}${UI.info('persona', `<p class="ip-h">${t('personaAll')}</p><ul class="ip-list">${['morning', 'afternoon', 'evening', 'night'].map(k => `<li class="${k === p.top ? 'on' : ''}"><b>${t('p_' + k)}${k === p.top ? ` <em>${t('personaYou')}</em>` : ''}</b><span>${t('pd_' + k)}</span><small>${({ morning: '05–12', afternoon: '12–17', evening: '17–22', night: '22–05' })[k]}</small></li>`).join('')}</ul>`)}</h3>
+      <div class="pc-body"><div class="pc-text">
       <div class="persona"><div class="emoji">${emoji}</div><div><h4>${t('p_' + p.top)}</h4><div class="muted">${t('pd_' + p.top)}</div>
       <div class="dim" style="margin-top:6px">${t('peakHour', { h: String(p.peak).padStart(2, '0') + ':00' })}</div></div></div>
-      <div id="${clockId}" style="margin-top:16px"></div>
-      <div class="legend p-parts" style="justify-content:center;margin-top:10px">${['morning', 'afternoon', 'evening', 'night'].map(k => `<span>${t(k)} %${pct(p.buckets[k])}</span>`).join('')}</div></div>`;
+      <div class="legend p-parts">${['morning', 'afternoon', 'evening', 'night'].map(k => `<span class="${k === p.top ? 'on' : ''}">${t(k)} <b>%${pct(p.buckets[k])}</b></span>`).join('')}</div></div>
+      <div id="${clockId}" class="pc-clock"></div></div></div>`;
   }
 
   // ================================================================= Genel bakış
@@ -395,11 +396,11 @@ const Views = (() => {
           <a class="row compact" ${chans[x.id][1] ? `href="https://www.youtube.com/channel/${esc(chans[x.id][1])}" target="_blank" rel="noopener"` : ''}>
           <span class="rk">${i + 1}</span>${chAvatar(x.id)}<div class="main"><div class="t">${esc(chans[x.id][0])}</div>
           <div class="bar"><i style="width:${x.plays / maxC * 100}%"></i></div></div><div class="v">${num(x.plays)}<small>${num(x.sec / 3600, 1)} ${t('hourShort')}</small></div></a>`).join('')}</div></div>
-        <div style="display:grid;gap:16px;align-content:start">
+        <div class="stack">
           ${S.D.meta.api ? `<div class="card"><h3>${t('ytCats')}</h3><div class="rows">${y.cats.slice(0, 8).map(([k, v]) => `
             <div class="row compact" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div class="main"><div class="t">${esc(cats[k] || k)}</div>
             <div class="bar"><i style="width:${v / y.cats[0][1] * 100}%"></i></div></div><div class="v">${num(v)}</div></div>`).join('')}</div></div>` : ''}
-          <div class="card"><h3>${t('clock')}${UI.info('clock')}</h3><div id="ytClock"></div></div>
+          <div class="card"><h3>${t('clock')}${UI.info('clock')}</h3><div id="ytClock" class="stack-fill"></div></div>
         </div>
       </section>
       ${st.period === 'all' ? `<section class="sec card"><h3>${t('yearOverYear')}</h3><div id="ytYears" class="chart"></div></section>` : ''}` : `<div class="empty">${t('noData')}</div>`}

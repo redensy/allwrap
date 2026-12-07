@@ -79,7 +79,7 @@ const App = (() => {
       const id = find(n);
       const img = id >= 0 ? UI.trackImg(id, 120).src : n.vid ? UI.px(`https://i.ytimg.com/vi/${n.vid}/mqdefault.jpg`) : '';
       const href = id >= 0 ? `#/track/${id}` : n.vid ? `https://music.youtube.com/watch?v=${n.vid}` : '';
-      const html = `<span class="np-cover">${img ? `<img src="${UI.esc(img)}" alt="" referrerpolicy="no-referrer">` : ''}<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
+      const html = `<span class="np-cover">${img ? `<img src="${UI.esc(img)}" alt="" referrerpolicy="no-referrer" onerror="UI.imgErr(this)">` : ''}<span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>
         <span class="np-txt"><span class="np-k">${t('nowPlaying')}</span><span class="np-t">${UI.esc(n.track)}</span><span class="np-a">${UI.esc(n.artist)}</span></span>`;
       els.forEach(e => {
         e.innerHTML = html; e.hidden = false;
@@ -400,5 +400,5 @@ const App = (() => {
 
   return { init, set, ctx, state, render, lbState, refreshData };
 })();
-window.addEventListener('error', e => UI.toast('⚠️ ' + (e.message || 'Hata')));
+window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message || '')) return; UI.toast('⚠️ ' + (e.message || 'Hata')); });  // RO uyarısı zararsız
 App.init();

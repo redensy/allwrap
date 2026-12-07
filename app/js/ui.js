@@ -333,3 +333,86 @@ const UI = (() => {
     .observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => scan(document));
 })();
+
+/* Kart ızgaraları (.facts, .kpis, .buckets, .g-auto, .wait-grid): sığan sütun sayısını CSS belirler, ama son satırda
+   tek kart kalmasın diye kart sayısına göre dengelenir (ör. 6 kart, 5 sütun sığıyor → 3+3). Genişlik değişince yeniden. */
+(() => {
+  const SEL = '.facts, .kpis, .buckets, .g-auto, .wait-grid';
+  function balance(el) {
+    // hücre sayısı (span 2 olan kart iki hücre)
+    const n = [...el.children].reduce((a, k) => { const cs = getComputedStyle(k); return cs.display === 'none' ? a : a + (+(/span (\d+)/.exec(cs.gridColumnStart) || [0, 1])[1]); }, 0);
+    el.style.gridTemplateColumns = '';
+    const last = [...el.children].filter(k => getComputedStyle(k).display !== 'none').pop();
+    if (el._wide) { el._wide.style.gridColumn = ''; el._wide = null; }
+    if (!n) return;
+    const max = getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length;  // CSS'e göre sığan
+    if (max <= 1) return;
+    let best = max, score = -1;
+    if (n <= max) best = n;
+    else for (let c = max; c >= Math.max(2, Math.ceil(max / 2)); c--) {
+      const fill = (n % c || c) / c;  // son satırın doluluğu
+      if (fill > score + 1e-9) { score = fill; best = c; }
+    }
+    if (best !== max) el.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`;
+    // 2 sütunda tek kart artarsa (ör. telefonda): son kart satırı boydan boya kaplasın
+    if (best === 2 && n % 2 && last) { last.style.gridColumn = '1 / -1'; el._wide = last; }
+  }
+  const ro = new ResizeObserver(es => es.forEach(e => {
+    const w = Math.round(e.contentRect.width);
+    // bir sonraki karede uygula: aynı ölçüm turunda düzen değiştirmek "ResizeObserver loop" uyarısı verir
+    if (e.target._bw !== w) { e.target._bw = w; requestAnimationFrame(() => balance(e.target)); }
+  }));
+  const watch = el => { if (el._bal) return; el._bal = 1; ro.observe(el); new MutationObserver(() => balance(el)).observe(el, { childList: true }); };
+  new MutationObserver(ms => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1) { if (nd.matches(SEL)) watch(nd); nd.querySelectorAll?.(SEL).forEach(watch); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll(SEL).forEach(watch));
+})();
+
+/* Yan yana liste kartları (.grid.g2 içinde .rows olan kartlar): uzunlukları çok farklıysa (10 satır ↔ 1 satır)
+   aynı başlık altındaki ardışık liste kartlarını uzunluğa göre eşleştir; tek kalan en uzun kart tam genişlikte,
+   satırları iki sütunda. Uzunluklar zaten yakınsa hiçbir şeye dokunma. */
+(() => {
+  const isList = el => el.classList?.contains('card') && el.querySelector(':scope > .rows, :scope .rows');
+  const listGrid = g => g.matches('.grid.g2') && g.children.length && [...g.children].every(isList);
+  function pack(view) {
+    if (matchMedia('(max-width: 900px)').matches) return;  // tek sütunda gerek yok
+    const grids = [...view.querySelectorAll('.grid.g2')].filter(listGrid);
+    const done = new Set();
+    for (const g of grids) {
+      if (done.has(g) || g.dataset.packed) continue;
+      // ardışık kardeş liste ızgaraları tek havuz
+      const run = [g];
+      for (let n = g.nextElementSibling; n && listGrid(n); n = n.nextElementSibling) run.push(n);
+      run.forEach(x => { done.add(x); x.dataset.packed = 1; });
+      const cards = run.flatMap(x => [...x.children]);
+      if (cards.length < 2) continue;
+      run.forEach(x => x.style.alignItems = 'start');
+      const h = new Map(cards.map(c => [c, c.offsetHeight]));
+      run.forEach(x => x.style.alignItems = '');
+      // şu anki eşleşmeler yeterince dengeli mi?
+      let ok = true;
+      for (const x of run) for (let i = 0; i + 1 < x.children.length; i += 2) {
+        const a = h.get(x.children[i]), b = h.get(x.children[i + 1]);
+        if (Math.min(a, b) / Math.max(a, b) < .6) ok = false;
+      }
+      if (run.some(x => x.children.length % 2)) ok = false;
+      if (ok) continue;
+      const pos = new Map(cards.map((c, i) => [c, i]));
+      const sorted = [...cards].sort((a, b) => h.get(a) - h.get(b));
+      const wide = sorted.length % 2 ? sorted.pop() : null;  // tek kalan: en uzun → tam genişlik
+      const pairs = [];
+      for (let i = 0; i < sorted.length; i += 2) pairs.push([sorted[i], sorted[i + 1]].sort((a, b) => pos.get(a) - pos.get(b)));
+      pairs.sort((p, q) => Math.min(pos.get(p[0]), pos.get(p[1])) - Math.min(pos.get(q[0]), pos.get(q[1])));
+      const order = pairs.flat();
+      if (wide) { wide.classList.add('wide-list'); const rs = wide.querySelector('.rows'); if (rs) rs.style.gridTemplateRows = `repeat(${Math.ceil(rs.children.length / 2)}, auto)`; order.splice(pos.get(wide) >= cards.length / 2 ? order.length : 0, 0, wide); }
+      order.forEach(c => g.appendChild(c));
+      run.slice(1).forEach(x => { if (!x.children.length) x.remove(); });
+    }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const view = document.getElementById('view');
+    if (!view) return;
+    new MutationObserver(() => requestAnimationFrame(() => pack(view))).observe(view, { childList: true });
+    requestAnimationFrame(() => pack(view));  // ilk çizim bu dinleyiciden önce olmuş olabilir
+  });
+})();
