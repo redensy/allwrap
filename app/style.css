@@ -1497,3 +1497,22 @@ h1 .tribute { width: .8em; height: .5em; }
 .tribute-note svg { width: 30px; height: 19px; }
 .tribute-note.out { opacity: 0; transform: translateY(-6px); }
 @keyframes tribIn { from { opacity: 0; transform: translateY(6px); } }
+/* anma şapkası: ara sıra sallanır (tıklanabildiği anlaşılsın) */
+@keyframes hatWiggle {
+  0%, 86%, 100% { transform: rotate(-12deg); }
+  88% { transform: rotate(-24deg) translateY(-6%); }
+  90% { transform: rotate(0deg) translateY(-8%); }
+  92% { transform: rotate(-20deg) translateY(-4%); }
+  94% { transform: rotate(-6deg); }
+  96% { transform: rotate(-14deg); }
+}
+@keyframes hatTip {
+  0%, 90%, 100% { transform: none; }
+  93% { transform: rotate(-14deg) translateY(-12%); }
+  96% { transform: rotate(6deg); }
+}
+.tribute-badge { animation: hatWiggle 7s ease-in-out 2s infinite; }
+.tribute-badge:hover { animation: none; transform: rotate(-4deg) scale(1.08); }
+.tribute svg { transform-origin: 50% 80%; animation: hatTip 11s ease-in-out infinite; }
+.tribute:nth-of-type(odd) svg { animation-delay: 3.5s; }
+@media (prefers-reduced-motion: reduce) { .tribute-badge, .tribute svg { animation: none; } }
