@@ -555,7 +555,9 @@ const Setup = (() => {
   function render() {
     const b = mounted; if (!b || !st) return;
     b.querySelector('#setupRemote').hidden = st.local;
-    b.querySelectorAll('input, button:not(#setupClose), .drop').forEach(el => el.classList.toggle('locked', !st.local));
+    // uzaktan (telefon): sunucuyu değiştiren her şey kilitli; Görünüm bu tarayıcıda saklandığı için açık kalır
+    b.querySelectorAll('input, button:not(#setupClose), .drop').forEach(el => el.classList.toggle('locked', !st.local && !el.closest('[data-tab=look], .set-menu, .set-back, .setup-head')));
+    b.querySelectorAll('.set-menu [data-go]').forEach(el => el.classList.toggle('remote-off', !st.local && el.dataset.go !== 'look'));
     // dosyalar: sunucudakiler + yüklenenler
     const up = uploads.filter(u => u.state !== 'ok');
     b.querySelector('#files').innerHTML = up.map(u => `<div class="file ${u.state}"><span class="fi">${u.name.endsWith('.zip') ? '🗜️' : '📄'}</span>

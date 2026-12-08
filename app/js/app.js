@@ -76,8 +76,18 @@ const App = (() => {
       .sort(() => Math.random() - .5);
     const allSeeds = [...seeds];
     let queue = [], seed = -1, busy = false;
+    function loading() {
+      if (box.hidden) return;
+      const msgs = t('sugLoading');
+      const m = Array.isArray(msgs) ? msgs[Math.floor(Math.random() * msgs.length)] : msgs;
+      box.querySelector('.sug-b')?.classList.add('busy');
+      const tx = box.querySelector('.sug-tx'); if (tx) tx.innerHTML = `<b>${UI.esc(m)}</b><small>&nbsp;</small>`;
+      const cv = box.querySelector('.sug-cv'); if (cv) cv.innerHTML = '<span class="sug-spin" aria-hidden="true"></span>';
+      box.querySelector('.sug-why')?.replaceChildren();
+      box.querySelectorAll('.sug-act .btn').forEach(b => b.classList.add('locked'));
+    }
     async function next() {
-      if (busy) return; busy = true;
+      if (busy) return; busy = true; loading();
       try {
         while (!queue.length && seeds.length) {
           seed = seeds.shift();
@@ -170,6 +180,12 @@ const App = (() => {
     lbOff = !on;
     liveSync?.();
   }
+  // "Bi dinle" kartı: masaüstünde kenar çubuğunda, mobilde canlı panelinin en üstünde
+  function placeSug(inSheet) {
+    const sug = $('#sugCard'); if (!sug) return;
+    if (inSheet) $('#liveSheetBox').prepend(sug);
+    else if (sug.parentElement !== $('#liveCard').parentElement) $('#liveCard').before(sug);
+  }
   function liveCard() {
     const box = $('#liveCard'), rows = $('#liveRows');
     if (!S.n) return;
@@ -205,7 +221,7 @@ const App = (() => {
         : `<span class="lf-fire">🔥</span><span class="lf-n">${UI.num(streakN)}</span>`;
       fab.classList.toggle('playing', !np.hidden);
       fab.setAttribute('aria-label', t(lbOff ? 'liveOffT' : 'liveT'));
-      sbox.classList.toggle('lb-off', lbOff); if (!sheet.hidden) sbox.innerHTML = box.innerHTML;
+      sbox.classList.toggle('lb-off', lbOff); if (!sheet.hidden) { sbox.innerHTML = box.innerHTML; placeSug(true); }
     };
     sync();
     if (!liveCard.once) {  // dinleyiciler bir kez kurulur (liveCard dil/veri değişince yeniden çağrılabilir)
@@ -214,10 +230,10 @@ const App = (() => {
       document.addEventListener('allwrap:lang', liveCard);
       document.addEventListener('allwrap:data', liveCard);
     }
-    const openSheet = open => { sheet.hidden = !open; fab.setAttribute('aria-expanded', String(open)); if (open) { sbox.innerHTML = box.innerHTML; sbox.querySelector('a')?.focus(); } };
+    const openSheet = open => { sheet.hidden = !open; fab.setAttribute('aria-expanded', String(open)); if (open) { sbox.innerHTML = box.innerHTML; placeSug(true); sbox.querySelector('a')?.focus(); } else placeSug(false); };
     fab.onclick = () => openSheet(sheet.hidden);
     sheet.onclick = e => { if (e.target === sheet || e.target.closest('a')) openSheet(false); };
-    if (!liveCard.esc) { liveCard.esc = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#liveSheet').hidden) { $('#liveSheet').hidden = true; $('#liveFab').setAttribute('aria-expanded', 'false'); } }); }
+    if (!liveCard.esc) { liveCard.esc = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#liveSheet').hidden) { $('#liveSheet').hidden = true; $('#liveFab').setAttribute('aria-expanded', 'false'); placeSug(false); } }); }
   }
 
   function toggleMore(open) {
