@@ -16,6 +16,7 @@ dev/sample/*
 !dev/sample/ornek-takeout.zip
 !dev/sample/ornek_uret.py
 !dev/sample/havuz.json
+!dev/web/
 
 # eski prototip
 eski/
