@@ -28,3 +28,7 @@
 3. Önce birkaç saniyede ön izleme açılır; kapaklar ve ayrıntılar arkadan gelir.
 
 API anahtarı gerekmez (Ayarlar → Gelişmiş'ten girilirse ilk işleme hızlanır).
+
+---
+
+Windows sürümü SignPath.io'nun ücretsiz kod imzalamasıyla imzalanır, sertifika SignPath Foundation'ındır. *(Free code signing provided by SignPath.io, certificate by SignPath Foundation.)*

@@ -135,6 +135,19 @@ Windows sürümleri ücretsiz olarak [SignPath.io](https://about.signpath.io) il
 - Gizlilik: allwrap kişisel verini hiçbir yere göndermez (bkz. 8. Gizlilik). İnternete yalnızca kullanıcı istediğinde
   ya da bilgi/kapak almak için YouTube, YouTube Music, Spotify ve ListenBrainz'e çıkar.
 
+## Privacy (English)
+
+allwrap does not collect, transmit or store any user data on external servers. Your Google Takeout / Spotify exports,
+settings and caches stay on your own computer. The app only contacts YouTube, YouTube Music, Spotify and ListenBrainz to
+look up public track/artist information and cover images (individual video/artist IDs, never your history), and it can
+run fully offline with `--offline`. There is no telemetry and no account.
+
+## Code signing policy (English)
+
+Windows releases use free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
+[SignPath Foundation](https://signpath.org). Only binaries built by GitHub Actions from this repository are signed;
+every signing request is manually approved by the maintainer ([redensy](https://github.com/redensy)).
+
 ## Lisans
 
 [MIT](LICENSE)
