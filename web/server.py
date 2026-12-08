@@ -64,6 +64,7 @@ def _tables(key):
 
 # asong sonuçları Python'daki gibi sanatçı aramasıyla aynı önbellekte durur
 STORE = {"asong": "asearch"}
+SAMPLE = ROOT / "web" / "sample.json"  # örnek veri (dev/web/ornek_veri.sh ile üretilir)
 
 
 class SqlCache:
@@ -228,7 +229,22 @@ def make_handler(svc, static):
                 return self._json(200, {"key": bool(svc.key), "v": 1})
             if self.path.startswith("/api/"):
                 return self._json(404, {"error": "yok"})
+            path = self.path.split("?")[0]
+            if path == "/data.js":  # web sürümü: veri yok, arayüz web modunda açılır (veri tarayıcıda/Drive'da)
+                return self._raw(b"window.ALLWRAP_WEB=1;\n", "text/javascript; charset=utf-8")
+            if path == "/sample.json" and SAMPLE.exists():
+                return self._raw(SAMPLE.read_bytes(), "application/json; charset=utf-8", "public, max-age=3600")
+            if path in ("/data-ver.json", "/img"):
+                return self._json(404, {"error": "yok"})
             return super().do_GET()
+
+        def _raw(self, body, ctype, cache="no-cache"):
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", cache)
+            self.end_headers()
+            self.wfile.write(body)
 
         def do_POST(self):
             if self.path != "/api/lookup":

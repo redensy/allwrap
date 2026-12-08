@@ -133,7 +133,7 @@ const UI = (() => {
 
   // Görseller allwrap sunucusu üzerinden (/img): her görsel bir kez indirilip diskte saklanır, Google'a sırayla
   // gidilir (aynı anda çok istek → 429). Tek dosyalık HTML'de (sunucu yok) doğrudan adres kullanılır.
-  const PROXY = /^https?:/.test(location.protocol);
+  const PROXY = (/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB);
   const px = u => PROXY && u && /^https:\/\//.test(u) ? `img?u=${encodeURIComponent(u)}` : u;
   const unpx = u => { const m = /^img\?u=([^&]+)/.exec(u || ''); return m ? decodeURIComponent(m[1]) : u; };
   // istenen boyu 3 sabit boya yuvarla: aynı görsel farklı boylarda tekrar tekrar indirilmesin

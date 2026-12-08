@@ -72,7 +72,7 @@ addEventListener('appinstalled', () => { installEvt = null; const r = document.q
 
 const Setup = (() => {
   const $ = s => document.querySelector(s);
-  const ON = /^https?:/.test(location.protocol);
+  const ON = (/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB);
   const L = {
     tr: {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',

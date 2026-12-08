@@ -23,5 +23,5 @@ const files = JSON.parse(fs.readFileSync(filesPath, 'utf8'));
 const src = globalThis.ESources.loadAll(files);
 // SERVIS=http://127.0.0.1:8800 verilirse önbellek dosyaları yerine gerçek bilgi servisi kullanılır
 const svc = process.env.SERVIS ? globalThis.ELookup.make(process.env.SERVIS, (t, d, n) => process.stderr.write(`  ${t}: ${d}/${n}\n`)) : null;
-const b = new globalThis.EModel.Builder({ lookup: svc ? svc.lookup : lookup, info: svc ? await svc.info() : { key: true }, allYtm: svc ? null : T.ytm, overrides: globalThis.EU.parseOverrides(overrides) });
+const b = new globalThis.EModel.Builder({ lookup: svc ? svc.lookup : lookup, info: svc ? await svc.info() : { key: true }, allYtm: svc || process.env.ORNEK ? null : T.ytm, overrides: globalThis.EU.parseOverrides(overrides) });
 process.stdout.write(JSON.stringify(await b.build(src)));

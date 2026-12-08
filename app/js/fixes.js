@@ -223,7 +223,7 @@ const Fixes = (() => {
   }
 
   function init() {
-    if (!/^https?:/.test(location.protocol)) return;
+    if (!(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return;
     $('#fixSheet').onclick = e => { if (e.target.id === 'fixSheet') close(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#fixSheet').hidden && !e.defaultPrevented) close(); });
     const sp = new URLSearchParams(location.search);

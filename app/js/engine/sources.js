@@ -205,5 +205,20 @@
       playlists: playlists(files), extras: profileExtras(files), spotify: spotify(files) };
   }
 
-  root.ESources = { wanted, loadAll, csv, videoId };
+  /** Kayıtlı kaynaklarla yenilerini birleştir (yeni Takeout eskisini kapsasa da kapsamasa da hiçbir kayıt iki kez sayılmaz) */
+  function merge(a, b) {
+    const uni = (x, y, key) => { const m = new Map(); for (const r of x.concat(y)) m.set(key(r), r); return [...m.values()].sort((p, q) => p.t - q.t); };
+    const pl = new Map(); for (const p of (a.playlists || []).concat(b.playlists || [])) pl.set(p.name, p);
+    return {
+      watch: uni(a.watch || [], b.watch || [], r => r.t + '|' + r.vid),
+      searches: uni(a.searches || [], b.searches || [], r => r.t + '|' + r.q),
+      spotify: uni(a.spotify || [], b.spotify || [], r => Math.round(r.t / 1000) + '|' + r.title),
+      library: { ...(a.library || {}), ...(b.library || {}) },
+      playlists: [...pl.values()],
+      extras: { subs: (b.extras && b.extras.subs) || (a.extras && a.extras.subs) || 0,
+        comments: [...new Set([...(a.extras?.comments || []), ...(b.extras?.comments || [])])].sort((p, q) => p - q) },
+    };
+  }
+
+  root.ESources = { wanted, loadAll, merge, csv, videoId };
 })(typeof window !== 'undefined' ? window : globalThis);

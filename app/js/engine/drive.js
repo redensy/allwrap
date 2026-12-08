@@ -92,5 +92,5 @@
     for (const f of (await r.json()).files || []) await api(`${API}/${f.id}`, { method: 'DELETE' });
   }
 
-  root.EDrive = { signIn, signOut, load, save, wipe, enabled: () => localStorage.getItem('driveOn') === '1' };
+  root.EDrive = { preload: () => loadGis().catch(() => {}), signIn, signOut, load, save, wipe, enabled: () => localStorage.getItem('driveOn') === '1' };
 })(typeof window !== 'undefined' ? window : globalThis);

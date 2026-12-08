@@ -39,7 +39,7 @@ const App = (() => {
     })();
   }
   function watchData() {
-    if (!/^https?:/.test(location.protocol)) return;
+    if (!(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return;
     const check = async () => {
       if (document.hidden) return;
       try {
@@ -58,7 +58,7 @@ const App = (() => {
   // "Bi dinle" önerisi: en çok dinlediğin şarkılardan biri tohum → YouTube Music radyosu (sunucu /api/suggest) →
   // geçmişinde HİÇ olmayan ilk şarkı. "Geç" denenler hatırlanır. (Tek dosyalık HTML'de sunucu yok: gösterilmez.)
   function suggest() {
-    if (!/^https?:/.test(location.protocol) || !S || !S.n) return;
+    if (!(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB) || !S || !S.n) return;
     const box = $('#sugCard');
     const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
     let known = null;
@@ -123,7 +123,7 @@ const App = (() => {
   // ListenBrainz'te şu an çalan şarkı (run.sh sunucusunun /now adresinden; tek dosyalık HTML'de yok)
   function nowPlaying() {
     const test = new URLSearchParams(location.search).has('np');  // test: sahte "şu an çalan"
-    if (!test && !/^https?:/.test(location.protocol)) return;
+    if (!test && !(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return;
     const els = [$('#npSide')];
     const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
     let byVid, byKey, last = '';
@@ -243,11 +243,16 @@ const App = (() => {
     if (open) sh.querySelector('a')?.focus();
   }
   // dışa aktarılmış (gizlilik filtreli) raporda YouTube verisi yoksa o sayfayı gizle
-  const hasYT = (S && ((S.D.yt?.ev?.length || 0) > 0 || (S.D.search || []).length > 0));
-  const ROUTES = ['overview', 'tracks', 'artists', 'albums', 'habits', 'discover', 'timeline', 'history', 'youtube', 'lists', 'share'].filter(r => r !== 'youtube' || hasYT);
+  // web sürümünde veri sayfa açıldıktan sonra gelir: init/setData yeniden hesaplar
+  let hasYT, ROUTES;
+  const calcRoutes = () => {
+    hasYT = !!(S && ((S.D.yt?.ev?.length || 0) > 0 || (S.D.search || []).length > 0));
+    ROUTES = ['overview', 'tracks', 'artists', 'albums', 'habits', 'discover', 'timeline', 'history', 'youtube', 'lists', 'share'].filter(r => r !== 'youtube' || hasYT);
+  };
+  calcRoutes();
   // mobil alt çubuk: en sık kullanılan 3 sayfa + "Daha fazla" paneli (gizli kaydırma yerine)
   const MOBILE = ['overview', 'tracks', 'artists'];
-  const MORE = ROUTES.filter(r => !MOBILE.includes(r));
+  const more = () => ROUTES.filter(r => !MOBILE.includes(r));
   const saved = JSON.parse(localStorage.getItem('state') || '{}');
   const qp = new URLSearchParams(location.search).get('period');  // ?period=2025 / ?period=all
   if (qp) saved.period = qp;
@@ -268,7 +273,7 @@ const App = (() => {
     $('#tabbar').innerHTML = `<a class="tb-story" href="javascript:Story.open()"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>${t('story')}</a>` +
       MOBILE.map(r => `<a data-r="${r}" href="#/${r}">${icon(r)}<span>${t(r)}</span></a>`).join('') +
       `<button class="tb-more" id="moreBtn2" aria-haspopup="dialog" aria-expanded="false">${icon('more')}<span>${t('more')}</span></button>`;
-    $('#moreGrid').innerHTML = MORE.map(r => `<a data-r="${r}" href="#/${r}">${icon(r)}<span>${t(r)}</span></a>`).join('');
+    $('#moreGrid').innerHTML = more().map(r => `<a data-r="${r}" href="#/${r}">${icon(r)}<span>${t(r)}</span></a>`).join('');
     $('#moreBtn2').onclick = () => toggleMore(true);
     $('#periods').innerHTML = [['all', t('allTime')], ...S.years.map(y => [String(y), y])]
       .map(([v, l]) => `<button class="chip" data-p="${v}" role="tab">${l}</button>`).join('') +
@@ -288,7 +293,7 @@ const App = (() => {
     if (rc) { rc.classList.toggle('on', S.isRange(state.period)); rc.querySelector('span').textContent = S.isRange(state.period) ? UI.periodLabel(state.period) : t('customRange'); }
     document.querySelectorAll('#sources button').forEach(b => b.classList.toggle('on', +b.dataset.m === state.mask));
     document.querySelectorAll('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === state.route));
-    document.getElementById('moreBtn2')?.classList.toggle('on', MORE.includes(state.route));
+    document.getElementById('moreBtn2')?.classList.toggle('on', more().includes(state.route));
     const on = document.querySelector('.chip.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
@@ -377,12 +382,17 @@ const App = (() => {
     }).join('');
   }
 
+  let inited = false;
   function init() {
-    if (!S || !S.n) {  // henüz veri yok: kurulum ekranı (sunucu yoksa kısa açıklama)
-      if (/^https?:/.test(location.protocol)) return Setup.init();
+    calcRoutes();
+    if (!S || !S.n) {
+      if (window.ALLWRAP_WEB) return Web.welcome();  // henüz veri yok: kurulum ekranı (sunucu yoksa kısa açıklama)
+      if ((/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return Setup.init();
       $('#view').innerHTML = `<div class="empty" style="padding-top:20vh"><h1>🎧</h1><p>Veri bulunamadı.<br>run.sh / run.bat ile başlat.</p></div>`;
       return;
     }
+    if (inited) return; inited = true;
+    document.body.classList.remove('setup-full');
     sessionStorage.removeItem('navIn');  // ilk sayfa (paylaşılan/yenilenen detay linki) → Geri ana sayfaya gider
     chrome();
     $('#periods').onclick = e => {
@@ -469,7 +479,7 @@ const App = (() => {
     const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
     addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle); idle();
     liveCard();
-    Setup.init();
+    if (window.ALLWRAP_WEB) Web.init(); else Setup.init();
     parseHash();
     render();
     const sp = new URLSearchParams(location.search);
@@ -482,10 +492,27 @@ const App = (() => {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  return { init, set, ctx, state, render, lbState, refreshData };
+  /** Web sürümü: tarayıcıda işlenen yeni veriyi sayfayı yenilemeden uygula (ilk veriyse uygulamayı başlat) */
+  function setData(obj) {
+    window.YTS = obj;
+    const nS = makeS();
+    if (!nS || !nS.n) return false;
+    const hadYT = hasYT;
+    S = nS;
+    if (!inited) { init(); return true; }
+    calcRoutes();
+    const y = scrollY;
+    document.dispatchEvent(new Event('allwrap:data'));
+    if (hadYT !== hasYT) $('#nav').innerHTML = '';
+    chrome(); render(); liveSync?.();
+    requestAnimationFrame(() => scrollTo(0, y));
+    return true;
+  }
+
+  return { init, set, ctx, state, render, lbState, refreshData, setData };
 })();
 window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message || '')) return; UI.toast('⚠️ ' + (e.message || 'Hata')); });  // RO uyarısı zararsız
-App.init();
+(window.ALLWRAP_WEB && typeof Web !== "undefined" ? Web.boot() : Promise.resolve()).then(() => App.init());
 
 // kenar çubuğu kartlarını (Bi dinle, Canlı) küçült/aç — tercih hatırlanır, varsayılan açık
 (() => {

@@ -1,7 +1,7 @@
 /* Çevrimdışı çalışma: uygulama dosyaları ağ-öncelikli (güncel kalsın), kapak görselleri önbellek-öncelikli */
-const APP = 'ytstats-app-v56', IMG = 'ytstats-img-v2', IMG_MAX = 1500;
+const APP = 'ytstats-app-v57', IMG = 'ytstats-img-v2', IMG_MAX = 1500;
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'manifest.webmanifest', 'img/icon.svg',
-  ...['i18n', 'stats', 'ui', 'charts', 'views', 'details', 'story', 'share', 'video', 'fixes', 'setup', 'app'].map(f => `js/${f}.js`)];
+  ...['i18n', 'stats', 'ui', 'charts', 'views', 'details', 'story', 'share', 'video', 'fixes', 'setup', 'web', 'app', 'engine/util', 'engine/zip', 'engine/sources', 'engine/model', 'engine/lookup', 'engine/drive'].map(f => `js/${f}.js`)];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
