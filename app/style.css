@@ -190,7 +190,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.02em; }
 /* ---------- covers & avatars ---------- */
 .cover { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #2a2a35, #1a1a22); flex: none; }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .4s; }
-.cover img.ytq { transform: scale(1.34); }
+.cover img.ytq, .avatar img.ytq, .fav-av img.ytq { transform: scale(1.34); }  /* hqdefault 4:3 + siyah bant: bantları kırp (kare kapak tam oturur) */
 .cover img.loading { opacity: 0; }
 .cover .ph, .avatar .ph {
   position: absolute; inset: 0; display: grid; place-items: center; font: 800 28px var(--display); color: rgba(255,255,255,.85);

@@ -103,8 +103,8 @@ const UI = (() => {
   // Favori satırları: küçük görsel (sanatçı fotoğrafı ya da simge) solda, renkli etiket üstte, ad altta tam genişlikte
   // (en fazla 2 satır; tam ad üzerine gelince). Fotoğraf yüklenmezse baş harfli yedek görünür.
   const favLines = lines => `<div class="favs"><div class="fav-l">${lines.filter(l => l && l.text != null).map(l => {
-    const pic = l.kind === 'artist' && l.id != null && artistImg(l.id, 360).src;  // ana sayfa rafıyla aynı boy → önbellekten gelir
-    const vis = pic ? `<span class="fav-av">${ph(l.text)}<img src="${esc(pic)}" alt=""${LAZY} decoding="async" crossorigin="anonymous" onerror="UI.imgErr(this)"></span>` : ico(l.kind);
+    const po = l.kind === 'artist' && l.id != null ? artistImg(l.id, 360) : {}, pic = po.src;  // ana sayfa rafıyla aynı boy → önbellekten gelir
+    const vis = pic ? `<span class="fav-av">${ph(l.text)}<img src="${esc(pic)}" alt=""${LAZY} decoding="async" crossorigin="anonymous"${po.ytq ? ' class="ytq"' : ''} onerror="UI.imgErr(this)"></span>` : ico(l.kind);
     return `<div class="fl fl-${l.kind}" title="${esc(l.text)}">${vis}<em>${esc(t(l.kind === 'artist' ? 'favArtistL' : 'favTrackL'))}</em><span>${esc(l.text)}</span></div>`;
   }).join('')}</div></div>`;
   const dur = sec => {
