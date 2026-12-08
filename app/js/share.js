@@ -55,7 +55,7 @@ const Share = (() => {
     while (s.length > 1 && x.measureText(s + '…').width > maxW) s = s.slice(0, -1);
     return s + '…';
   }
-  async function base(bgSrc) {
+  async function base(bgSrc, W = 1080, H = 1920) {
     await document.fonts.load('900 80px Unbounded').catch(() => {});
     await document.fonts.load('700 40px Inter').catch(() => {});
     const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -67,7 +67,7 @@ const Share = (() => {
     g.addColorStop(.55, `rgb(${col.map(v => Math.round(v * .3)).join(',')})`);
     g.addColorStop(1, '#0b0b10');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    if (bg) { x.save(); x.globalAlpha = .35; x.filter = 'blur(60px) saturate(1.5)'; drawImg(x, bg, -200, -200, H * .9, { round: 0 }); x.restore(); }
+    if (bg) { x.save(); x.globalAlpha = .35; x.filter = 'blur(60px) saturate(1.5)'; drawImg(x, bg, -200, -200, Math.max(W, H) * 1.25, { round: 0 }); x.restore(); }
     const v = x.createLinearGradient(0, H * .35, 0, H); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.65)');
     x.fillStyle = v; x.fillRect(0, 0, W, H);
     // logo
@@ -149,5 +149,5 @@ const Share = (() => {
     if (st.first) { x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 30px Inter'; x.fillText(`${t('firstListen')}: ${UI.date(st.first)}`, W / 2, 1720); }
     deliver(cv, `allwrap-${kind}-${id}.png`);
   }
-  return { summary, entity, loadImg, drawImg, fit, deliver };
+  return { summary, entity, loadImg, drawImg, fit, deliver, base };
 })();

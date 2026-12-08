@@ -1,6 +1,11 @@
 'use strict';
 const I18N = {
   tr: {
+    collapse: 'Küçült / aç', bldSub: 'Kartları seç, görseli indir', bldRatio: 'Oran', bldLayout: 'Yerleşim', bldBlocks: 'Kartlar', bldN: 'Liste uzunluğu',
+    ratio_story: '9:16 hikâye', ratio_wide: '16:9 yatay', tpl_hero: 'Vitrin', tpl_stack: 'Liste', tpl_grid: 'Izgara', n_3: '3', n_5: '5', n_8: '8',
+    blk_hero: 'Bir numara (görselli)', blk_minutes: 'Dakika', blk_topTracks: 'En çok dinlenen şarkılar', blk_topArtists: 'En çok dinlenen sanatçılar',
+    blk_topAlbum: 'Favori albüm', blk_persona: 'Dinleyici profili', blk_clock: 'Günün saatleri', blk_streak: 'En uzun seri', blk_counts: 'Sayılar', blk_months: 'Son 12 ay',
+    bTopArtist: 'Bir numaralı sanatçı', bTopTrack: 'Bir numaralı şarkı', bTopAlbum: 'Favori albüm', bPeak: 'En yoğun saat', bStreak: 'En uzun seri',
     overview: 'Genel Bakış', tracks: 'Şarkılar', artists: 'Sanatçılar', albums: 'Albümler', habits: 'Alışkanlıklar',
     discover: 'Keşif', timeline: 'Zaman Tüneli', youtube: 'YouTube', lists: 'Listeler', playWrapped: "Yılını Oynat",
     allTime: 'Tüm zamanlar', all: 'Tümü', ytm: 'YT Music', yt: 'YouTube', sp: 'Spotify', more: 'Daha fazla', story: 'Hikaye',
@@ -94,6 +99,11 @@ const I18N = {
   },
   en: {
     overview: 'Overview', tracks: 'Songs', artists: 'Artists', albums: 'Albums', habits: 'Habits', discover: 'Discovery',
+    collapse: 'Collapse / expand', bldSub: 'Pick cards, download the image', bldRatio: 'Ratio', bldLayout: 'Layout', bldBlocks: 'Cards', bldN: 'List length',
+    ratio_story: '9:16 story', ratio_wide: '16:9 wide', tpl_hero: 'Showcase', tpl_stack: 'List', tpl_grid: 'Grid', n_3: '3', n_5: '5', n_8: '8',
+    blk_hero: 'Number one (with image)', blk_minutes: 'Minutes', blk_topTracks: 'Top tracks', blk_topArtists: 'Top artists',
+    blk_topAlbum: 'Favourite album', blk_persona: 'Listener profile', blk_clock: 'Hours of the day', blk_streak: 'Longest streak', blk_counts: 'Numbers', blk_months: 'Last 12 months',
+    bTopArtist: 'Number one artist', bTopTrack: 'Number one track', bTopAlbum: 'Favourite album', bPeak: 'Peak hour', bStreak: 'Longest streak',
     timeline: 'Timeline', youtube: 'YouTube', lists: 'Library', playWrapped: 'Play your year', allTime: 'All time', all: 'All',
     ytm: 'YT Music', yt: 'YouTube', sp: 'Spotify', more: 'More', story: 'Story',
     plays: 'plays', playsC: 'Plays', minutes: 'minutes', minutesC: 'Minutes', hours: 'hours', hoursC: 'Hours', days: 'days',

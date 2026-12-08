@@ -91,7 +91,7 @@ const App = (() => {
     }
     function show(x) {
       const img = UI.px(/googleusercontent/.test(x.img) ? x.img + '=w120-h120-l90-rj' : x.img);
-      box.innerHTML = `<div class="sug-h"><span>✨ ${t('sugT')}</span></div>
+      box.innerHTML = `<div class="sug-h"><span>✨ ${t('sugT')}</span><button class="mini-t" type="button" aria-label="${t('collapse')}" title="${t('collapse')}"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button></div>
         <div class="sug-b"><span class="sug-cv">${img ? `<img src="${UI.esc(img)}" alt="" onerror="UI.imgErr(this)">` : ''}</span>
           <span class="sug-tx"><b title="${UI.esc(x.title)}">${UI.esc(x.title)}</b><small>${UI.esc(x.artists.join(', '))}</small></span></div>
         <div class="sug-why">${t('sugWhy', { t: UI.esc(S.T[seed][0]) })}</div>
@@ -215,7 +215,7 @@ const App = (() => {
   }
   // dışa aktarılmış (gizlilik filtreli) raporda YouTube verisi yoksa o sayfayı gizle
   const hasYT = (S && ((S.D.yt?.ev?.length || 0) > 0 || (S.D.search || []).length > 0));
-  const ROUTES = ['overview', 'tracks', 'artists', 'albums', 'habits', 'discover', 'timeline', 'history', 'youtube', 'lists'].filter(r => r !== 'youtube' || hasYT);
+  const ROUTES = ['overview', 'tracks', 'artists', 'albums', 'habits', 'discover', 'timeline', 'history', 'youtube', 'lists', 'share'].filter(r => r !== 'youtube' || hasYT);
   // mobil alt çubuk: en sık kullanılan 3 sayfa + "Daha fazla" paneli (gizli kaydırma yerine)
   const MOBILE = ['overview', 'tracks', 'artists'];
   const MORE = ROUTES.filter(r => !MOBILE.includes(r));
@@ -304,6 +304,7 @@ const App = (() => {
       if (state.route === 'artist') v = Details.artist(c, state.param);
       else if (state.route === 'track') v = Details.track(c, state.param);
       else if (state.route === 'album') v = Details.album(c, state.param);
+      else if (state.route === 'share') v = Builder.view(c);
       else v = Views[state.route](c, state);
     } catch (e) { console.error(e); v = { html: `<div class="empty">⚠️ ${UI.esc(e.message)}</div>` }; }
     const el = $('#view');
@@ -453,3 +454,16 @@ const App = (() => {
 })();
 window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message || '')) return; UI.toast('⚠️ ' + (e.message || 'Hata')); });  // RO uyarısı zararsız
 App.init();
+
+// kenar çubuğu kartlarını (Bi dinle, Canlı) küçült/aç — tercih hatırlanır, varsayılan açık
+(() => {
+  const KEY = 'miniCards', get = () => JSON.parse(localStorage.getItem(KEY) || '{}');
+  const apply = () => { const m = get(); ['sugCard', 'liveCard'].forEach(id => document.getElementById(id)?.classList.toggle('min', !!m[id])); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.mini-t'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const card = b.closest('#sugCard, #liveCard'); if (!card) return;
+    const m = get(); m[card.id] = !m[card.id]; localStorage.setItem(KEY, JSON.stringify(m)); apply();
+  });
+  apply();
+})();

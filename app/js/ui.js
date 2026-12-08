@@ -21,6 +21,7 @@ const UI = (() => {
     timeline: '<path d="M3 6h18M3 12h12M3 18h7"/>',
     youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>',
     lists: '<path d="M4 6h11M4 12h11M4 18h7"/><path d="M18 14v6l4-3z"/>',
+    share: '<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 15h6M9 11h6"/><circle cx="12" cy="7" r=".6"/>',
     more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
   };
   ICONS.history = '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>';
