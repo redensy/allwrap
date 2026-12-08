@@ -28,7 +28,7 @@ const UI = (() => {
     document.dispatchEvent(new CustomEvent('allwrap:theme'));
   }
   // deneysel tam temalar (stil): renkten bağımsız, html[data-style]
-  const STYLES = ['default', 'sharp', 'neon', 'retro', 'bubble', 'editorial', 'chrome', 'aero', 'minimal'];
+  const STYLES = ['default', 'sharp', 'neon', 'retro', 'bubble', 'editorial', 'chrome', 'aero', 'xp', 'minimal'];
   // kullanıcının kendi arka plan görseli (yalnız bu tarayıcıda, localStorage; en fazla 1920 px'e küçültülür)
   function setBg(dataUrl) {
     const h = document.documentElement;
