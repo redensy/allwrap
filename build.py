@@ -33,7 +33,7 @@ from pathlib import Path as _P
 # core içe aktarılmadan önce ayarlanmalı: klasörler orada belirleniyor. Arka plan işleri bu ortamı devralır.
 if "--test" in _sys.argv:
     _d = _P(__file__).resolve().parent / "dev"
-    _os.environ.setdefault("ALLWRAP_DATA", str(_d / "sample"))   # repodaki anonim örnek (~130 kayıt)
+    _os.environ.setdefault("ALLWRAP_DATA", str(_d / "sample"))   # repodaki anonim örnek (~10 bin kayıt, dev/sample/ornek_uret.py)
     _os.environ.setdefault("ALLWRAP_OUT", str(_d / "test-out"))
     _os.environ["ALLWRAP_TEST"] = "1"  # ListenBrainz'e çıkma: sonuç her seferinde aynı ve hızlı olsun
 import http.server

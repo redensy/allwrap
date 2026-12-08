@@ -1,139 +1,157 @@
 # allwrap. — kişisel müzik istatistiklerin
 
-YouTube Music, YouTube, (isteğe bağlı) Spotify ve ListenBrainz geçmişinden yıl özeti tarzında, detaylı bir uygulama üretir.
-Arayüz bir web uygulaması (PWA): Linux, Windows, macOS ve telefonda aynı şekilde çalışır, ana ekrana kurulabilir.
+YouTube Music, YouTube, Spotify ve ListenBrainz dinleme geçmişinden, yıl sonu özetlerine benzeyen ama **her gün
+bakabileceğin** kişisel bir müzik uygulaması üretir: en çok dinlediğin şarkılar, sanatçılar, albümler, saat saat
+dinleme alışkanlıkların, hikaye modu, paylaşım görselleri ve video.
 
-## İndir
+- Her şey **kendi bilgisayarında** işlenir. Verin hiçbir sunucuya gönderilmez, hesap açman gerekmez.
+- Bilgisayarda kendi penceresinde açılır; aynı Wi-Fi'deki **telefondan da** bakabilir, ana ekrana uygulama gibi ekleyebilirsin.
+- Türkçe ve İngilizce.
 
-- **Windows:** [Releases](https://github.com/redensy/allwrap/releases)'tan `allwrap.exe`'yi indir, istediğin yere koyup
-  çift tıkla. Kurulum ve Python gerekmez; veriler (`data`, `cache`, `rapor`, `.env`, `duzeltmeler.txt`, `allwrap.log`)
-  **Belgeler\allwrap** klasöründe durur (1.1 ve öncesinde exe'nin yanındaydı: ilk açılışta oraya taşınır). "Bilgisayarınız korundu" uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** (exe imzasız).
-  Terminal penceresi açılmaz: allwrap sağ alttaki simge alanında çalışır (sağ tık → Aç / Klasörü aç / Çıkış);
-  loglar sitedeki **Konsol**'da ve `allwrap.log`'da.
-- **Linux / macOS (ya da Python'lu Windows):** kodu indir, `run.sh` / `run.bat` çalıştır (ilk seferde Python ortamını kurar).
+> Geliştirici misin? Kodun yapısı ve katkı kuralları için: [GELISTIRME.md](GELISTIRME.md)
 
-## Çalıştırma
+---
 
-Site, Edge / Chrome / Chromium / Brave varsa adres çubuğu olmadan **kendi penceresinde** açılır (yoksa normal
-tarayıcıda; her zaman normal tarayıcı için `ALLWRAP_BROWSER=1`). Chrome/Edge'de Ayarlar'daki **Uygulama olarak yükle**
-ile Başlat menüsüne kısayol eklenir. Simge alanı (tray) exe'de varsayılan; kaynak koddan `--tray` ile açılır
-(`pip install pystray pillow` gerekir), `--no-tray` kapatır.
+## 1. Kurulum
 
-`run.sh`'e (Windows'ta `run.bat`'a) çift tıkla, gerisi sitede: uygulama hemen açılır, veriyi arka planda işler ve
-ilerlemeyi canlı gösterir. İlk açılışta (veri yoksa) kurulum ekranı gelir: Takeout zip'lerini sürükle-bırak ya da
-"göz at" ile yükle, istersen API anahtarını ve ListenBrainz kullanıcı adını gir; `.env`'e kaydedilir. Sonradan değiştirmek
-için üst çubuktaki ⚙ (Ayarlar ve veri). Ayarlar ve yükleme sadece allwrap'in çalıştığı bilgisayardan yapılabilir
-(telefondan girince bu kısım kilitli). **Konsol** düğmesi (ya da Ctrl+\`) sunucunun çıktısını salt okunur gösterir.
+**Windows**
+1. [Releases](https://github.com/redensy/allwrap/releases) sayfasından `allwrap.exe`'yi indir, istediğin yere koy, çift tıkla.
+2. "Windows bilgisayarınızı korudu" uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** (program imzasız, o yüzden çıkıyor).
+3. Pencere açılmazsa saatin yanındaki simge alanına bak: allwrap orada çalışır (sağ tık → **Aç** / **Klasörü aç** / **Çıkış**).
+
+Kurulum ya da Python gerekmez. Verilerin **Belgeler\allwrap** klasöründe durur.
+
+**Linux / macOS**
+Kodu indir (yeşil **Code → Download ZIP**), klasörde `run.sh`'i çalıştır. İlk açılışta gerekenleri kendisi kurar
+(bilgisayarda Python 3 olmalı). Python kurulu bir Windows'ta da `run.bat` aynı işi görür.
+
+## 2. İlk açılış: verini yükle
+
+İlk açılışta kurulum ekranı gelir. Senden sadece geçmişini içeren zip dosyası istenir:
+
+1. Sitedeki **Google Takeout'u aç** düğmesine bas (YouTube seçili açılır).
+2. "Tüm YouTube verileri dahil"e tıkla → sadece **geçmiş**, **müzik (kütüphane)** ve **oynatma listeleri** kalsın.
+3. **Birden çok biçim** → geçmiş için **JSON** seç.
+4. Dışa aktarmayı oluştur. Google birkaç dakika–birkaç saat içinde e-postayla indirme linki yollar.
+5. İnen zip'i allwrap'e **sürükle-bırak** (ya da "göz at"). Açmana gerek yok.
+
+Birkaç saniye içinde bir ön izleme açılır; kapaklar, albümler ve sanatçı fotoğrafları arkadan gelir (ilerleme sol
+alttaki kartta). İlk seferde geçmişin büyükse bu birkaç dakika–yarım saat sürebilir; sonraki açılışlar hızlıdır.
+
+**Spotify da kullanıyorsan (isteğe bağlı):** spotify.com → Hesap → Gizlilik ayarları → **Extended streaming history**
+iste. Gelen zip'i aynı şekilde sürükle-bırak; iki geçmiş birleştirilir.
+
+## 3. Güncel tutmak
+
+**Takeout'u düzenli al:** Google Takeout'ta "Sıklık" adımında **düzenli dışa aktarma**'yı seç (1 yıl boyunca 2 ayda
+bir). Her e-posta geldiğinde yeni zip'i ⚙ penceresine sürükle ve **Verileri işle**'ye bas. Eski zip'leri silebilirsin;
+dursalar da hiçbir dinleme iki kez sayılmaz. Bir yıl dolunca düzenli dışa aktarmayı yeniden kur.
+
+**Aradaki günleri anında görmek için (ListenBrainz, isteğe bağlı):** Takeout bir ay geriden gelebilir. Ücretsiz
+[ListenBrainz](https://listenbrainz.org) dinlediklerini anlık kaydeder, allwrap da 20 dakikada bir oradan çeker.
+
+1. listenbrainz.org'da hesap aç, kullanıcı adını not et.
+2. **Android telefon:** [Pano Scrobbler](https://github.com/kawaiiDango/pano-scrobbler) kur → ListenBrainz hesabını bağla →
+   bildirim erişimine izin ver → YouTube Music, YouTube ve Spotify'ı seç.
+3. **Bilgisayar:** tarayıcına [Web Scrobbler](https://web-scrobbler.com) eklentisini kur → Ayarlar → Hesaplar → ListenBrainz.
+4. allwrap'te ⚙ → **ListenBrainz kullanıcı adı**'nı yaz.
+
+Yeni Takeout gelince o dönem Takeout'taki kayıtlarla değiştirilir. Not: ListenBrainz atlanan şarkıları kaydetmez, bu
+yüzden son haftaların "atlama oranı" Takeout gelene kadar eksik görünür.
+
+## 4. Telefondan bakmak
+
+allwrap bilgisayarda açıkken telefonun **aynı Wi-Fi**'deyse, ⚙ penceresindeki **Telefondan erişim** bölümünde yazan adresi telefonun tarayıcısında aç.
+Tarayıcı menüsünden **Ana ekrana ekle** dersen uygulama gibi açılır. Ayarlar ve veri yükleme güvenlik için sadece
+bilgisayardan yapılabilir. Telefondan erişimi kapatmak için ⚙ → **Telefondan erişim**.
+
+## 5. Paylaşmak
+
+- **Hikaye:** Genel Bakış'taki hikaye düğmesi yıl özetini sayfa sayfa gösterir.
+- **Görsel:** listelerdeki ve sanatçı sayfasındaki paylaş düğmeleri hazır kartlar üretir; kart oluşturucuyla kendin de düzenleyebilirsin.
+- **Video:** "🎬 Video olarak indir" 1080×1920'lik bir hikaye videosu kaydeder (~40 sn, sekme açık kalmalı).
+  Chrome/Edge doğrudan MP4 verir. Video sessizdir; müziği paylaşırken eklersin.
+- **Tüm uygulamayı tek dosya olarak:** `run.sh --export` (Windows: `run.bat --export`) `dist/` klasörüne tek bir HTML üretir. Çıkan HTML dosyasını WhatsApp/e-posta ile
+  gönderebilirsin; karşı taraf kurulum yapmadan açar. Arama geçmişin ve müzik dışı YouTube izlemelerin varsayılan olarak
+  **dahil edilmez**.
+
+## 6. Yanlış görünen sanatçılar
+
+Bazı hayran kanalları şarkıları kendi adıyla yükler; YouTube Music de o kanalı sanatçı sanar. Düzeltmek için sanatçı
+sayfasındaki **Düzelt** düğmesine bas (ya da ⚙ → **Sanatçı düzeltmeleri**), sonra **Şimdi uygula**. Yapabileceklerin:
+
+- yükleyeni gerçek sanatçıyla değiştirmek / iki sanatçıyı birleştirmek,
+- bir kanalı listeden tamamen çıkarmak.
+
+Kurallar `duzeltmeler.txt` dosyasında saklanır, yeni veri gelince de uygulanır.
+
+## 7. Sık sorulanlar
+
+**Neden bazı sanatçıların fotoğrafı yerine şarkı kapağı var?**
+YouTube Music'te sanatçı sayfası olmayan (genelde sadece hayran yüklemesi olan) sanatçıların gerçek fotoğrafı
+bulunamaz; onların yerine en çok dinlediğin şarkısının görseli gösterilir.
+
+**Dinleme süreleri tam doğru mu?**
+Takeout gerçek dinleme süresini vermez; süre, bir sonraki şarkıya kadar geçen zamandan tahmin edilir (şarkının
+uzunluğunu aşmaz). Toplamlar bu yüzden yaklaşıktır ama sıralamalar güvenilirdir.
+
+**Hangi kayıtlar sayılmıyor?**
+30 saniyeden kısa çalmalar "atlanan" sayılır, dinlemeye girmez. 5 saniyeden kısa kayıtlar hiç sayılmaz (YT Music liste
+açarken böyle sahte kayıtlar bırakıyor). Normal YouTube'dan sadece gerçekten şarkı olan videolar alınır; podcast'ler ve
+15 dakikadan uzun mix'ler hariç. Düetler tüm sanatçılara sayılır; aynı şarkının klip / stüdyo sürümleri tek şarkıdır.
+
+**2022–2023 neden boş görünüyor?**
+YouTube geçmişin o dönemde kapalıysa Google'da kayıt yoktur; allwrap da göremez.
+
+**İlk işleme çok uzun sürüyor.**
+Video bilgileri tek tek alınıyor. Hızlandırmak istersen ⚙ → Gelişmiş → **YouTube API anahtarı** gir (ücretsiz:
+console.cloud.google.com → yeni proje → "YouTube Data API v3"ü etkinleştir → Kimlik bilgileri → API anahtarı).
+Gerekli değildir; sonuçlar önbellekte kaldığı için bu bekleme sadece ilk seferde olur.
+
+**Site eski hâliyle açılıyor / güncelleme görünmüyor.**
+Sayfada Ctrl+Shift+R yap. Telefonda uygulamayı kapatıp yeniden aç.
+
+**Bir şeyler ters gitti.**
+Üst çubuktaki **Konsol** (ya da Ctrl+\`) programın ne yaptığını gösterir. Windows'ta aynı kayıt `Belgeler\allwrap\allwrap.log`'da.
+Hata bildirirken bu çıktıyı ekle (içinde kişisel veri olup olmadığına bir göz at).
+
+**Verimi silmek / yedeklemek istiyorum.**
+⚙ penceresinde yedek alma, geri yükleme ve sıfırlama var. Elle silmek istersen `data`, `cache` ve `.env`'i silmen yeterli.
+
+## 8. Gizlilik
+
+- Takeout dosyaların, ayarların ve önbellek sadece bu bilgisayarda durur.
+- İnternete yalnızca şarkı/sanatçı bilgisi ve kapak almak için YouTube'a (isteğe bağlı Spotify kapakları ve ListenBrainz'e) çıkılır;
+  bu isteklerde geçmişin gönderilmez, sadece tek tek video/sanatçı kimlikleri sorulur.
+- Hiç internete çıkmadan açmak için: `./run.sh --offline`.
+
+## 9. Kod imzalama politikası
+
+Windows sürümleri ücretsiz olarak [SignPath.io](https://about.signpath.io) ile imzalanır, sertifika
+[SignPath Foundation](https://signpath.org)'ındır.
+
+- Sadece bu repodaki koddan, GitHub Actions'ta (`.github/workflows/release.yml`) derlenen dosyalar imzalanır.
+- Yazar ve onaylayan: [redensy](https://github.com/redensy). Her imza isteğini elle onaylar.
+- Gizlilik: allwrap kişisel verini hiçbir yere göndermez (bkz. 8. Gizlilik). İnternete yalnızca kullanıcı istediğinde
+  ya da bilgi/kapak almak için YouTube, YouTube Music, Spotify ve ListenBrainz'e çıkar.
+
+## Lisans
+
+[MIT](LICENSE)
+
+## Ek: komut satırı seçenekleri
+
+Normal kullanımda gerekmez; her şey sitedeki ⚙'dan yapılabilir.
 
 ```bash
-./run.sh              # Linux/macOS  (Windows: run.bat)
-./run.sh --no-lan     # sadece bu bilgisayardan (varsayılan: aynı Wi-Fi'deki telefon da açabilir;
-                      # sitede ⚙ → "Telefondan erişim" ile de açılıp kapanır, ayar hatırlanır)
-./run.sh --serve      # veriyi tekrar işlemeden sadece uygulamayı aç
-./run.sh --no-serve   # sadece veriyi işle (terminalde, site açmadan)
-./run.sh --test       # dev/sample'daki anonim ~130 kayıtlık örnekle hızlı dene (port 8790, gerçek veriye dokunmaz)
+./run.sh              # aç ve veriyi işle (Windows: run.bat)
+./run.sh --serve      # veriyi tekrar işlemeden sadece aç
+./run.sh --no-lan     # telefondan erişimi kapat
 ./run.sh --offline    # internete çıkmadan, sadece önbellekle
+./run.sh --refresh 10 # ListenBrainz'i 10 dakikada bir kontrol et (0 = kapalı)
+./run.sh --export     # paylaşmak için tek dosyalık HTML (dist/)
+./run.sh --export-full  # aynısı + arama geçmişi ve müzik dışı YouTube izlemeleri
+./run.sh --test       # anonim örnek veriyle dene (gerçek verine dokunmaz)
 ```
 
-## Paylaşma
-
-```bash
-./run.sh --export        # dist/allwrap-<tarih>.html → tek dosya; WhatsApp/e-posta ile gönder, kurulum gerekmez
-./run.sh --export-full   # aynısı + arama geçmişi ve müzik dışı YouTube izlemeleri (varsayılan: gizli)
-./run.sh --package       # dist/ytstats-program-<tarih>.zip → programın kendisi, kişisel veri içermez
-```
-
-**Hikaye videosu:** Genel Bakış'taki veya hikayenin sonundaki "🎬 Video olarak indir" butonu 1080×1920 bir hikaye
-videosu kaydeder. Chrome/Edge doğrudan MP4 üretir; Firefox WebM kaydeder ama uygulama `run.sh` ile açıldıysa yerel sunucu
-bilgisayardaki `ffmpeg` ile otomatik MP4'e çevirir (tek dosyalık HTML'de çeviri yok, WebM iner). Video sessizdir —
-YouTube sesi tarayıcı güvenliği gereği kayda alınamaz; müziği paylaşırken eklersin.
-
-## Veri
-
-Sitedeki kurulum ekranından yükle (dosyalar `data/` klasörüne kaydedilir; elle de koyabilirsin — alt klasörler taranır,
-zip'ler otomatik açılır, videolar atlanır):
-
-- **Google Takeout** → "YouTube ve YouTube Music" (JSON formatında geçmiş). İzleme geçmişi, arama geçmişi,
-  kütüphane ve çalma listeleri kullanılır.
-- **Spotify** (isteğe bağlı) → spotify.com → Hesap → Gizlilik ayarları → **Extended streaming history**
-  (`Streaming_History_Audio_*.json`). Standart "Account data" (`StreamingHistory_music_*.json`) da okunur.
-
-## Otomatik güncel tutma
-
-**1. Takeout'u otomatik al:** sitedeki **Google Takeout'u aç** düğmesi YouTube seçili hâlde açar (adımlar sitede) →
-"Tüm YouTube verileri dahil"den *geçmiş*, *müzik (kütüphane)* ve *oynatma listeleri*ni bırak, **biçimi JSON** yap →
-Sonraki adım → Sıklık: **düzenli dışa aktarma** (1 yıl boyunca 2 ayda bir). Google her seferinde e-postayla link yollar;
-zip'i sitedeki ⚙ penceresine sürükleyip **Verileri işle**'ye basman yeterli: önce birkaç saniyede bir ön izleme açılır,
-kapaklar ve ayrıntılar arkadan gelir (ilerleme kenar çubuğundaki kartta). Her zip tüm geçmişi içerir: eskileri silebilirsin, kalsalar da
-tekrarlar ayıklanır. Bir yıl dolunca düzenli dışa aktarmayı aynı ayarlarla yeniden kur.
-
-**2. Aradaki dinlemeleri anlık kaydet (ListenBrainz):** Takeout en fazla bir ay geriden gelir; aradaki dinlemeler için
-ücretsiz ve açık kaynak [ListenBrainz](https://listenbrainz.org) kullanılır.
-
-1. listenbrainz.org'da hesap aç (MusicBrainz hesabıyla giriş), kullanıcı adını not et.
-2. **Telefon (Android):** [Pano Scrobbler](https://github.com/kawaiiDango/pano-scrobbler) (Play Store / F-Droid) kur →
-   ListenBrainz hesabını bağla → bildirim erişimine izin ver → uygulama listesinden YouTube Music, YouTube ve Spotify'ı seç.
-3. **Bilgisayar:** tarayıcıya [Web Scrobbler](https://web-scrobbler.com) eklentisini kur → Ayarlar → Hesaplar → ListenBrainz
-   (kullanıcı jetonunu listenbrainz.org → Ayarlar'dan kopyala). music.youtube.com, YouTube ve Spotify Web'i kendisi tanır.
-4. Sitede ⚙ → ListenBrainz kullanıcı adı (ya da `.env`'e `LB_USER=kullanıcı_adın`).
-
-`run.sh` açık kaldığı sürece ListenBrainz'i **20 dakikada bir** kontrol eder; yeni dinleme varsa veriyi arka planda günceller,
-açık uygulama (telefon dahil) kendini yeniler (`--refresh 10` ile sıklığı değiştir, `--refresh 0` ile kapat). Her çalıştırmada da yeni dinlemeleri çeker ve **sadece son Takeout'tan sonraki** dinlemeleri ekler; yeni Takeout
-gelince o dönem Takeout'un kayıtlarıyla (atlamalar dahil) değiştirilir, hiçbir dinleme iki kez sayılmaz.
-Not: ListenBrainz şarkıyı yarısını dinleyince kaydeder, atlamaları kaydetmez; bu yüzden son haftaların atlama oranı Takeout gelene kadar eksik görünür.
-
-## Sanatçı düzeltmeleri (`duzeltmeler.txt`)
-
-Bazı hayran hesapları şarkıları kendi adıyla yüklüyor ve YouTube Music onları sanatçı sanıyor. Sitede ⚙ → **Sanatçı
-düzeltmeleri** (ya da sanatçı sayfasındaki **Düzelt** düğmesi) ile kural ekle, sonra **Şimdi uygula**. Kurallar proje
-klasöründeki `duzeltmeler.txt`'ye yazılır; dosyayı elle de düzenleyebilirsin, site açıklama satırlarını ve gruplamayı korur:
-
-```
-Tolga Karaoğlan => Farazi V Kayra      # yükleyeni gerçek sanatçıyla değiştir / birleştir
-Pit10, Sansar Salvo => Pit10 + Sansar Salvo
-Bir Kanal => -                         # listeden çıkar
-```
-
-Başlıkta sanatçı adı geçen hayran yüklemeleri ("Şarkı (ft. Kayra)") zaten otomatik olarak gerçek sanatçıya yazılır.
-
-## YouTube API anahtarı (isteğe bağlı)
-
-Gerekmez: video bilgileri (süre, kategori, kanal) anahtarsız da YouTube'dan alınır. Anahtarsız yöntem video başına bir
-istek yaptığı için ilk işleme uzun sürebilir (dakikada ~1000 video; sonuçlar önbellekte kalır). Anahtar bunu 50'şer
-toplu sorguyla hızlandırır: sitede ⚙ → **Gelişmiş** → YouTube API anahtarı (hemen denenir, `.env`'e kaydedilir).
-Anahtar: console.cloud.google.com → yeni proje → "YouTube Data API v3"ü etkinleştir → Kimlik bilgileri → API anahtarı.
-
-## Nasıl hesaplanıyor?
-
-- Takeout gerçek dinleme süresini vermez: süre = bir sonraki kayda kadar geçen zaman (şarkı süresiyle sınırlı).
-- Düet/feat şarkılar listelenen tüm sanatçılara sayılır.
-- Normal YouTube'dan sadece gerçekten şarkı olan videolar alınır (Müzik kategorisi + "Sanatçı - Şarkı" başlığı veya bilinen sanatçı kanalı;
-  podcast'ler ve 15 dk'dan uzun mix/belgeseller hariç).
-- 30 saniyeden kısa çalmalar "atlanan" sayılır, dinleme sayısına girmez. 5 saniyeden kısa kayıtlar hiç sayılmaz:
-  YT Music liste/albüm açılırken kuyruğun önceki şarkısını 0-4 sn'lik kayıt olarak bırakıyor.
-- Shorts: ≤60 sn ya da ≤3 dk ve başlığında #shorts olan videolar (YouTube sayfasında gizlenebilir).
-- Aynı şarkının klip / stüdyo / farklı yükleme sürümleri tek şarkıda birleştirilir.
-- Albüm, yıl, kapak ve sanatçılar YouTube Music'ten (ytmusicapi) çekilir; her şey `cache/` içinde saklanır.
-
-## Geliştirme (ortak çalışma)
-
-```bash
-git clone https://github.com/redensy/allwrap.git && cd allwrap
-git config user.name "Adın"
-git config user.email "<id>+<kullanıcı>@users.noreply.github.com"   # GitHub → Settings → Emails'teki adres
-./run.sh --test      # anonim örnek veriyle hızlı deneme → http://localhost:8790
-./run.sh             # kendi verinle (Takeout'u sitedeki kurulum ekranından yükle)
-```
-
-- Commit e-postası GitHub hesabındaki adreslerden biri olmalı; yoksa commit'ler profilde görünmez. Gizli repodaki
-  katkıların grafikte sayılması için profilde *Contribution settings → Private contributions* açık olmalı.
-- **Kişisel veri asla repoya girmez:** `data/`, `cache/`, `.env`, `app/data.js`, `dist/`, `duzeltmeler.txt` ve
-  `dev/` (`dev/sample/ornek-takeout.zip` hariç) `.gitignore`'da. Herkesin Takeout'u, anahtarı ve düzeltmeleri kendi
-  bilgisayarında kalır. `git status`'ta bunlardan biri görünürse commit etme.
-- Çalışma düzeni: `main`'e doğrudan yazmak yerine dal aç (`git switch -c ozellik-adi`), push'la, GitHub'da pull
-  request aç; diğerimiz bakıp birleştirir.
-- Sitede değişiklik yapınca `app/sw.js`'teki `APP` sürümünü bir artır (yoksa tarayıcı eski dosyaları önbellekten gösterebilir).
-- Her push'ta GitHub Actions (`kontrol`) kodu derler ve anonim örnekle baştan sona işler; kırmızıysa birleştirme.
-- **Sürüm çıkarmak:** `git tag v1.3.0 && git push origin v1.3.0` → Actions Windows'ta `allwrap.exe`'yi derler, Release'i
-  açar (notlar: `packaging/release-notes.md`). Exe'yi yerelde denemek: `pip install pyinstaller pillow && python packaging/build_exe.py`.
-
+Normal tarayıcıda açılmasını istersen ortam değişkeni `ALLWRAP_BROWSER=1`.

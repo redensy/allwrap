@@ -403,6 +403,47 @@ def search_ytmusic_artists(names, cache: JsonCache, workers=6):
     cache.save()
 
 
+def search_ytmusic_artists_by_song(pairs, cache: JsonCache, workers=6):
+    """Ada göre arama tutmayan sanatçılar için "ad + en çok dinlenen şarkı" ile şarkı ara; şarkının
+    sanatçı listesinde adı birebir eşleşen ve sanatçı sayfası olan varsa onun fotoğrafını al. Şarkı
+    adı aynı adlı başka sanatçıları eler. pairs = [(ad, şarkı), ...]; cache["s|"+fold(ad)] = url | '' """
+    from ytmusicapi import YTMusic
+
+    missing = list({fold(n): (n, t) for n, t in pairs if n and fold(n) and "s|" + fold(n) not in cache}.values())
+    if not missing:
+        return
+    tl = threading.local()
+
+    def work(nt):
+        name, title = nt
+        if not hasattr(tl, "y"):
+            tl.y = YTMusic()
+        try:
+            fn, ft = fold(name), fold(title)
+            for r in tl.y.search(f"{name} {title}", filter="songs", limit=5)[:5]:
+                same_song = ft and (ft in fold(r.get("title") or "") or fold(r.get("title") or "") in ft)
+                for a in r.get("artists") or []:
+                    an = fold(a.get("name") or "")
+                    # ad birebir; ya da şarkı da tutuyorsa ad başı ("Dramelodi" → "Dramelodi Project")
+                    if a.get("id") and (an == fn or (same_song and an.startswith(fn + " "))):
+                        th = tl.y.get_artist(a["id"]).get("thumbnails") or []
+                        return name, _strip_size(th[-1]["url"]) if th else ""
+            return name, ""
+        except Exception:  # noqa: BLE001
+            return name, None  # ağ hatası: önbelleğe yazma
+
+    done = 0
+    with ThreadPoolExecutor(workers) as ex:
+        for f in as_completed([ex.submit(work, nt) for nt in missing]):
+            name, url = f.result()
+            if url is not None:
+                cache["s|" + fold(name)] = url
+            done += 1
+            if done % 10 == 0 or done == len(missing):
+                progress("Sanatçı arama (şarkıyla)", done, len(missing))
+    cache.save()
+
+
 # ---------------------------------------------------------------- ListenBrainz
 def fetch_listenbrainz(user, cache: JsonCache):
     """Kullanıcının herkese açık dinlemelerini çeker; önbellekte olanlardan sonrakileri ister.

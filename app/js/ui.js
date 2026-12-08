@@ -165,6 +165,8 @@ const UI = (() => {
   function artistImg(id, size = 300) {
     const a = S.A[id];
     if (a && a[1]) return wrap({ src: `${a[1]}=s${bucket(size)}-c-k-c0x00ffffff-no-rj` });
+    // fotoğrafı yok: en çok dinlenen şarkısının kapağı (veri a[3]'te o şarkının sırasını verir)
+    if (a && a[3] >= 0) return trackImg(a[3], size);
     return { src: '' };
   }
   function imgTag(o, alt) {

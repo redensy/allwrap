@@ -51,6 +51,7 @@ class Builder:
         self.c_chan = JsonCache("channels.json")
         self.c_spcov = JsonCache("spotify_covers.json")
         self.c_asearch = JsonCache("artist_search.json")
+        self.c_chanweb = JsonCache("channels_web.json")  # API'nin boş döndüğü kanallar, anahtarsız yoldan
         self.c_shorts = JsonCache("shorts.json")
         self.c_lb = JsonCache("listenbrainz.json")
         self.c_lbmatch = JsonCache("listenbrainz_match.json")
@@ -194,7 +195,7 @@ class Builder:
 
         log("[5/5] Rapor verisi yazılıyor...")
         out = self._serialize(events, watch, searches, playlists, extras, spotify)
-        for c in (self.c_videos, self.c_ytm, self.c_chan, self.c_spcov, self.c_asearch):
+        for c in (self.c_videos, self.c_ytm, self.c_chan, self.c_chanweb, self.c_spcov, self.c_asearch):
             c.save()
 
         # Shorts kontrolü en sona: rapor önce açılır, kontrol bitince veri yeniden yazılır (site kendini yeniler)
@@ -518,13 +519,48 @@ class Builder:
                     plays[ai] += len(tr["vids"])
             top = [self.artists[i]["cid"] for i, _ in plays.most_common(250) if self.artists[i]["cid"]]
             enrich.fetch_ytmusic_artists(top, self.c_chan)
+        # API kanal görselini boş döndürdüyse anahtarsız yoldan (kanal sayfası) bir kez daha dene
+        empty = [c for c in dict.fromkeys(ids) if c in self.c_chan and not self.c_chan.get(c)]
+        if empty:
+            enrich.fetch_channels_keyless(empty, self.c_chanweb)
+            self.c_chanweb.save()
         # Kanalı yok ya da kanal görseli boş (kapatılmış/gizli kanal) → YT Music'te adla ara
         if self.use_ytm:
-            def img_of(a):
-                return self.c_chan.get(a["cid"], "") if a["cid"] else ""
-            need = sorted((a for a in self.artists if a["key"] != "__gone__" and not img_of(a)),
+            need = sorted((a for a in self.artists if a["key"] != "__gone__" and not self._img_of(a, search=False)),
                           key=lambda a: -sum(a["names"].values()))[:400]
             enrich.search_ytmusic_artists([a["names"].most_common(1)[0][0] for a in need], self.c_asearch)
+            # adla bulunamayanlar: en çok dinlenen şarkısıyla ara (aynı adlı başka sanatçıyı eler)
+            best = {}  # sanatçı sırası -> (çalma, şarkı adı)
+            for tr in self.tracks:
+                for ai in tr["artists"]:
+                    if len(tr["vids"]) > best.get(ai, (0, ""))[0]:
+                        best[ai] = (len(tr["vids"]), tr["title"])
+            idx = {id(a): i for i, a in enumerate(self.artists)}
+            pairs = [(a["names"].most_common(1)[0][0], best.get(idx[id(a)], (0, ""))[1])
+                     for a in need if not self._img_of(a)]
+            enrich.search_ytmusic_artists_by_song([p for p in pairs if p[1]][:200], self.c_asearch)
+
+    _GROUP_SPLIT = re.compile(r"\s+(?:V|ve|x|X|&|\+|feat\.?|ft\.?)\s+|\s*,\s*")
+
+    def _img_of(self, a, search=True, group=True):
+        cid = a.get("cid")
+        img = (self.c_chan.get(cid, "") or self.c_chanweb.get(cid, "")) if cid else ""
+        name = a["names"].most_common(1)[0][0]
+        if not img and search:
+            img = self.c_asearch.get(fold(name), "") or self.c_asearch.get("s|" + fold(name), "")
+        if not img and group:
+            # "Farazi V Kayra", "Pit10 + Sansar Salvo" gibi ortak adlar: fotoğrafı olan ilk üye
+            parts = [p for p in self._GROUP_SPLIT.split(name) if p.strip()]
+            if len(parts) > 1:
+                by_name = getattr(self, "_by_fold", None)
+                if by_name is None:
+                    by_name = self._by_fold = {fold(x["names"].most_common(1)[0][0]): x for x in self.artists}
+                for p in parts:
+                    m = by_name.get(fold(p))
+                    img = (self._img_of(m, search, group=False) if m else "") or self.c_asearch.get(fold(p), "")
+                    if img:
+                        break
+        return img
 
     # ------------------------------------------------------------ output
     def _serialize(self, events, watch, searches, playlists, extras, spotify):
@@ -546,11 +582,17 @@ class Builder:
             track_rows.append([tr["title"], tr["artists"], alb, tr["dur"], tr["vid"] or "",
                                tr["img"] or tr.get("sp_img", ""), year, tr["kind"]])
 
+        # fotoğrafı bulunamayan sanatçı için en çok dinlenen şarkısının sırası (arayüz kapağını gösterir)
+        top_track = {}
+        for ti, tr in enumerate(self.tracks):
+            for ai in tr["artists"]:
+                if len(tr["vids"]) > top_track.get(ai, (0, -1))[0]:
+                    top_track[ai] = (len(tr["vids"]), ti)
         artist_rows = []
-        for a in self.artists:
-            img = self.c_chan.get(a.get("cid"), "") if a.get("cid") else ""
-            img = img or self.c_asearch.get(fold(a["names"].most_common(1)[0][0]), "")
-            artist_rows.append([a["names"].most_common(1)[0][0], img, a.get("cid") or ""])
+        for n, a in enumerate(self.artists):
+            img = self._img_of(a)
+            artist_rows.append([a["names"].most_common(1)[0][0], img, a.get("cid") or ""]
+                               + ([] if img else [top_track.get(n, (0, -1))[1]]))
 
         # müzik dışı YouTube
         chans, chan_idx, yt_ev = [], {}, []
