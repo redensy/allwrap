@@ -1197,3 +1197,30 @@ html[data-theme=mono] .story-cta, html[data-theme=mono] .btn.primary { color: #1
 .hs-wrap:has(> .periods) .hs-prev { left: -4px; } .hs-wrap:has(> .periods) .hs-next { right: -4px; }
 .hs-wrap:has(> .periods) .hs-btn svg { width: 15px; height: 15px; }
 @media (max-width: 860px) { .hs-wrap:has(> .periods) { order: 2; flex-basis: 100%; } }
+
+.exp-h { display: flex; align-items: center; gap: 8px; margin-top: 22px !important; }
+.exp-tag { font: 700 10px var(--font); letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(var(--a2), .16); color: var(--accent-2); }
+.style-pick i { background: var(--glass-2); border: 1px solid var(--line); }
+.style-pick i[data-st=default] { border-radius: 10px; background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); }
+.style-pick i[data-st=sharp] { border-radius: 0; border: 2px solid var(--tx); background: var(--bg-2); box-shadow: 3px 3px 0 var(--accent); }
+.style-pick i[data-st=minimal] { border-radius: 4px; background: none; border: 1px solid var(--tx-3); }
+
+/* ——— deneysel stil: Keskin — köşesiz, düz yüzey, kalın çerçeve, sert gölge ——— */
+html[data-style=sharp] { --r: 2px; --r-sm: 2px; --glass: #15151c; --glass-2: #1d1d26; --glass-hi: #2a2a36; --line: rgba(255,255,255,.22); }
+html[data-style=sharp] .card, html[data-style=sharp] .sug, html[data-style=sharp] .live { border-width: 2px; box-shadow: 4px 4px 0 rgba(var(--a1), .55); border-radius: 2px; }
+html[data-style=sharp] .btn, html[data-style=sharp] .chip, html[data-style=sharp] .seg, html[data-style=sharp] .seg button,
+html[data-style=sharp] .icon-btn, html[data-style=sharp] .nav-a, html[data-style=sharp] .story-cta, html[data-style=sharp] input { border-radius: 2px !important; }
+html[data-style=sharp] .story-cta { box-shadow: 4px 4px 0 var(--tx); }
+html[data-style=sharp] .sidebar, html[data-style=sharp] .topbar { backdrop-filter: none; }
+html[data-style=sharp] .sidebar { background: var(--bg); border-right-width: 2px; }
+html[data-style=sharp] .page-h h1 { text-transform: uppercase; letter-spacing: -.01em; }
+html[data-style=sharp] .cover, html[data-style=sharp] .row .cover, html[data-style=sharp] .hero, html[data-style=sharp] .hero-art,
+html[data-style=sharp] .tile, html[data-style=sharp] .podium > * { border-radius: 2px !important; }
+
+/* ——— deneysel stil: Minimal — süssüz, cam yok, ortam ışığı yok, Inter başlıklar ——— */
+html[data-style=minimal] { --display: 'Inter', system-ui, sans-serif; --r: 10px; --r-sm: 8px; --glass: transparent; --glass-2: rgba(255,255,255,.05); --line: rgba(255,255,255,.1); }
+html[data-style=minimal] .card { background: none; }
+html[data-style=minimal] .sidebar, html[data-style=minimal] .topbar { backdrop-filter: none; background: var(--bg); }
+html[data-style=minimal] .ambient, html[data-style=minimal] #ambient { display: none !important; }
+html[data-style=minimal] .story-cta { background: var(--accent); box-shadow: none; }
+html[data-style=minimal] .page-h h1 { font-weight: 700; letter-spacing: -.035em; }

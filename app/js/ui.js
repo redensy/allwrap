@@ -26,6 +26,13 @@ const UI = (() => {
     localStorage.setItem('theme', k); thc = null;
     document.dispatchEvent(new CustomEvent('allwrap:theme'));
   }
+  // deneysel tam temalar (stil): renkten bağımsız, html[data-style]
+  const STYLES = ['default', 'sharp', 'minimal'];
+  const styleName = () => document.documentElement.dataset.style || 'default';
+  function setStyle(k) {
+    if (k === 'default') delete document.documentElement.dataset.style; else document.documentElement.dataset.style = k;
+    localStorage.setItem('style', k); document.dispatchEvent(new CustomEvent('allwrap:theme'));
+  }
   const ICONS = {
     overview: '<path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/>',
     tracks: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M9 18V5l12-2v13"/>',
@@ -299,7 +306,7 @@ const UI = (() => {
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
   }
 
-  return { THEMES, theme, themeName, setTheme, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
+  return { THEMES, theme, themeName, setTheme, STYLES, styleName, setStyle, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
     imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
     play, stopPlayer, toast, hashColor, initials, boost, ph };
 })();
