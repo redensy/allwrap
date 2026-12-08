@@ -1344,3 +1344,21 @@ html[data-style=aero] .nav-a.on { background: linear-gradient(180deg, rgba(255,2
 html[data-style=aero] .story-cta { border-radius: 6px; border: 1px solid rgba(255,255,255,.6); background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,.05) 50%, transparent 51%), linear-gradient(180deg, #2f7fd8, #1b4f9c); box-shadow: 0 0 14px rgba(120,190,255,.6); }
 html[data-style=aero] .sug, html[data-style=aero] .live { background: rgba(18, 32, 54, .6); border: 1px solid rgba(255,255,255,.45); border-radius: 8px; backdrop-filter: blur(12px); }
 html[data-style=aero] .page-h h1 { font-weight: 300; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+/* ayarlar: kategori menüsü */
+.set-menu { display: grid; gap: 10px; margin: 6px 0 10px; }
+.set-menu[hidden] { display: none; }
+.set-menu button { display: grid; grid-template-columns: 44px 1fr 20px; gap: 14px; align-items: center; text-align: left; padding: 14px 16px;
+  border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass); color: var(--tx); cursor: pointer; font: inherit; transition: background .15s, border-color .15s; }
+.set-menu button:hover { background: var(--glass-2); border-color: rgba(var(--a1), .4); }
+.set-menu button > svg:first-child { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: rgba(var(--a1), .14); color: var(--accent);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.set-menu b { display: block; font-size: 15.5px; } .set-menu small { color: var(--tx-2); font-size: 13px; }
+.set-menu .chev { width: 18px; height: 18px; fill: none; stroke: var(--tx-3); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.set-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 6px 12px 6px 6px; border: 0; border-radius: 999px;
+  background: var(--glass); color: var(--tx); font: 600 15px var(--font); cursor: pointer; }
+.set-back[hidden] { display: none; }
+.set-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.set-back:hover { background: var(--glass-2); }
+.tabbed .tab-off { display: none !important; }
+.tabbed .setup-step .sn { display: none; }
+.tabbed .setup-step { grid-template-columns: 1fr; }

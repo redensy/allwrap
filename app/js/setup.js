@@ -77,6 +77,7 @@ const Setup = (() => {
     tr: {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
       dataDW: 'Daha önce aldığın bir allwrap yedeğin varsa buradan yükle: veriler yeniden işlenmeden hemen geri gelir.',
+      tab_data: 'Veri', tabd_data: 'Takeout yükle, yeniden işle, düzeltmeler, yedek', tab_pl: 'Platformlar', tabd_pl: 'ListenBrainz, YouTube Music, Spotify, API anahtarı', tab_look: 'Görünüm', tabd_look: 'Renk teması, stil, arka plan', tab_dev: 'Cihaz', tabd_dev: 'Telefondan erişim, uygulama olarak yükle',
       themeH: 'Renk teması', themeD: 'Uygulamanın, grafiklerin ve paylaşım görsellerinin renkleri.', themeDW: 'Uygulamanın renkleri. Bunu ve aşağıdaki stili sonra Ayarlar\'dan istediğin zaman değiştirebilirsin.', styleH: 'Stil', experimental: 'Deneysel', styleD: 'Köşeler, yüzeyler ve yazı tipi. Renk temasıyla birlikte kullanılır. Deneysel: bazı ekranlarda pürüz olabilir.', st_default: 'Varsayılan', st_sharp: 'Keskin', st_minimal: 'Minimal', st_neon: 'Neon', st_retro: 'Retro', st_bubble: 'Kabarcık', st_editorial: 'Dergi', st_chrome: 'Krom', st_aero: 'Aero (Win7)', bgH: 'Arka plan görseli', bgD: 'Bilgisayarından bir görsel seç; sadece bu tarayıcıda saklanır. Her stille çalışır, en iyi Aero ile durur.', bgPick: 'Görsel seç', bgClear: 'Kaldır', bgErr: 'Görsel yüklenemedi (çok büyük olabilir).', th_sunset: 'Gün batımı', th_ocean: 'Okyanus', th_forest: 'Orman', th_violet: 'Mor', th_amber: 'Kehribar', th_mono: 'Siyah beyaz',
       dataH: 'Verilerin', dataD: 'İşlenmiş verinin yedeğini al ya da eski bir yedeğe dön. Geri yükleme yeniden işleme beklemeden hemen uygulanır; önce mevcut hâl otomatik olarak <code>yedekler/</code> klasörüne kaydedilir.',
       bkInputs: 'Takeout dosyalarını da ekle (büyük olabilir)', bkSettings: 'Ayarları da ekle (API anahtarı, ListenBrainz adı, düzeltmeler)',
@@ -92,7 +93,7 @@ const Setup = (() => {
       g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın (videolar gereksiz ve çok büyük).',
       g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b> → sıklık: <b>12 ay boyunca her 2 ayda bir</b> seçersen yeni Takeout\'lar kendiliğinden gelir.',
       g4: '<b>Dışa aktarma oluştur</b>. Google hazır olunca e-postayla link gönderir (genelde birkaç dakika–birkaç saat).',
-      g5: 'İndirdiğin .zip\'i aşağıdaki 4. adıma bırak.',
+      g5: 'İndirdiğin .zip\'i aşağıdaki “Takeout dosyalarını yükle” alanına bırak.',
       inst: 'Uygulama olarak yükle', instD: 'Başlat menüsüne ve masaüstüne allwrap kısayolu eklenir, kendi penceresinde açılır. allwrap kapalıyken bile son raporun görünür.', instB: 'Yükle',
       adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
@@ -151,6 +152,7 @@ const Setup = (() => {
     en: {
       welcome: 'Welcome', welcomeD: 'Upload your listening history and allwrap does the rest. Everything stays on this computer.',
       dataDW: 'Have an allwrap backup? Restore it here: your data comes back instantly, no reprocessing.',
+      tab_data: 'Data', tabd_data: 'Upload Takeout, reprocess, fixes, backup', tab_pl: 'Platforms', tabd_pl: 'ListenBrainz, YouTube Music, Spotify, API key', tab_look: 'Appearance', tabd_look: 'Colour theme, style, background', tab_dev: 'Device', tabd_dev: 'Phone access, install as app',
       themeH: 'Colour theme', themeD: 'Colours of the app, charts and share images.', themeDW: 'App colours. You can change this and the style below in Settings any time.', styleH: 'Style', experimental: 'Experimental', styleD: 'Corners, surfaces and typeface. Works with any colour theme. Experimental: some screens may look rough.', st_default: 'Default', st_sharp: 'Sharp', st_minimal: 'Minimal', st_neon: 'Neon', st_retro: 'Retro', st_bubble: 'Bubble', st_editorial: 'Magazine', st_chrome: 'Chrome', st_aero: 'Aero (Win7)', bgH: 'Background image', bgD: 'Pick an image from your computer; it is stored only in this browser. Works with every style, looks best with Aero.', bgPick: 'Choose image', bgClear: 'Remove', bgErr: 'Could not load the image (it may be too large).', th_sunset: 'Sunset', th_ocean: 'Ocean', th_forest: 'Forest', th_violet: 'Violet', th_amber: 'Amber', th_mono: 'Mono',
       dataH: 'Your data', dataD: 'Back up your processed data or go back to an older backup. Restoring applies instantly without reprocessing; the current state is saved to <code>yedekler/</code> first.',
       bkInputs: 'Include Takeout files (can be large)', bkSettings: 'Include settings (API key, ListenBrainz name, fixes)',
@@ -166,7 +168,7 @@ const Setup = (() => {
       g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
       g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
       g4: '<b>Create export</b>. Google emails you a link when it\'s ready (usually minutes to hours).',
-      g5: 'Drop the downloaded .zip into step 4 below.',
+      g5: 'Drop the downloaded .zip into “Upload your Takeout files” below.',
       inst: 'Install as an app', instD: 'Adds an allwrap shortcut to the Start menu and desktop; it opens in its own window. Your last report shows even when allwrap is closed.', instB: 'Install',
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
@@ -402,10 +404,42 @@ const Setup = (() => {
         <button class="btn sm danger-btn" type="button" id="resetBtn">${tx('resetB')}</button></div></section>`}`;
   }
 
+  // Ayarlar (hoş geldin ekranı değil): önce kategori menüsü, tıklanınca yalnız o bölüm. Bölümler DOM'da kalır
+  // (düğme işleyicileri değişmez), sadece gösterilip gizlenir.
+  const TABS = [
+    ['data', '<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'],
+    ['pl', '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M9 18V5l12-2v13"/>'],
+    ['look', '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.4"/><circle cx="12" cy="7.5" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/><path d="M12 21a3 3 0 0 1 0-6h2"/>'],
+    ['dev', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
+  ];
+  function tabsOf(box) {
+    const of = el => el.matches('.danger, .setup-run') || el.querySelector('#drop, .takeout-btn, #fixOpen, #bkUp') ? 'data'
+      : el.matches('.adv') || el.querySelector('#lbForm') ? 'pl' : el.querySelector('.theme-pick') ? 'look' : 'dev';
+    box.querySelectorAll(':scope > .setup-step, :scope > .setup-run, :scope > .adv, :scope > .data-sec, :scope > .danger, :scope > .install-row')
+      .forEach(el => el.dataset.tab = of(el));
+    const head = box.querySelector('.setup-head');
+    head.insertAdjacentHTML('afterend', `<nav class="set-menu">${TABS.map(([k, ic]) => `<button type="button" data-go="${k}">
+      <svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${tx('tab_' + k)}</b><small>${tx('tabd_' + k)}</small></span>
+      <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</nav>
+      <button type="button" class="set-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span></span></button>`);
+    box.querySelector('.set-menu').onclick = e => { const b = e.target.closest('[data-go]'); if (b) tab(b.dataset.go); };
+    box.querySelector('.set-back').onclick = () => tab(null);
+    tab(null);
+  }
+  function tab(k) {
+    const box = mounted; if (!box || !box.querySelector('.set-menu')) return;
+    box.classList.toggle('tabbed', true); box.dataset.tab = k || '';
+    box.querySelector('.set-menu').hidden = !!k;
+    const back = box.querySelector('.set-back'); back.hidden = !k; back.querySelector('span').textContent = k ? tx('tab_' + k) : '';
+    box.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== k));
+    box.closest('.sheet, #setupSheet')?.scrollTo?.(0, 0); box.scrollTop = 0;
+  }
+
   let mounted = null;
   function mount(box, welcome) {
     box.innerHTML = shell(welcome);
     mounted = box;
+    if (!welcome) tabsOf(box); else { box.classList.remove('tabbed'); }
     const drop = box.querySelector('#drop'), fileIn = box.querySelector('#fileIn');
     fileIn.onchange = () => { addFiles(fileIn.files); fileIn.value = ''; };
     let depth = 0;
@@ -720,7 +754,7 @@ const Setup = (() => {
   }
   // canlı karttaki "Bağla": ayarları açıp ListenBrainz rehberine git
   function openLb() {
-    open();
+    open(); tab('pl');
     const h = $('#setupBox').querySelector('#lbHow');
     if (h) { h.open = true; h.closest('.setup-step').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     setTimeout(() => $('#setupBox').querySelector('#lbIn')?.focus({ preventScroll: true }), 400);
@@ -741,5 +775,5 @@ const Setup = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
     poll();
   }
-  return { init, open, openLb, tx };
+  return { init, open, openLb, tx, tab };
 })();
