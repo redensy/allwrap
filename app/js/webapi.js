@@ -9,7 +9,7 @@
 window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   const L = {
     tr: {
-      heroT: 'Müzik geçmişin, her gün.', heroD: 'YouTube Music, YouTube ve Spotify geçmişinden en çok dinlediklerin, alışkanlıkların, hikaye ve paylaşım kartları. Kurulum yok, hesap açmak yok.',
+      heroT: 'Müzik geçmişin, her gün.', heroD: 'YouTube Music, YouTube ve Spotify geçmişinden en çok dinlediklerin, alışkanlıkların, hikaye ve paylaşım kartları. Kurulum yok, kayıt zorunlu değil.',
       sample: 'Örnek veriyle gez', sampleD: 'Önce nasıl göründüğüne bak: uydurma bir dinleyicinin iki yılı.',
       back: 'Daha önce Google ile kaydettin mi?', google: 'Google ile devam et',
       privacy: 'Dinleme geçmişin bilgisayarından çıkmaz: dosyalar bu tarayıcıda işlenir. Sunucuya sadece şarkı kimlikleri gider (kapak ve albüm bilgisi almak için).',
@@ -46,7 +46,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       fbErrMail: 'Geçerli bir e-posta yaz.', fbErrMsg: 'Bir mesaj yaz.', fbErrLimit: 'Bugün için çok mesaj gönderildi, yarın tekrar dene.', fbErr: 'Gönderilemedi',
     },
     en: {
-      heroT: 'Your music history, every day.', heroD: 'Top songs, artists, habits, a story mode and share cards from your YouTube Music, YouTube and Spotify history. Nothing to install, no account.',
+      heroT: 'Your music history, every day.', heroD: 'Top songs, artists, habits, a story mode and share cards from your YouTube Music, YouTube and Spotify history. Nothing to install, no sign-up required.',
       sample: 'Explore with sample data', sampleD: 'See how it looks first: two years of a made-up listener.',
       back: 'Saved with Google before?', google: 'Continue with Google',
       privacy: 'Your listening history never leaves your computer: files are processed in this browser. Only song IDs go to the server (to fetch covers and album info).',
