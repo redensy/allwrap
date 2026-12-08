@@ -11,11 +11,83 @@
 
   const base = p => p.split('/').pop();
   const dir = p => p.split('/').slice(0, -1).join('/');
+  // HTML olarak indirilmiş geçmiş: yüklenirken JSON'a çevrilir, adı "<ad>.html.json" olur
+  const WATCH_HTML = new Set(['izleme geçmişi.html', 'izleme-gecmisi.html', 'watch-history.html', 'watch history.html']);
+  const SEARCH_HTML = new Set(['arama geçmişi.html', 'search-history.html', 'search history.html']);
+  const plusJson = s => new Set([...s].map(n => n + '.json'));
+  const WATCH_HJ = plusJson(WATCH_HTML), SEARCH_HJ = plusJson(SEARCH_HTML);
   const find = (files, names) => files.filter(f => names.has(base(f.path).normalize('NFC').toLowerCase()))
     .sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
   /** Kullanıcının sürüklediği şeylerden işe yarayanları seç (videolar vb. hiç okunmaz) */
-  const wanted = p => /\.(json|csv)$/i.test(p);
+  const isHistHtml = p => { const b = base(p).normalize('NFC').toLowerCase(); return WATCH_HTML.has(b) || SEARCH_HTML.has(b); };
+  const wanted = p => /\.(json|csv)$/i.test(p) || isHistHtml(p);
+
+  // ---- HTML geçmiş → Takeout JSON biçimi
+  // Tarih hesabın dilinde yazılır: "8 Ara 2026 12:36:16 GMT+03:00", "Dec 8, 2026, 4:00:00 PM GMT+03:00", "8 déc. 2026, 12:36:16 UTC" ...
+  const MONTHS = [
+    ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'],
+    ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+    ['jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'],
+    ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'],
+    ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+    ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+  ];
+  const MON = MONTHS.flatMap(l => l.map((n, i) => [n, i])).sort((a, b) => b[0].length - a[0].length);
+  function htmlTime(s) {
+    s = s.replace(/[\u00a0\u202f]/g, ' ').trim();
+    const tz = s.match(/(?:GMT|UTC)\s*(?:([+-])(\d{1,2})(?::?(\d{2}))?)?\s*$/);
+    if (!tz) return null;
+    const off = tz[1] ? (tz[1] === '-' ? -1 : 1) * (+tz[2] * 60 + +(tz[3] || 0)) : 0;
+    const clk = s.match(/(\d{1,2}):(\d{2}):(\d{2})(?:\s*([AaPp])\.?\s*[Mm]\.?)?/);
+    if (!clk) return null;
+    const words = s.slice(0, clk.index).toLowerCase().normalize('NFC');
+    const w = words.match(/\p{L}+/u);
+    let mon = -1;
+    if (w) for (const [n, i] of MON) if (w[0].startsWith(n)) { mon = i; break; }
+    const nums = (words.match(/\d+/g) || []).map(Number);
+    const year = nums.find(n => n > 1900);
+    const day = nums.find(n => n >= 1 && n <= 31);
+    if (mon < 0 || !year || !day) return null;
+    let h = +clk[1];
+    if (clk[4]) { const pm = /p/i.test(clk[4]); if (h === 12) h = 0; if (pm) h += 12; }
+    const t = Date.UTC(year, mon, day, h, +clk[2], +clk[3]) - off * 60000;
+    return new Date(t).toISOString();
+  }
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', emsp: ' ' };
+  const unesc = s => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENT[e] ?? m));
+  const strip = s => unesc(s.replace(/<[^>]*>/g, '')).replace(/[\u00a0\u202f]/g, ' ').trim();
+  /** Takeout "MyActivity" HTML'ini Takeout JSON kayıtlarına çevirir (title, titleUrl, subtitles, time, header, details) */
+  function historyHtml(text) {
+    const out = [];
+    for (const cell of text.split('<div class="outer-cell').slice(1)) {
+      const hd = cell.match(/mdl-typography--title">([\s\S]*?)<\/p>/);
+      const body = cell.match(/mdl-typography--body-1">([\s\S]*?)<\/div>/);
+      if (!body) continue;
+      const lines = body[1].split(/<br\s*\/?>/);
+      let time = null, ti = -1;
+      for (let i = lines.length - 1; i >= 0 && !time; i--) { const l = strip(lines[i]); if (l) { time = htmlTime(l); ti = i; } }
+      if (!time) continue;
+      const a = lines[0].match(/<a href="([^"]*)">/);
+      const it = { header: hd ? strip(hd[1]) : '', title: strip(lines[0]), time };
+      if (a) it.titleUrl = unesc(a[1]);
+      const sub = lines.slice(1, ti).map(l => l.match(/<a href="([^"]*)">([\s\S]*?)<\/a>/)).find(Boolean);
+      if (sub) it.subtitles = [{ name: strip(sub[2]), url: unesc(sub[1]) }];
+      // reklamlar: JSON'da "details" alanı; HTML'de alt kısımda Ayrıntılar/Details başlığı
+      const cap = cell.match(/mdl-typography--caption">([\s\S]*)$/);
+      if (cap && /<b>[^<]*(Ayrıntılar|Details|Détails|Detalles|Details|Dettagli|Detalhes)[^<]*<\/b>/.test(cap[1])) it.details = [{}];
+      out.push(it);
+    }
+    return out;
+  }
+  /** Yüklenen dosya: geçmiş HTML ise JSON'a çevrilmiş halini döndür, değilse aynen */
+  function convert(f) {
+    if (!isHistHtml(f.path)) return f;
+    return { path: f.path + '.json', text: JSON.stringify(historyHtml(f.text)) };
+  }
+  // aynı geçmişin hem JSON hem HTML hali varsa JSON kullanılır (HTML'de milisaniye yok, ikisi birlikte çift sayılırdı)
+  const findHist = (files, names, htmlNames) => { const j = find(files, names); return j.length ? j : find(files, htmlNames); };
 
   function parseTime(s) {
     if (typeof s !== 'string' || !s) return null;
@@ -67,7 +139,7 @@
 
   function watchHistory(files) {
     const seen = new Set(), out = [];
-    for (const f of find(files, WATCH)) {
+    for (const f of findHist(files, WATCH, WATCH_HJ)) {
       for (const it of json(f)) {
         if (it.details) continue; // Google Reklamlar
         const vid = videoId(it.titleUrl);
@@ -90,7 +162,7 @@
   const SEARCH_PATTERNS = [/^([\s\S]*) araması yaptınız$/, /^Searched for ([\s\S]*)$/];
   function searchHistory(files) {
     const out = [], seen = new Set();
-    for (const f of find(files, SEARCH)) {
+    for (const f of findHist(files, SEARCH, SEARCH_HJ)) {
       for (const it of json(f)) {
         const t = parseTime(it.time), title = it.title || '';
         let q = null;
@@ -220,5 +292,5 @@
     };
   }
 
-  root.ESources = { wanted, loadAll, merge, csv, videoId };
+  root.ESources = { wanted, convert, historyHtml, htmlTime, loadAll, merge, csv, videoId };
 })(typeof window !== 'undefined' ? window : globalThis);

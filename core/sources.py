@@ -1,15 +1,18 @@
 """Girdi dosyalarını bulma ve okuma: Google Takeout (YouTube / YT Music) + Spotify."""
 import csv
+import html
 import json
 import re
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, unquote_plus, urlparse
 
 from .util import DATA_DIR, log
 
 WATCH_NAMES = {"izleme geçmişi.json", "izleme-gecmisi.json", "watch-history.json", "watch history.json"}
 SEARCH_NAMES = {"arama geçmişi.json", "search-history.json", "search history.json"}
+WATCH_HTML = {n[:-5] + ".html" for n in WATCH_NAMES}
+SEARCH_HTML = {n[:-5] + ".html" for n in SEARCH_NAMES}
 LIBRARY_NAMES = {"music library songs.csv"}
 PLAYLIST_INDEX = {"oynatma listeleri.csv", "playlists.csv"}
 SUBS_NAMES = {"abonelikler.csv", "subscriptions.csv"}
@@ -32,7 +35,8 @@ def extract_zips():
         with zipfile.ZipFile(z) as zf:
             for info in zf.infolist():
                 low = info.filename.lower()
-                if low.endswith((".json", ".csv")) and not info.is_dir():
+                name = _nfc(low.rsplit("/", 1)[-1])
+                if (low.endswith((".json", ".csv")) or name in WATCH_HTML or name in SEARCH_HTML) and not info.is_dir():
                     zf.extract(info, out)
         out.mkdir(parents=True, exist_ok=True)
         marker.touch()
@@ -44,6 +48,96 @@ def find_files(names):
         if p.is_file() and _nfc(p.name).lower() in names:
             found.append(p)
     return sorted(found)
+
+
+# ---- HTML olarak indirilmiş geçmiş (app/js/engine/sources.js historyHtml ile aynı mantık)
+_MONTHS = [
+    ["oca", "şub", "mar", "nis", "may", "haz", "tem", "ağu", "eyl", "eki", "kas", "ara"],
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+    ["jan", "feb", "mär", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "dez"],
+    ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"],
+    ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
+    ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
+]
+_MON = sorted({(n, i) for l in _MONTHS for i, n in enumerate(l)}, key=lambda x: -len(x[0]))
+
+
+def html_time(s):
+    s = re.sub("[\u00a0\u202f]", " ", s).strip()
+    tz = re.search(r"(?:GMT|UTC)\s*(?:([+-])(\d{1,2})(?::?(\d{2}))?)?\s*$", s)
+    clk = re.search(r"(\d{1,2}):(\d{2}):(\d{2})(?:\s*([AaPp])\.?\s*[Mm]\.?)?", s)
+    if not tz or not clk:
+        return None
+    off = (-1 if tz.group(1) == "-" else 1) * (int(tz.group(2)) * 60 + int(tz.group(3) or 0)) if tz.group(1) else 0
+    words = _nfc(s[:clk.start()].lower())
+    w = re.search(r"[^\W\d_]+", words)
+    mon = next((i for n, i in _MON if w and w.group(0).startswith(n)), -1)
+    nums = [int(x) for x in re.findall(r"\d+", words)]
+    year = next((n for n in nums if n > 1900), None)
+    day = next((n for n in nums if 1 <= n <= 31), None)
+    if mon < 0 or not year or not day:
+        return None
+    h = int(clk.group(1))
+    if clk.group(4):
+        h = (0 if h == 12 else h) + (12 if clk.group(4) in "pP" else 0)
+    try:
+        t = datetime(year, mon + 1, day, h, int(clk.group(2)), int(clk.group(3)), tzinfo=timezone.utc) - timedelta(minutes=off)
+    except ValueError:
+        return None
+    return t.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def _strip(s):
+    return re.sub("[\u00a0\u202f]", " ", html.unescape(re.sub(r"<[^>]*>", "", s))).strip()
+
+
+def history_html(text):
+    """Takeout "MyActivity" HTML'ini Takeout JSON kayıtlarına çevirir."""
+    out = []
+    for cell in text.split('<div class="outer-cell')[1:]:
+        body = re.search(r'mdl-typography--body-1">([\s\S]*?)</div>', cell)
+        if not body:
+            continue
+        lines = re.split(r"<br\s*/?>", body.group(1))
+        time, ti = None, -1
+        for i in range(len(lines) - 1, -1, -1):
+            l = _strip(lines[i])
+            if l:
+                time, ti = html_time(l), i
+                break
+        if not time:
+            continue
+        hd = re.search(r'mdl-typography--title">([\s\S]*?)</p>', cell)
+        it = {"header": _strip(hd.group(1)) if hd else "", "title": _strip(lines[0]), "time": time}
+        a = re.search(r'<a href="([^"]*)">', lines[0])
+        if a:
+            it["titleUrl"] = html.unescape(a.group(1))
+        for l in lines[1:ti]:
+            m = re.search(r'<a href="([^"]*)">([\s\S]*?)</a>', l)
+            if m:
+                it["subtitles"] = [{"name": _strip(m.group(2)), "url": html.unescape(m.group(1))}]
+                break
+        cap = re.search(r'mdl-typography--caption">([\s\S]*)$', cell)
+        if cap and re.search(r"<b>[^<]*(Ayrıntılar|Details|Détails|Detalles|Dettagli|Detalhes)[^<]*</b>", cap.group(1)):
+            it["details"] = [{}]
+        out.append(it)
+    return out
+
+
+def _hist_files(names, html_names):
+    """JSON geçmiş varsa o; yoksa HTML olanlar JSON'a çevrilip (yanına .html.json) kullanılır."""
+    files = find_files(names)
+    if files:
+        return files
+    out = []
+    for h in find_files(html_names):
+        j = h.with_name(h.name + ".json")
+        if not j.exists() or j.stat().st_mtime < h.stat().st_mtime:
+            log(f"  HTML geçmiş JSON'a çevriliyor: {h.name}")
+            j.write_text(json.dumps(history_html(h.read_text(encoding="utf-8")), ensure_ascii=False), encoding="utf-8")
+        out.append(j)
+    return out
 
 
 def parse_time(s):
@@ -93,7 +187,7 @@ def clean_watch_title(t):
 def load_watch_history():
     """Tüm izleme geçmişi dosyalarını okur, birleştirir, tekilleştirir.
     Döndürür: [{t: datetime(UTC), vid, title, channel, channel_id, music_app: bool}]"""
-    files = find_files(WATCH_NAMES)
+    files = _hist_files(WATCH_NAMES, WATCH_HTML)
     if not files:
         # gerçek geçmiş yoksa boş yer tutucuyla devam et (ör. sadece Spotify verisi varken)
         ph = DATA_DIR / "placeholder_history.json"
@@ -144,7 +238,7 @@ SEARCH_PATTERNS = [re.compile(r"^(.*) araması yaptınız$", re.S), re.compile(r
 
 def load_search_history():
     out, seen = [], set()
-    for f in find_files(SEARCH_NAMES):
+    for f in _hist_files(SEARCH_NAMES, SEARCH_HTML):
         for it in json.loads(f.read_text(encoding="utf-8")):
             t = parse_time(it.get("time"))
             title = it.get("title", "")

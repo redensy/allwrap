@@ -94,7 +94,7 @@ const Setup = (() => {
       t1wait: '<b>Beklerken siteyi kapatabilirsin.</b> Seçimlerin bu tarayıcıda kalır; geri gelince buradan devam edersin.',
       t1sp: 'Spotify da kullanıyorsan (isteğe bağlı)', t1up: 'E-posta geldiyse: dosyayı buraya yükle', optional: 'İsteğe bağlı', wzBk: 'Yedeğin var mı?', wzQ1T: 'Dinleme geçmişini içe aktaralım mı?', wzQ1D: 'Nerede müzik dinliyorsun? Birden fazla seçebilirsin.', wzSkip: 'Şimdilik geç', wzNext: 'Devam', wzBack: 'Geri', wz2T: 'Geçmişini iste ve yükle', wz2D: 'Geçmişin birkaç saat ile birkaç gün içinde e-postayla gelir. Şimdi iste, gelince aşağıya yükle.', wzYtH: 'YouTube Music ve YouTube', wzQ2T: 'Yeni dinlediklerin kendiliğinden eklensin mi?', wzQ2D: 'İsteğe bağlı. Ücretsiz bir ListenBrainz hesabıyla dinlediğin şarkılar dakikalar içinde gelir. Kurmazsan ara sıra yeni geçmiş yüklersin.', wzYes: 'Evet, kuralım', wzNo: 'Şimdilik hayır', wzEndT: 'Son adım', wzEndOk: 'Dosyaların hazır. “Verileri işle”ye bas, istatistiklerin birkaç dakikada açılır.', wzEndWait: 'Dosyan henüz yüklenmedi. E-posta gelince bu sayfayı aç, kaldığın yerden devam edersin.', wzEndNone: 'Geçmiş seçmedin. Örnek veriyle gezebilir ya da istediğin zaman geri dönebilirsin.',  soon: 'Yakında', amSoon: 'Planda var, henüz desteklenmiyor.',
       g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın.',
-      g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b>\'a geç. İstersen sıklığı <b>12 ay boyunca her 2 ayda bir</b> yap: yeni geçmiş kendiliğinden gelir.',
+      g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap (unutursan HTML de işlenir).', g3: '<b>Sonraki adım</b>\'a geç. İstersen sıklığı <b>12 ay boyunca her 2 ayda bir</b> yap: yeni geçmiş kendiliğinden gelir.',
       g4: '<b>Dışa aktarma oluştur</b>\'a bas. E-posta <b>birkaç saat, bazen 1–2 gün</b> içinde gelir.',
       g5: 'E-postadaki .zip\'i indirip aşağıya bırak.',
       inst: 'Uygulama olarak yükle', instD: 'Başlat menüsüne ve masaüstüne allwrap kısayolu eklenir, kendi penceresinde açılır. allwrap kapalıyken bile son raporun görünür.', instB: 'Yükle',
@@ -145,7 +145,7 @@ const Setup = (() => {
       s4: 'Telefondan erişim', s4d: 'Açıkken aynı Wi-Fi\'deki telefon ve tabletlerden de girebilirsin. Ayarlar yine sadece bu bilgisayardan değişir.',
       lanOn: 'Telefondan şu adresi aç:', lanOff: 'Kapalı: sadece bu bilgisayar.', lanBusy: 'Uygulanıyor…', copyUrl: 'Adresi kopyala',
       needFirst: 'Önce dinleme geçmişini yükle.', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
-      starting: 'Başlatılıyor…', noListens: 'İşleme bitti ama dosyalarda dinleme bulunamadı. Doğru Takeout\'u mu yükledin? (YouTube ve YouTube Music, biçim JSON)',
+      starting: 'Başlatılıyor…', noListens: 'İşleme bitti ama dosyalarda dinleme bulunamadı. Doğru Takeout\'u mu yükledin? (YouTube ve YouTube Music → geçmiş)',
       failD: 'İşleme hata verdi. Ayrıntılar konsolda.', backSetup: 'Ayarlara dön', keyFirst: 'Anahtar doğrulanamadı. Düzelt ya da alanı boşalt.',
       upTitle: 'Dosyalar yükleniyor', waitT: 'Müziğin hazırlanıyor', waitD: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir. İlerlemeyi soldaki karttan takip edebilirsin.',
       waitDm: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir.',
@@ -171,7 +171,7 @@ const Setup = (() => {
       t1wait: '<b>You can close the site while you wait.</b> Your choices stay in this browser; come back and continue here.',
       t1sp: 'If you also use Spotify (optional)', t1up: 'Got the email? Upload the file here', optional: 'Optional', wzBk: 'Have a backup?', wzQ1T: 'Shall we import your listening history?', wzQ1D: 'Where do you listen to music? Pick as many as you like.', wzSkip: 'Skip for now', wzNext: 'Continue', wzBack: 'Back', wz2T: 'Request and upload your history', wz2D: 'Your history arrives by email within a few hours to a few days. Request it now, upload it below when it comes.', wzYtH: 'YouTube Music and YouTube', wzQ2T: 'Add new listens automatically?', wzQ2D: 'Optional. With a free ListenBrainz account, songs you play show up within minutes. Without it, you upload a fresh history now and then.', wzYes: 'Yes, set it up', wzNo: 'Not now', wzEndT: 'Last step', wzEndOk: 'Your files are ready. Press “Process data” and your stats open in a few minutes.', wzEndWait: 'Your file isn\'t uploaded yet. Open this page when the email arrives and pick up where you left off.', wzEndNone: 'You didn\'t pick any history. Explore with sample data, or come back any time.',  soon: 'Coming soon', amSoon: 'Planned, not supported yet.',
       g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b>.',
-      g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: 'Go to <b>Next step</b>. Optionally set frequency to <b>every 2 months for 1 year</b> so new history arrives on its own.',
+      g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b> (HTML works too if you forget).', g3: 'Go to <b>Next step</b>. Optionally set frequency to <b>every 2 months for 1 year</b> so new history arrives on its own.',
       g4: 'Click <b>Create export</b>. The email arrives in <b>a few hours, sometimes 1–2 days</b>.',
       g5: 'Download the .zip from the email and drop it below.',
       inst: 'Install as an app', instD: 'Adds an allwrap shortcut to the Start menu and desktop; it opens in its own window. Your last report shows even when allwrap is closed.', instB: 'Install',
@@ -222,7 +222,7 @@ const Setup = (() => {
       s4: 'Access from phone', s4d: 'When on, phones and tablets on the same Wi-Fi can open it too. Settings still only change from this computer.',
       lanOn: 'Open this address on your phone:', lanOff: 'Off: this computer only.', lanBusy: 'Applying…', copyUrl: 'Copy address',
       needFirst: 'Upload your listening history first.', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
-      starting: 'Starting…', noListens: 'Processing finished but no listens were found. Is it the right Takeout? (YouTube and YouTube Music, JSON format)',
+      starting: 'Starting…', noListens: 'Processing finished but no listens were found. Is it the right Takeout? (YouTube and YouTube Music → history)',
       failD: 'Processing failed. Details are in the console.', backSetup: 'Back to settings', keyFirst: 'Couldn\'t verify the key. Fix it or clear the field.',
       upTitle: 'Uploading files', waitT: 'Getting your music ready', waitD: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow. Track progress in the card on the left.',
       waitDm: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow.',
@@ -397,7 +397,7 @@ const Setup = (() => {
         <div class="imp-sp">${welcome ? `<h4 class="up-h">Spotify</h4><ol class="guide">${tx('spHowS').map(x => `<li><span>${x}</span></li>`).join('')}</ol>` : guideBlock(tx('t1sp'), tx('spHowS'))}</div>
         <p class="setup-wait">${tx('t1wait')}</p>
         <h4 class="up-h">${tx('t1up')}</h4><p class="sd">${tx('s1d')}</p>
-        <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept=".zip,.json,.csv" hidden>
+        <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept=".zip,.json,.csv,.html" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           <b id="dropT">${tx('drop')}</b><span>${tx('browse')} · .zip .json .csv</span></label>
         <div class="files" id="files"></div>
@@ -680,8 +680,8 @@ const Setup = (() => {
   // ------------------------------------------------------------ işlemler
   function addFiles(list) {
     if (st && !st.local) return;
-    const ok = [...list].filter(f => /\.(zip|json|csv)$/i.test(f.name));
-    if (!ok.length) return UI.toast('.zip / .json / .csv');
+    const ok = [...list].filter(f => /\.(zip|json|csv|html)$/i.test(f.name));
+    if (!ok.length) return UI.toast('.zip / .json / .csv / .html');
     ok.forEach(f => uploads.push({ file: f, name: f.name, size: f.size, loaded: 0, state: 'wait' }));
     render(); pill(); next();
   }

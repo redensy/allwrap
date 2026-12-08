@@ -28,7 +28,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       w_videos: 'Video bilgileri', w_ytm: 'Şarkı bilgileri', w_chan: 'Sanatçı fotoğrafları', w_chanweb: 'Kanal görselleri', w_asearch: 'Sanatçı arama',
       w_asong: 'Sanatçı arama', w_shorts: 'Shorts kontrolü', w_spcov: 'Spotify kapakları', w_lbmatch: 'ListenBrainz eşleştirme',
       st_read: 'Geçmiş okundu', st_videos: 'Video bilgileri', st_tracks: 'Şarkı bilgileri', st_artists: 'Sanatçı fotoğrafları', st_done: 'Hazır',
-      noHist: 'Bu dosyalarda dinleme geçmişi bulunamadı. Takeout\'ta geçmiş için JSON seçtiğinden emin ol.',
+      noHist: 'Bu dosyalarda dinleme geçmişi bulunamadı. Takeout\'ta YouTube ve YouTube Music → geçmiş seçili olmalı (JSON önerilir, HTML de olur).',
       tabd_pl: 'ListenBrainz, YouTube Music, Spotify', tabd_dev: 'Uygulama olarak yükle',
       noInput: 'Önce bir Takeout dosyası ekle.', badZip: 'Bu zip okunamadı', notBackup: 'Bu bir allwrap yedeği değil',
       noAccess: 'Giriş yapamıyor musun?', askAccess: 'Erişim iste',
@@ -69,7 +69,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       w_videos: 'Video info', w_ytm: 'Song info', w_chan: 'Artist photos', w_chanweb: 'Channel images', w_asearch: 'Artist search',
       w_asong: 'Artist search', w_shorts: 'Shorts check', w_spcov: 'Spotify covers', w_lbmatch: 'ListenBrainz matching',
       st_read: 'History read', st_videos: 'Video info', st_tracks: 'Song info', st_artists: 'Artist photos', st_done: 'Ready',
-      noHist: 'No listening history found in these files. Make sure you chose JSON for history in Takeout.',
+      noHist: 'No listening history found in these files. Make sure YouTube and YouTube Music → history is selected in Takeout (JSON recommended, HTML works too).',
       tabd_pl: 'ListenBrainz, YouTube Music, Spotify', tabd_dev: 'Install as an app',
       noInput: 'Add a Takeout file first.', badZip: 'Could not read this zip', notBackup: 'This is not an allwrap backup',
       noAccess: 'Can\'t sign in?', askAccess: 'Request access',
@@ -162,8 +162,8 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       try { ents = (await Zip.entries(file)).filter(e => ESources.wanted(e.name)); } catch { throw new Error(tx('badZip')); }
       let done = 0;
       const total = ents.reduce((a, e) => a + e.csize, 0) || 1;
-      for (const e of ents) { files.push({ path: file.name + '/' + e.name, text: await Zip.text(file, e) }); done += e.csize; onprog && onprog(Math.round(file.size * done / total)); }
-    } else files.push({ path: file.name, text: await file.text() });
+      for (const e of ents) { files.push(ESources.convert({ path: file.name + '/' + e.name, text: await Zip.text(file, e) })); done += e.csize; onprog && onprog(Math.round(file.size * done / total)); }
+    } else files.push(ESources.convert({ path: file.name, text: await file.text() }));
     onprog && onprog(file.size);
     if (sample) { sample = false; yts = null; }
     inputs = inputs.filter(i => i.name !== file.name).concat({ name: file.name, size: file.size, files });
