@@ -168,7 +168,7 @@ const Setup = (() => {
       g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
       g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
       g4: '<b>Create export</b>. Google emails you a link when it\'s ready (usually minutes to hours).',
-      g5: 'Drop the downloaded .zip into “Upload your Takeout files” below.',
+      g5: 'Drop the downloaded .zip into “Upload your Takeout” below.',
       inst: 'Install as an app', instD: 'Adds an allwrap shortcut to the Start menu and desktop; it opens in its own window. Your last report shows even when allwrap is closed.', instB: 'Install',
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
