@@ -207,7 +207,7 @@ def make_handler(svc, static):
 
         def end_headers(self):
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")  # YouTube gömülü oynatıcı adres bilgisi ister (yoksa hikayede ses çalmaz)
             if getattr(self, "_static", False):  # site dosyaları: tarayıcı her açılışta sorsun (değişmediyse 304, hızlı)
                 self.send_header("Cache-Control", "no-cache")
             super().end_headers()
