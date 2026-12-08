@@ -89,19 +89,21 @@ const Setup = (() => {
       resetW: 'İşlenmiş veri, önbellekler (kapaklar, eşleştirmeler) ve yüklenen Takeout dosyaları silinecek. Tekrar kullanmak için Takeout\'u yeniden yükleyip işlemen gerekir. Silmeden önce otomatik yedek alınır (<code>yedekler/</code>).',
       resetS: 'Ayarları ve tercihleri de sil (API anahtarı, ListenBrainz adı, düzeltmeler)', resetType: 'Onaylamak için <b>SİL</b> yaz', resetGo: 'Kalıcı olarak sil', cancel: 'Vazgeç',
       resetDone: 'Veriler silindi',
-      settings: 'Ayarlar ve veri', s1: 'Takeout dosyalarını yükle', s1d: 'Google\'ın e-postasındaki linkten indirdiğin .zip dosyalarını olduğu gibi buraya bırak. Spotify geçmişi (.json) de olur.',
-      t1: 'Takeout\'unu iste', t1d: 'Dinleme geçmişin Google Takeout\'tan gelir. Düğme, YouTube seçili hâlde Takeout\'u yeni sekmede açar.', t1b: 'Google Takeout\'u aç',
+      settings: 'Ayarlar ve veri', s1: 'Takeout dosyalarını yükle', s1d: 'Google\'ın e-postasındaki linkten indirdiğin .zip dosyalarını açmadan, olduğu gibi buraya bırak. Spotify\'dan gelen .zip de olur.',
+      t1: 'Dinleme geçmişini al ve yükle', t1d: 'İstatistiklerin YouTube Music ve YouTube dinleme geçmişinden çıkar. Google bu geçmişi <b>Google Takeout</b> adlı kendi veri indirme sayfasından verir: aşağıdaki düğme o sayfayı YouTube seçili hâlde yeni sekmede açar, sen birkaç seçim yapıp istersin.', t1b: 'Google Takeout\'u aç',
+      t1wait: '<b>Google dosyayı hazırlarken siteyi açık tutman gerekmez.</b> Bu tarayıcıda yaptığın seçimler (tema, bağlantılar) kalır. E-posta gelince bu sayfaya geri dön ve dosyayı aşağıya yükle.',
+      t1sp: 'Spotify da kullanıyorsan (isteğe bağlı)', t1up: 'E-posta geldiyse: dosyayı buraya yükle', optional: 'İsteğe bağlı',
       g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın (videolar gereksiz ve çok büyük).',
       g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b> → sıklık: <b>12 ay boyunca her 2 ayda bir</b> seçersen yeni Takeout\'lar kendiliğinden gelir.',
-      g4: '<b>Dışa aktarma oluştur</b>. Google hazır olunca e-postayla link gönderir (genelde birkaç dakika–birkaç saat).',
-      g5: 'İndirdiğin .zip\'i aşağıdaki “Takeout dosyalarını yükle” alanına bırak.',
+      g4: '<b>Dışa aktarma oluştur</b>\'a bas. Google dosyayı hazırlayınca e-postayla indirme linki gönderir: bu <b>birkaç saat, bazen 1–2 gün</b> sürer.',
+      g5: 'E-postadaki linkten .zip dosyasını indir ve hemen aşağıdaki alana bırak.',
       inst: 'Uygulama olarak yükle', instD: 'Başlat menüsüne ve masaüstüne allwrap kısayolu eklenir, kendi penceresinde açılır. allwrap kapalıyken bile son raporun görünür.', instB: 'Yükle',
       adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
       s2: 'YouTube API anahtarı', s2d: 'Gerekli değil: anahtarsız da çalışır. Anahtar ilk işlemeyi çok hızlandırır (video bilgileri 50\'şer alınır). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
-      plH: 'Bağlı platformlar', plD: 'Hangi platformdan veri geldiğini buradan takip et. Her kartın altında sadece o platformun kurulum rehberi var.',
+      plH: 'Bağlı platformlar', plD: 'Takeout geçmişini bir kerede verir ve sonra eskir. Buradakiler, bundan sonra dinlediklerinin kendiliğinden eklenmesi (ve “şu an çalıyor”) için. Şimdi kurman gerekmez: istediğin zaman Ayarlar → Platformlar\'dan yapabilirsin.',
       lbAccH: 'ListenBrainz hesabı', lbAccD: 'Canlı takip ve “şu an çalıyor” için gerekli (isteğe bağlı). Müzik uygulamaların dinlediklerini ListenBrainz\'e bildirir, allwrap oradan okur.',
-      plHow: 'Nasıl bağlanır?', plTakeout: 'Takeout: {n} dosya yüklü', plNoTakeout: 'Takeout yüklenmedi (aşağıdaki adım)',
+      plHow: 'Nasıl bağlanır?', plTakeout: 'Takeout: {n} dosya yüklü', plNoTakeout: 'Geçmiş henüz yüklenmedi (1. adım)',
       needRestart: 'Bu özellik için allwrap\'i kapatıp yeniden aç (sunucu eski sürüm).',
       plLiveLb: 'Canlı takip (ListenBrainz)', plLbN: '{n} dinleme geldi · cihaz ayrıntısı için allwrap\'i yeniden başlat',
       plNoLive: 'Canlı takip bağlı değil', plNeedLb: 'Canlı takip için önce yukarıdan ListenBrainz kullanıcı adını kaydet.',
@@ -142,7 +144,7 @@ const Setup = (() => {
       phPreview: 'Ön izleme hazırlanıyor', phCovers: 'Kapaklar ve görseller', phFull: 'YouTube videoları ve ayrıntılar', jobDone: 'Veriler güncel', jobFail: 'İşleme yarıda kaldı',
       s4: 'Telefondan erişim', s4d: 'Açıkken aynı Wi-Fi\'deki telefon ve tabletlerden de girebilirsin. Ayarlar yine sadece bu bilgisayardan değişir.',
       lanOn: 'Telefondan şu adresi aç:', lanOff: 'Kapalı: sadece bu bilgisayar.', lanBusy: 'Uygulanıyor…', copyUrl: 'Adresi kopyala',
-      needFirst: 'Önce bir Takeout dosyası ekle (4. adım).', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
+      needFirst: 'Önce dinleme geçmişini yükle (1. adım).', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
       starting: 'Başlatılıyor…', noListens: 'İşleme bitti ama dosyalarda dinleme bulunamadı. Doğru Takeout\'u mu yükledin? (YouTube ve YouTube Music, biçim JSON)',
       failD: 'İşleme hata verdi. Ayrıntılar konsolda.', backSetup: 'Ayarlara dön', keyFirst: 'Anahtar doğrulanamadı. Düzelt ya da alanı boşalt.',
       upTitle: 'Dosyalar yükleniyor', waitT: 'Müziğin hazırlanıyor', waitD: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir. İlerlemeyi soldaki karttan takip edebilirsin.',
@@ -164,19 +166,21 @@ const Setup = (() => {
       resetW: 'Processed data, caches (covers, matches) and uploaded Takeout files will be deleted. To use the app again you need to upload and process your Takeout again. A backup is saved automatically first (<code>yedekler/</code>).',
       resetS: 'Also delete settings and preferences (API key, ListenBrainz name, fixes)', resetType: 'Type <b>SİL</b> to confirm', resetGo: 'Delete permanently', cancel: 'Cancel',
       resetDone: 'Data deleted',
-      settings: 'Settings & data', s1: 'Upload your Takeout', s1d: 'Drop the .zip files from Google\'s email link here as they are. Spotify history (.json) works too.',
-      t1: 'Request your Takeout', t1d: 'Your listening history comes from Google Takeout. The button opens Takeout in a new tab with YouTube already selected.', t1b: 'Open Google Takeout',
+      settings: 'Settings & data', s1: 'Upload your Takeout', s1d: 'Drop the .zip files from Google\'s email link here as they are, no need to unzip. The .zip from Spotify works too.',
+      t1: 'Get and upload your listening history', t1d: 'Your stats come from your YouTube Music and YouTube history. Google hands it out on its own data download page, <b>Google Takeout</b>: the button below opens it in a new tab with YouTube selected, you make a few choices and request it.', t1b: 'Open Google Takeout',
+      t1wait: '<b>You don\'t need to keep this site open while Google prepares the file.</b> Your choices in this browser (theme, connections) are kept. When the email arrives, come back to this page and upload the file below.',
+      t1sp: 'If you also use Spotify (optional)', t1up: 'Got the email? Upload the file here', optional: 'Optional',
       g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
       g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
-      g4: '<b>Create export</b>. Google emails you a link when it\'s ready (usually minutes to hours).',
-      g5: 'Drop the downloaded .zip into “Upload your Takeout” below.',
+      g4: 'Click <b>Create export</b>. Google emails you a download link once the file is ready: this takes <b>a few hours, sometimes 1–2 days</b>.',
+      g5: 'Download the .zip from the email link and drop it right below.',
       inst: 'Install as an app', instD: 'Adds an allwrap shortcut to the Start menu and desktop; it opens in its own window. Your last report shows even when allwrap is closed.', instB: 'Install',
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
       s2: 'YouTube API key', s2d: 'Not required: it works without one. A key makes the first run much faster (video info in batches of 50). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
-      plH: 'Connected platforms', plD: 'See where your data comes from. Each card has the setup guide for that platform only.',
+      plH: 'Connected platforms', plD: 'Takeout gives you your history once and then goes stale. These are for adding what you play from now on automatically (and “now playing”). No need to set them up now: you can do it any time in Settings → Platforms.',
       lbAccH: 'ListenBrainz account', lbAccD: 'Needed for live tracking and “now playing” (optional). Your music apps report what you play to ListenBrainz, allwrap reads it from there.',
-      plHow: 'How to connect', plTakeout: 'Takeout: {n} file(s) uploaded', plNoTakeout: 'No Takeout uploaded (step below)',
+      plHow: 'How to connect', plTakeout: 'Takeout: {n} file(s) uploaded', plNoTakeout: 'History not uploaded yet (step 1)',
       needRestart: 'Restart allwrap to use this (the server is an older version).',
       plLiveLb: 'Live tracking (ListenBrainz)', plLbN: '{n} plays received · restart allwrap for per-device details',
       plNoLive: 'Live tracking not connected', plNeedLb: 'Save your ListenBrainz username above first to enable live tracking.',
@@ -217,7 +221,7 @@ const Setup = (() => {
       phPreview: 'Building a preview', phCovers: 'Covers and artist images', phFull: 'YouTube videos and details', jobDone: 'Data is up to date', jobFail: 'Processing stopped',
       s4: 'Access from phone', s4d: 'When on, phones and tablets on the same Wi-Fi can open it too. Settings still only change from this computer.',
       lanOn: 'Open this address on your phone:', lanOff: 'Off: this computer only.', lanBusy: 'Applying…', copyUrl: 'Copy address',
-      needFirst: 'Add a Takeout file first (step 4).', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
+      needFirst: 'Upload your listening history first (step 1).', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
       starting: 'Starting…', noListens: 'Processing finished but no listens were found. Is it the right Takeout? (YouTube and YouTube Music, JSON format)',
       failD: 'Processing failed. Details are in the console.', backSetup: 'Back to settings', keyFirst: 'Couldn\'t verify the key. Fix it or clear the field.',
       upTitle: 'Uploading files', waitT: 'Getting your music ready', waitD: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow. Track progress in the card on the left.',
@@ -324,6 +328,7 @@ const Setup = (() => {
   const guideBlock = (title, steps, open) => `<details class="guide-blk"${open ? ' open' : ''}><summary>${title}</summary>
     <ol class="guide">${steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol></details>`;
   function shell(welcome) {
+    let k = 0; const n = () => ++k;  // görünen adımların numarası
     return `<div class="setup-head">
         ${welcome ? `<div class="setup-brand">${$('.brand-mark') ? $('.brand-mark').outerHTML.replace(/bmg/g, 'bmg2') : ''}<span>wrap<b>.</b></span></div>` : ''}
         <h1>${welcome ? tx('welcome') : tx('settings')}</h1>
@@ -332,14 +337,38 @@ const Setup = (() => {
         ${welcome ? '' : `<button class="icon-btn" id="setupClose" aria-label="${t('aClose')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
       </div>
       <div id="setupRemote" class="setup-note" hidden>${tx('remoteOnly')}</div>
-      <section class="setup-step"><div class="sn">1</div><div class="sb">
+      <section class="setup-step"><div class="sn">${n()}</div><div class="sb">
         <h3>${tx('t1')}</h3><p class="sd">${tx('t1d')}</p>
         <a class="btn sm takeout-btn" href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${tx('t1b')}</a>
         <ol class="guide">${['g1', 'g2', 'g3', 'g4', 'g5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol>
+        <p class="setup-wait">${tx('t1wait')}</p>
+        ${guideBlock(tx('t1sp'), tx('spHowS'))}
+        <h4 class="up-h">${tx('t1up')}</h4><p class="sd">${tx('s1d')}</p>
+        <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept=".zip,.json,.csv" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <b id="dropT">${tx('drop')}</b><span>${tx('browse')} · .zip .json .csv</span></label>
+        <div class="files" id="files"></div>
+        ${welcome ? `<p class="sd start-hint">${tx('startHint')}</p>` : ''}
       </div></section>
-      <section class="setup-step"><div class="sn">2</div><div class="sb">
-        <h3>${tx('plH')}</h3><p class="sd">${tx('plD')}</p>
+      <section class="setup-run" id="run">
+        <div class="run-top"><button class="btn" id="runBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4v16l13-8z"/></svg><span></span></button>
+          <div class="run-st"><b id="runStep"></b><small id="runSub"></small></div></div>
+        <div class="run-bar" id="runBar" hidden><i></i></div>
+        <details id="runLog" hidden><summary>${tx('details')}</summary><pre></pre></details>
+      </section>
+      ${WEB ? '' : `      <section class="setup-step"><div class="sn">${n()}</div><div class="sb">
+        <div class="lan-row"><div><h3>${tx('s4')}</h3><p class="sd">${tx('s4d')}</p></div>
+          <label class="switch"><input type="checkbox" id="lanIn" role="switch"><span></span></label></div>
+        <div class="lan-url" id="lanUrl"></div>
+      </div></section>`}
+      ${!welcome && S && S.n ? `<section class="setup-step"><div class="sn">${n()}</div><div class="sb">
+        <div class="lan-row"><div><h3>${Fixes.tx('title')}</h3><p class="sd">${Fixes.tx('sub')}</p></div>
+          <button class="btn sm glass" type="button" id="fixOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('edit')}</button></div>
+      </div></section>` : ''}
+      ${WEB && !welcome ? `<section class="setup-step web-acc-sec"><div class="sn">${n()}</div><div class="sb"><h3>${WebApi.tx('gH')}</h3><div id="webAcc">${WebApi.accountHtml()}</div></div></section>` : ''}
+      <section class="setup-step"><div class="sn">${n()}</div><div class="sb">
+        <h3>${tx('plH')} <span class="exp-tag">${tx('optional')}</span></h3><p class="sd">${tx('plD')}</p>
         <div class="plat lb-acc"><div class="plat-h"><b>🎧 ${tx('lbAccH')}</b><span class="plat-st" id="lbSt"></span></div>
           <p class="sd">${tx('lbAccD')}</p>
           <form class="field" id="lbForm" autocomplete="off"><input id="lbIn" type="text" spellcheck="false" placeholder="kullanici_adi">
@@ -355,34 +384,10 @@ const Setup = (() => {
             ${guideBlock(tx('spLiveT'), tx('lbPlat')[4][1].slice(0, 2))}
             ${guideBlock(tx('spHistT'), tx('spHowS'))}</div></details></div>
       </div></section>
-      ${WEB ? `<section class="setup-step web-acc-sec"><div class="sn">3</div><div class="sb"><h3>${WebApi.tx('gH')}</h3><div id="webAcc">${WebApi.accountHtml()}</div></div></section>` : ''}
-      <section class="setup-step"${WEB ? ' hidden' : ''}><div class="sn">3</div><div class="sb">
-        <div class="lan-row"><div><h3>${tx('s4')}</h3><p class="sd">${tx('s4d')}</p></div>
-          <label class="switch"><input type="checkbox" id="lanIn" role="switch"><span></span></label></div>
-        <div class="lan-url" id="lanUrl"></div>
-      </div></section>
-      <section class="setup-step"><div class="sn">4</div><div class="sb">
-        <h3>${tx('s1')}</h3><p class="sd">${tx('s1d')}</p>
-        <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept=".zip,.json,.csv" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-          <b id="dropT">${tx('drop')}</b><span>${tx('browse')} · .zip .json .csv</span></label>
-        <div class="files" id="files"></div>
-        ${welcome ? `<p class="sd start-hint">${tx('startHint')}</p>` : ''}
-      </div></section>
       ${!welcome && installEvt && !matchMedia('(display-mode: standalone)').matches ? `<div class="install-row" id="installRow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
         <span><b>${tx('inst')}</b><small>${tx('instD')}</small></span>
         <button class="btn sm" type="button" id="installBtn">${tx('instB')}</button></div>` : ''}
-      ${!welcome && S && S.n ? `<section class="setup-step"><div class="sn">5</div><div class="sb">
-        <div class="lan-row"><div><h3>${Fixes.tx('title')}</h3><p class="sd">${Fixes.tx('sub')}</p></div>
-          <button class="btn sm glass" type="button" id="fixOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('edit')}</button></div>
-      </div></section>` : ''}
-      <section class="setup-run" id="run">
-        <div class="run-top"><button class="btn" id="runBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4v16l13-8z"/></svg><span></span></button>
-          <div class="run-st"><b id="runStep"></b><small id="runSub"></small></div></div>
-        <div class="run-bar" id="runBar" hidden><i></i></div>
-        <details id="runLog" hidden><summary>${tx('details')}</summary><pre></pre></details>
-      </section>
       <details class="adv" id="adv"${WEB ? ' hidden' : ''}><summary><span>${tx('adv')}</span><small id="advSum"></small></summary>
         <div class="adv-in"><h3>${tx('s2')}</h3><p class="sd">${tx('s2d')}</p>
         ${guideBlock(tx('ykHow'), tx('ykS'))}
@@ -457,7 +462,7 @@ const Setup = (() => {
     box.querySelector('#keyRm').onclick = () => saveKey('');
     box.querySelector('#lbForm').onsubmit = e => { e.preventDefault(); saveLb(box.querySelector('#lbIn').value.trim()); };
     box.querySelector('#runBtn').onclick = startBuild;
-    box.querySelector('#lanIn').onchange = e => setLan(e.target.checked);
+    { const li = box.querySelector('#lanIn'); if (li) li.onchange = e => setLan(e.target.checked); }
     box.querySelector('#runLog').ontoggle = e => { logOpen = e.target.open; };
     const c = box.querySelector('#setupClose'); if (c) c.onclick = close;
     box.querySelector('#conOpen').onclick = Con.open;
@@ -581,7 +586,7 @@ const Setup = (() => {
     b.querySelector('#keyRm').hidden = !s.ytKey;
     b.querySelector('#advSum').textContent = s.ytKey ? tx('advKey', { k: s.ytKeyHint }) : tx('advNoKey');
     if (!filledLb) { b.querySelector('#lbIn').value = s.lbUser; filledLb = true; }
-    if (!lanBusy) {
+    if (!lanBusy && b.querySelector('#lanIn')) {
       b.querySelector('#lanIn').checked = s.lan;
       b.querySelector('#lanUrl').innerHTML = s.lan
         ? `<span>${tx('lanOn')}</span><code>${esc(s.lanUrl)}</code><button class="btn sm glass" type="button" id="lanCopy">${tx('copyUrl')}</button>`

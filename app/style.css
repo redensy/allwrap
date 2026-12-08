@@ -742,6 +742,9 @@ body.setup-full #view { max-width: 680px; margin: 0 auto; padding: clamp(28px, 7
 .setup-brand b { color: var(--accent); }
 .setup-note { background: rgba(var(--a2), .12); border: 1px solid rgba(var(--a2), .3); color: var(--accent-2); padding: 12px 16px; border-radius: var(--r-sm); margin-bottom: 18px; font-size: 14px; }
 .setup-step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+.setup-wait { margin: 14px 0 10px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--a1), .1); border: 1px solid rgba(var(--a1), .25); color: var(--tx-2); font-size: 13.5px; line-height: 1.55; }
+.setup-wait b { color: var(--tx); }
+.up-h { margin: 22px 0 4px; font-size: 15px; }
 .setup-step .sn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 14px var(--display);
   background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #111; }
 .setup-step h3 { margin: 5px 0 6px; font-size: 16.5px; }
