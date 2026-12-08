@@ -494,9 +494,11 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       <div class="ws-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
       <h2>${tx('saveT')}</h2><p>${tx('gOffD')}</p><p class="sd">${tx('gHow')}</p>
       <div class="ws-btns"><button class="btn g-btn" data-s="g" type="button">${G_ICON}${tx('gSave')}</button>
-        <button class="btn sm glass" data-s="no" type="button">${tx('saveLater')}</button></div></div>`;
+        <button class="btn sm glass" data-s="no" type="button">${tx('saveLater')}</button></div>
+      <small class="web-sub web-access">${tx('noAccess')} <button class="linkbtn" type="button" data-s="acc">${tx('askAccess')}</button></small></div>`;
     document.body.append(w);
     w.querySelector('[data-s=g]').onclick = () => { w.remove(); pushDrive(true); };
+    w.querySelector('[data-s=acc]').onclick = () => feedback('access');
     w.querySelector('[data-s=no]').onclick = async () => { w.remove(); meta.declined = true; await idb.set('meta', meta); refreshUi(); };
   }
 
