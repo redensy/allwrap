@@ -28,7 +28,25 @@ const UI = (() => {
     document.dispatchEvent(new CustomEvent('allwrap:theme'));
   }
   // deneysel tam temalar (stil): renkten bağımsız, html[data-style]
-  const STYLES = ['default', 'sharp', 'neon', 'retro', 'bubble', 'editorial', 'chrome', 'minimal'];
+  const STYLES = ['default', 'sharp', 'neon', 'retro', 'bubble', 'editorial', 'chrome', 'aero', 'minimal'];
+  // kullanıcının kendi arka plan görseli (yalnız bu tarayıcıda, localStorage; en fazla 1920 px'e küçültülür)
+  function setBg(dataUrl) {
+    const h = document.documentElement;
+    if (dataUrl) { localStorage.setItem('bgImg', dataUrl); h.style.setProperty('--user-bg', `url("${dataUrl}")`); h.dataset.bg = '1'; }
+    else { localStorage.removeItem('bgImg'); h.style.removeProperty('--user-bg'); delete h.dataset.bg; }
+  }
+  function bgFromFile(file) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1920 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+        try { setBg(c.toDataURL('image/jpeg', .85)); res(); } catch (e) { rej(e); }
+      };
+      img.onerror = rej; img.src = URL.createObjectURL(file);
+    });
+  }
   const styleName = () => document.documentElement.dataset.style || 'default';
   function setStyle(k) {
     if (k === 'default') delete document.documentElement.dataset.style; else document.documentElement.dataset.style = k;
@@ -307,7 +325,7 @@ const UI = (() => {
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
   }
 
-  return { P, THEMES, theme, themeName, setTheme, STYLES, styleName, setStyle, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
+  return { setBg, bgFromFile, P, THEMES, theme, themeName, setTheme, STYLES, styleName, setStyle, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
     imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
     play, stopPlayer, toast, hashColor, initials, boost, ph };
 })();
