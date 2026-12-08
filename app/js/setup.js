@@ -99,6 +99,8 @@ const Setup = (() => {
       plH: 'Bağlı platformlar', plD: 'Hangi platformdan veri geldiğini buradan takip et. Her kartın altında sadece o platformun kurulum rehberi var.',
       lbAccH: 'ListenBrainz hesabı', lbAccD: 'Canlı takip ve “şu an çalıyor” için gerekli (isteğe bağlı). Müzik uygulamaların dinlediklerini ListenBrainz\'e bildirir, allwrap oradan okur.',
       plHow: 'Nasıl bağlanır?', plTakeout: 'Takeout: {n} dosya yüklü', plNoTakeout: 'Takeout yüklenmedi (aşağıdaki adım)',
+      needRestart: 'Bu özellik için allwrap\'i kapatıp yeniden aç (sunucu eski sürüm).',
+      plLiveLb: 'Canlı takip (ListenBrainz)', plLbN: '{n} dinleme geldi · cihaz ayrıntısı için allwrap\'i yeniden başlat',
       plNoLive: 'Canlı takip bağlı değil', plNeedLb: 'Canlı takip için önce yukarıdan ListenBrainz kullanıcı adını kaydet.',
       plSpHist: 'Geçmiş dosyası: {n} dinleme', plSpNoHist: 'Geçmiş dosyası yüklenmedi', plCount: '{n} dinleme · son: {d}',
       cl_android: 'Android (Pano Scrobbler)', cl_pear: 'Bilgisayar (Pear Desktop)', cl_web: 'Tarayıcı (Web Scrobbler)', cl_spotify: 'Canlı (ListenBrainz ↔ Spotify)', cl_other: 'Diğer uygulamalar',
@@ -170,6 +172,8 @@ const Setup = (() => {
       plH: 'Connected platforms', plD: 'See where your data comes from. Each card has the setup guide for that platform only.',
       lbAccH: 'ListenBrainz account', lbAccD: 'Needed for live tracking and “now playing” (optional). Your music apps report what you play to ListenBrainz, allwrap reads it from there.',
       plHow: 'How to connect', plTakeout: 'Takeout: {n} file(s) uploaded', plNoTakeout: 'No Takeout uploaded (step below)',
+      needRestart: 'Restart allwrap to use this (the server is an older version).',
+      plLiveLb: 'Live tracking (ListenBrainz)', plLbN: '{n} plays received · restart allwrap for per-device details',
       plNoLive: 'Live tracking not connected', plNeedLb: 'Save your ListenBrainz username above first to enable live tracking.',
       plSpHist: 'History file: {n} plays', plSpNoHist: 'No history file uploaded', plCount: '{n} plays · last: {d}',
       cl_android: 'Android (Pano Scrobbler)', cl_pear: 'Computer (Pear Desktop)', cl_web: 'Browser (Web Scrobbler)', cl_spotify: 'Live (ListenBrainz ↔ Spotify)', cl_other: 'Other apps',
@@ -429,7 +433,10 @@ const Setup = (() => {
     const row = (ok, text, sub) => `<div class="plat-r ${ok ? 'ok' : 'off'}"><i></i><span>${text}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
     const live = k => cl[k] ? row(Date.now() / 1000 - cl[k].last < RECENT, tx('cl_' + k), tx('plCount', { n: cl[k].n.toLocaleString(LANG), d: ago(cl[k].last) })) : '';
     const tk = st.files.length;
-    const ytLive = ['android', 'pear', 'web', 'other'].map(live).join('');
+    let ytLive = ['android', 'pear', 'web', 'other'].map(live).join('');
+    // sunucu cihaz bilgisini vermiyorsa (eski sürüm) ya da ayrıştırılamadıysa: işlenmiş verideki ListenBrainz sayısına bak
+    const lbN = (typeof S !== 'undefined' && S && S.D && S.D.meta.lb) || 0;
+    if (!ytLive && !st.clients && lb && lbN) ytLive = row(true, tx('plLiveLb'), tx('plLbN', { n: lbN.toLocaleString(LANG) }));
     yt.innerHTML = row(tk > 0, tk ? tx('plTakeout', { n: tk }) : tx('plNoTakeout'))
       + (ytLive || row(false, tx('plNoLive'), lb ? '' : tx('plNeedLb')));
     const spN = (typeof S !== 'undefined' && S && S.D && S.D.meta.spotify) || 0;
@@ -448,6 +455,7 @@ const Setup = (() => {
       try {
         const r = await fetch('api/backup', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' },
           body: JSON.stringify({ inputs: box.querySelector('#bkInputs').checked, settings: box.querySelector('#bkSettings').checked }) });
+        if (r.status === 404) throw new Error(tx('needRestart'));  // eski sunucu bu özelliği bilmiyor
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
         const blob = await r.blob(), a = document.createElement('a');
         const d = new Date(), pad = n => String(n).padStart(2, '0');
@@ -464,6 +472,7 @@ const Setup = (() => {
       try {
         const r = await fetch('api/restore', { method: 'POST', headers: { ...H, 'Content-Type': 'application/zip' }, body: f });
         const j = await r.json().catch(() => ({}));
+        if (r.status === 404) throw new Error(tx('needRestart'));
         if (!r.ok) throw new Error(j.error || r.status);
         msg('ok', tx('bkRestored') + '<br>' + tx('bkSaved', { f: esc(j.saved) }));
         setTimeout(() => { sessionStorage.removeItem('scrollY'); location.reload(); }, 1600);
@@ -491,7 +500,7 @@ const Setup = (() => {
     go.onclick = async () => {
       go.disabled = true;
       try {
-        await post('api/reset', { confirm: 'SİL', settings: w.querySelector('#rsSet').checked });
+        await post('api/reset', { confirm: 'SİL', settings: w.querySelector('#rsSet').checked }).catch(e => { throw /Bilinmeyen|404/.test(e.message) ? new Error(tx('needRestart')) : e; });
         UI.toast(tx('resetDone'));
         setTimeout(() => { sessionStorage.removeItem('scrollY'); location.reload(); }, 800);
       } catch (err) { const m = w.querySelector('#rsMsg'); m.className = 'fmsg err'; m.textContent = err.message; go.disabled = false; }

@@ -418,6 +418,43 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    # /api/suggest?v=<videoId>: YouTube Music "radyo" (ilgili şarkılar) — öneri kartı. Süzme istemcide (geçmiş orada).
+    _sug = {}  # videoId → (zaman, gövde)
+
+    def _suggest(self):
+        import json
+        import time
+        import urllib.parse
+        vid = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("v") or [""])[0]
+        if not re.fullmatch(r"[\w-]{11}", vid):
+            return self._json({"error": "Geçersiz video"}, 400)
+        hit = Handler._sug.get(vid)
+        if hit and time.time() - hit[0] < 6 * 3600:
+            body = hit[1]
+        else:
+            try:
+                from ytmusicapi import YTMusic
+                w = YTMusic().get_watch_playlist(videoId=vid, limit=40)
+            except Exception as e:  # ytmusicapi yok / ağ yok
+                return self._json({"error": f"Öneri alınamadı: {type(e).__name__}"}, 503)
+            out = []
+            for t in w.get("tracks") or []:
+                v = t.get("videoId")
+                if not v or v == vid:
+                    continue
+                th = (t.get("thumbnail") or [{}])[-1].get("url", "")
+                out.append({"vid": v, "title": t.get("title") or "", "artists": [a.get("name") for a in t.get("artists") or [] if a.get("name")],
+                            "img": re.sub(r"=w\d+-h\d+.*$", "", th) if "googleusercontent" in th else th, "len": t.get("length") or ""})
+            body = json.dumps({"tracks": out}, ensure_ascii=False).encode("utf-8")
+            Handler._sug[vid] = (time.time(), body)
+            if len(Handler._sug) > 200:
+                Handler._sug.pop(next(iter(Handler._sug)))
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     _now = {"t": 0, "body": b"{}"}
     _now_lock = __import__("threading").Lock()
 
@@ -480,6 +517,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json({"lines": lines, "last": last})
         if path == "/img":
             return self._img()
+        if path == "/api/suggest":
+            return self._suggest()
         # /now: ListenBrainz'te şu an çalan şarkı. Kullanıcı adı .env'de kalır, uygulama verisine girmez.
         if path != "/now":
             return super().do_GET()
@@ -1017,6 +1056,11 @@ def serve(port, lan, open_browser=True, refresh=20, build=False, tray=False):
         return
     sys.stdout, sys.stderr = Console.Tee(sys.stdout, "out"), Console.Tee(sys.stderr, "err")
     socketserver.ThreadingTCPServer.allow_reuse_address = True
+    _he = socketserver.ThreadingTCPServer.handle_error
+    def _quiet(self, req, addr):  # tarayıcı isteği yarıda kesince (sayfa yenileme vb.) çıkan zararsız hatalar
+        if isinstance(sys.exc_info()[1], (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)): return
+        _he(self, req, addr)
+    socketserver.ThreadingTCPServer.handle_error = _quiet
     lan = lan_wanted(lan)
     handler = partial(Handler, directory=str(APP_DIR))
     for p in range(port, port + 20):

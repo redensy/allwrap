@@ -1121,3 +1121,15 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
 .plat-how { margin-top: 12px; }
 .plat-in { padding: 0 10px 10px; }
 .plat-in .guide-blk { background: rgba(255,255,255,.02); }
+/* "Bi dinle" öneri kartı (yan panel, Canlı kartının üstü) */
+.sug { margin-top: auto; margin-bottom: 10px; padding: 12px; border-radius: 18px; background: var(--glass); border: 1px solid var(--line); display: grid; gap: 9px; }
+.sug:not([hidden]) + .live { margin-top: 0; }
+.sug[hidden] { display: none; }
+.sug-h { font: 700 10.5px var(--display); text-transform: uppercase; letter-spacing: .08em; color: var(--tx-2); }
+.sug-b { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; }
+.sug-cv { width: 44px; height: 44px; border-radius: 9px; overflow: hidden; background: rgba(255,255,255,.06); }
+.sug-cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sug-tx { display: grid; min-width: 0; } .sug-tx b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug-tx small { font-size: 12px; color: var(--tx-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug-why { font-size: 11.5px; color: var(--tx-3); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sug-act { display: flex; gap: 6px; } .sug-act .btn { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12px; min-height: 0; }

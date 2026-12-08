@@ -55,6 +55,56 @@ const App = (() => {
     if (sessionStorage.scrollY) { const y = +sessionStorage.scrollY; delete sessionStorage.scrollY; setTimeout(() => scrollTo(0, y), 300); }
   }
 
+  // "Bi dinle" önerisi: en çok dinlediğin şarkılardan biri tohum → YouTube Music radyosu (sunucu /api/suggest) →
+  // geçmişinde HİÇ olmayan ilk şarkı. "Geç" denenler hatırlanır. (Tek dosyalık HTML'de sunucu yok: gösterilmez.)
+  function suggest() {
+    if (!/^https?:/.test(location.protocol) || !S || !S.n) return;
+    const box = $('#sugCard');
+    const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+    let known = null;
+    const isKnown = tr => {
+      if (!known) {
+        known = new Set();
+        S.T.forEach(x => { if (x[4]) known.add(x[4]); known.add(norm(x[0]) + '|' + norm(S.A[x[1][0]]?.[0])); });
+      }
+      return known.has(tr.vid) || known.has(norm(tr.title) + '|' + norm(tr.artists[0]));
+    };
+    const SKIP = 'sugSkip', skipped = new Set(JSON.parse(localStorage.getItem(SKIP) || '[]'));
+    const remember = v => { skipped.add(v); localStorage.setItem(SKIP, JSON.stringify([...skipped].slice(-300))); };
+    // tohumlar: tüm zamanların ilk 25 şarkısından (YouTube kimliği olanlar), karışık sırada
+    const seeds = S.ctx('all', 7).top('track', 'plays', 25).map(x => x.id).filter(id => /^[\w-]{11}$/.test(S.T[id][4] || ''))
+      .sort(() => Math.random() - .5);
+    let queue = [], seed = -1, busy = false;
+    async function next() {
+      if (busy) return; busy = true;
+      try {
+        while (!queue.length && seeds.length) {
+          seed = seeds.shift();
+          const r = await fetch('api/suggest?v=' + S.T[seed][4]).catch(() => null);
+          if (!r || !r.ok) { if (r && r.status === 503) { box.hidden = true; return; } continue; }
+          queue = ((await r.json()).tracks || []).filter(x => x.artists.length && !isKnown(x) && !skipped.has(x.vid));
+        }
+        const x = queue.shift();
+        if (!x) { box.hidden = true; return; }
+        show(x);
+      } finally { busy = false; }
+    }
+    function show(x) {
+      const img = UI.px(/googleusercontent/.test(x.img) ? x.img + '=w120-h120-l90-rj' : x.img);
+      box.innerHTML = `<div class="sug-h"><span>✨ ${t('sugT')}</span></div>
+        <div class="sug-b"><span class="sug-cv">${img ? `<img src="${UI.esc(img)}" alt="" onerror="UI.imgErr(this)">` : ''}</span>
+          <span class="sug-tx"><b title="${UI.esc(x.title)}">${UI.esc(x.title)}</b><small>${UI.esc(x.artists.join(', '))}</small></span></div>
+        <div class="sug-why">${t('sugWhy', { t: UI.esc(S.T[seed][0]) })}</div>
+        <div class="sug-act"><a class="btn sm" href="https://music.youtube.com/watch?v=${x.vid}" target="_blank" rel="noopener">${t('sugOpen')}</a>
+          <button class="btn sm glass" type="button" id="sugSkip">${t('sugSkip')}</button></div>`;
+      box.hidden = false;
+      box.querySelector('#sugSkip').onclick = () => { remember(x.vid); next(); };
+      box.querySelector('a').onclick = () => remember(x.vid);  // açtıysan bir daha önerme
+    }
+    document.addEventListener('allwrap:data', () => { known = null; });
+    setTimeout(next, 1500);
+  }
+
   // ListenBrainz'te şu an çalan şarkı (run.sh sunucusunun /now adresinden; tek dosyalık HTML'de yok)
   function nowPlaying() {
     const test = new URLSearchParams(location.search).has('np');  // test: sahte "şu an çalan"
@@ -381,6 +431,7 @@ const App = (() => {
     Story.init();
     watchData();
     nowPlaying();
+    suggest();
     // arkada açıkken animasyonları durdur (CPU/GPU'yu boşuna yormasın)
     const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
     addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle); idle();
