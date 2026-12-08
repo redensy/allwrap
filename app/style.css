@@ -1471,3 +1471,29 @@ html[data-style=aero] .card { overflow: clip; overflow-clip-margin: border-box; 
 .live-sheet .sug { margin: 0 0 10px; }
 .live-sheet .sug-act a.btn { color: #111; }
 html[data-style=retro] .tabbar a { font-size: 9.5px; letter-spacing: -.02em; } .tabbar a span { white-space: nowrap; }
+/* satır başlığı: uzun adda kesilen ad olsun, ▲/YENİ işareti hep görünsün */
+.row .t { display: flex; align-items: baseline; min-width: 0; }
+.row .t .tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .t .move { flex: none; }
+.live-fab { transition: opacity .25s, transform .25s; }
+.live-fab.scrolling { opacity: .25; transform: scale(.85); }
+/* anma: fötr şapka */
+.tribute { display: inline-block; width: 1.25em; height: .78em; margin-left: .3em; vertical-align: -.02em; flex: none; cursor: pointer; }
+.tribute svg, .tribute-badge svg, .tribute-note svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tribute .brim, .tribute .crown, .tribute-badge .brim, .tribute-badge .crown, .tribute-note .brim, .tribute-note .crown { fill: #1d1d22; stroke: rgba(255,255,255,.8); stroke-width: 1.1; }
+.tribute .band, .tribute-badge .band, .tribute-note .band { fill: #b08d57; }
+h1 .tribute { width: .8em; height: .5em; }
+.avatar.has-tribute { overflow: visible; }
+.avatar.has-tribute > img, .avatar.has-tribute > .ph { border-radius: inherit; }
+.tribute-badge { position: absolute; right: 0; top: 2%; z-index: 2; width: 30%; min-width: 24px; max-width: 66px; aspect-ratio: 1; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #e8e2d6); box-shadow: 0 3px 10px rgba(0,0,0,.45), 0 0 0 2px rgba(0,0,0,.25);
+  cursor: pointer; transform: rotate(-12deg); transition: transform .2s; }
+.tribute-badge svg { width: 72%; height: auto; }
+.tribute-badge .brim, .tribute-badge .crown { stroke: none; }
+.tribute-badge:hover { transform: rotate(-4deg) scale(1.08); }
+.tribute-note { position: fixed; z-index: 300; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border-radius: 14px;
+  background: rgba(14,14,20,.95); color: #f4f3f7; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 12px 34px rgba(0,0,0,.5);
+  font: 600 14.5px var(--font); animation: tribIn .3s var(--ease); transition: opacity .5s, transform .5s; pointer-events: none; }
+.tribute-note svg { width: 30px; height: 19px; }
+.tribute-note.out { opacity: 0; transform: translateY(-6px); }
+@keyframes tribIn { from { opacity: 0; transform: translateY(6px); } }

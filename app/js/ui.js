@@ -196,7 +196,7 @@ const UI = (() => {
   }
   function avatar(id, size = 300, extra = '') {
     const name = S.A[id]?.[0];
-    return `<div class="avatar" ${extra}>${ph(name)}${imgTag(artistImg(id, size), name)}</div>`;
+    return `<div class="avatar" data-aid="${id}" ${extra}>${ph(name)}${imgTag(artistImg(id, size), name)}</div>`;
   }
   // iç içe <a> geçersiz olduğu için span + global tıklama yakalayıcı (app.js) kullanılır
   const artistLinks = (ids, max = 3) => ids.slice(0, max).map(a => `<span class="alink" role="link" tabindex="0" data-href="#/artist/${a}">${esc(S.A[a][0])}</span>`).join(', ');
@@ -212,7 +212,7 @@ const UI = (() => {
     return `<a class="row${cmp ? ' compact' : ''}" href="${href(kind, id)}">
       <span class="rk">${rank ?? ''}</span>
       ${isA ? avatar(id, 120) : cover(kind, id, 120)}
-      <div class="main"><div class="t">${esc(title)}${mv}</div><div class="s">${subt}</div>
+      <div class="main"><div class="t"><span class="tt">${esc(title)}</span>${mv}</div><div class="s">${subt}</div>
       ${bar != null ? `<div class="bar"><i style="width:${(bar * 100).toFixed(1)}%"></i></div>` : ''}</div>
       <div class="v">${value ?? ''}</div></a>`;
   }
@@ -457,4 +457,60 @@ const UI = (() => {
     new MutationObserver(() => requestAnimationFrame(() => pack(view))).observe(view, { childList: true });
     requestAnimationFrame(() => pack(view));  // ilk çizim bu dinleyiciden önce olmuş olabilir
   });
+})();
+
+/* Anma: Beta Berk Bayındır'ın adının yanına küçük bir fötr şapka (kullanıcı isteği, hatırasını yaşatmak için).
+   Yalnız metnin tamamı sanatçı adıysa ya da virgüllü sanatçı listesinde geçiyorsa eklenir (video başlıkları/aramalar hariç). */
+(() => {
+  const NAMES = ['beta berk bayındır'];
+  const low = s => s.toLocaleLowerCase('tr').trim();
+  const HAT = `<svg viewBox="0 0 32 20" aria-hidden="true"><ellipse class="brim" cx="16" cy="15.2" rx="15" ry="3.6"/><path class="crown" d="M8.2 15.2C8 8.5 9.6 4.2 12.2 3.6c1.5-.3 2.4.9 3.8.9s2.3-1.2 3.8-.9c2.6.6 4.2 4.9 4 11.6z"/><path class="band" d="M8.3 11.3h15.4l.1 2.6H8.2z"/></svg>`;
+  const SKIP = 'script, style, textarea, input, select, option, canvas, title, [contenteditable], .tribute';
+  function hit(txt) {
+    const t = low(txt); if (!t) return false;
+    if (NAMES.includes(t)) return true;
+    return /[,&]/.test(t) && t.split(/\s*(?:,|&)\s*/).some(p => NAMES.includes(p));
+  }
+  function scan(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const found = []; let n;
+    while ((n = w.nextNode())) {
+      const p = n.parentElement;
+      if (!p || p.closest(SKIP) || !hit(n.textContent)) continue;
+      if (n.nextSibling?.classList?.contains('tribute')) continue;
+      found.push(n);
+    }
+    // fotoğraf köşesi: o sanatçının avatarlarına şapka rozeti (tıklayınca not)
+    if (typeof S !== 'undefined' && S) root.querySelectorAll('.avatar[data-aid]:not(.has-tribute)').forEach(av => {
+      if (!NAMES.includes(low(S.A[+av.dataset.aid]?.[0] || ''))) return;
+      av.classList.add('has-tribute');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tribute-badge'; b.innerHTML = HAT;
+      b.setAttribute('aria-label', LANG === 'tr' ? "Beta Berk Bayındır'ın anısına" : 'In memory of Beta Berk Bayındır');
+      av.append(b);
+    });
+    for (const n of found) {
+      const s = document.createElement('span');
+      s.className = 'tribute'; s.title = LANG === 'tr' ? "Beta Berk Bayındır'ın anısına" : 'In memory of Beta Berk Bayındır';
+      s.innerHTML = HAT; n.after(s);
+    }
+  }
+  let raf = 0;
+  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; scan(document.body); }); };
+  // rozete tıklayınca: sayfa değişmesin, küçük bir not çıksın
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.tribute-badge, .tribute'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    document.querySelector('.tribute-note')?.remove();
+    const n = document.createElement('div'); n.className = 'tribute-note'; n.setAttribute('role', 'status');
+    n.innerHTML = `${HAT}<span>${LANG === 'tr' ? 'Huzur içinde yat, 3B.' : 'Rest in peace, 3B.'}</span>`;
+    document.body.append(n);
+    const r = b.getBoundingClientRect(), w = n.offsetWidth;
+    n.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    n.style.top = Math.max(8, r.top - n.offsetHeight - 10) + 'px';
+    setTimeout(() => n.classList.add('out'), 2600); setTimeout(() => n.remove(), 3200);
+  }, true);
+  new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length || m.type === 'characterData')) later(); })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('DOMContentLoaded', later);
 })();

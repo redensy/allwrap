@@ -499,3 +499,12 @@ App.init();
   });
   apply();
 })();
+
+// mobil: kaydırırken yüzen canlı düğmesi saydamlaşır (altındaki içeriği örtmesin), durunca geri gelir
+(() => {
+  let tm = 0;
+  addEventListener('scroll', () => {
+    const f = document.getElementById('liveFab'); if (!f || f.hidden) return;
+    f.classList.add('scrolling'); clearTimeout(tm); tm = setTimeout(() => f.classList.remove('scrolling'), 700);
+  }, { passive: true });
+})();
