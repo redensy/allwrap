@@ -16,6 +16,11 @@ const Story = (() => {
     off: '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>',
   };
 
+  // dokunulabilir adlar (Instagram tarzı): dokununca hikâye durur, yanında "…ya git →" düğmesi çıkar
+  const LT = id => `<span class="s-link" data-go="#/track/${id}" data-k="track">${esc(S.T[id][0])}</span>`;
+  const LA = id => `<span class="s-link" data-go="#/artist/${id}" data-k="artist">${esc(S.A[id][0])}</span>`;
+  const LC = (href, html) => `<span class="s-link" data-go="${href}" data-k="card">${html}</span>`;
+
   function build(c) {
     const tot = c.totals(), pv = c.prev(), r = c.records(), p = c.persona(), d = c.discoveries();
     const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5);
@@ -43,14 +48,14 @@ const Story = (() => {
     if (r.first) out.push({ bg: UI.trackImg(r.first.id, 600).src, html: `
       <div class="kick anim d1">${t('storyFirst')}</div>
       ${cover('track', r.first.id, 600).replace('class="cover"', 'class="cover s-cover anim d2"')}
-      <div class="big anim d3" style="font-size:clamp(28px,6cqh,52px)">${esc(S.T[r.first.id][0])}</div>
-      <div class="lead anim d4">${esc(S.A[S.T[r.first.id][1][0]][0])} · ${date(r.first.ts, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</div>` });
+      <div class="big anim d3" style="font-size:clamp(28px,6cqh,52px)">${LT(r.first.id)}</div>
+      <div class="lead anim d4">${LA(S.T[r.first.id][1][0])} · ${date(r.first.ts, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</div>` });
 
     const emoji = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' }[p.top];
     out.push({ cls: 'grad5', html: `${blobs('#ff4f7b', '#7c5cff')}
       <div class="kick anim d1">${t('persona')}</div>
       <div class="anim d2 pop" style="font-size:clamp(70px,14cqh,130px);margin:14px 0">${emoji}</div>
-      <div class="big anim d2" style="font-size:clamp(34px,7cqh,64px)">${t('p_' + p.top)}</div>
+      <div class="big anim d2" style="font-size:clamp(34px,7cqh,64px)">${LC('#/habits', t('p_' + p.top))}</div>
       <div class="lead anim d3" style="margin-top:12px">${t('pd_' + p.top)}</div>
       <div class="clock24 anim d4" data-clock="1"></div>
       <div class="lead anim d5" style="text-align:center">${t('peakHour', { h: String(p.peak).padStart(2, '0') + ':00' })}</div>` });
@@ -62,7 +67,7 @@ const Story = (() => {
         <div class="huge anim d2" style="margin:14px 0;--len:${num(d.artists.length).length}"><span class="countup" data-to="${d.artists.length}">0</span></div>
         <div class="lead anim d2">${t('storyDiscD', { n: num(d.artists.length) })}</div>
         ${avatar(na.id, 500, '').replace('class="avatar"', 'class="avatar anim d3" style="width:44%;align-self:center;margin:26px 0 14px;box-shadow:0 20px 60px rgba(0,0,0,.5)"')}
-        <div class="lead anim d4" style="text-align:center">${t('storyDiscTop', { a: `<b>${esc(S.A[na.id][0])}</b>` })}</div>` });
+        <div class="lead anim d4" style="text-align:center">${t('storyDiscTop', { a: `<b>${LA(na.id)}</b>` })}</div>` });
     }
 
     if (topA[0]) {
@@ -70,12 +75,12 @@ const Story = (() => {
       out.push({ bg: UI.artistImg(a.id, 600).src || UI.trackImg(topT[0]?.id, 600).src, html: `
         <div class="kick anim d1">${t('storyTopArtist')}</div>
         ${avatar(a.id, 700).replace('class="avatar"', 'class="avatar s-avatar anim d2 pop"')}
-        <div class="big anim d3" style="text-align:center">${esc(S.A[a.id][0])}</div>
+        <div class="big anim d3" style="text-align:center">${LA(a.id)}</div>
         <div class="lead anim d4" style="text-align:center;margin-top:10px">${t('storyTopArtistD', { n: num(a.plays), h: num(a.sec / 3600, 1) })}</div>` });
       out.push({ cls: 'grad3', html: `${blobs('#ff4f7b', '#ffb547')}
         <div class="big anim d1" style="font-size:clamp(30px,6cqh,56px)">${t('storyTop5A')}</div>
         <div class="s-list">${topA.map((x, i) => `<div class="s-item anim d${Math.min(5, i + 1)}"><span class="n">${i + 1}</span>${avatar(x.id, 200)}
-          <div style="min-width:0"><div class="t">${esc(S.A[x.id][0])}</div><div class="s">${num(x.plays)} ${t('plays')}</div></div></div>`).join('')}</div>` });
+          <div style="min-width:0"><div class="t">${LA(x.id)}</div><div class="s">${num(x.plays)} ${t('plays')}</div></div></div>`).join('')}</div>` });
     }
 
     if (topT[0]) {
@@ -83,19 +88,19 @@ const Story = (() => {
       out.push({ bg: UI.trackImg(x.id, 600).src, music: true, html: `
         <div class="kick anim d1">${t('storyTopSong')}</div>
         ${cover('track', x.id, 700).replace('class="cover"', 'class="cover s-cover anim d2 pop"')}
-        <div class="big anim d3" style="font-size:clamp(30px,6.5cqh,60px)">${esc(S.T[x.id][0])}</div>
-        <div class="lead anim d4">${esc(S.T[x.id][1].map(a => S.A[a][0]).join(', '))}</div>
+        <div class="big anim d3" style="font-size:clamp(30px,6.5cqh,60px)">${LT(x.id)}</div>
+        <div class="lead anim d4">${S.T[x.id][1].map(LA).join(', ')}</div>
         <div class="lead anim d5" style="margin-top:10px;opacity:.8">${t('storyTopSongD', { n: num(x.plays) })}</div>` });
       out.push({ cls: 'grad2', html: `${blobs('#338ced', '#db2777')}
         <div class="big anim d1" style="font-size:clamp(30px,6cqh,56px)">${t('storyTop5T')}</div>
         <div class="s-list">${topT.map((y, i) => `<div class="s-item anim d${Math.min(5, i + 1)}"><span class="n">${i + 1}</span>${cover('track', y.id, 200)}
-          <div style="min-width:0"><div class="t">${esc(S.T[y.id][0])}</div><div class="s">${esc(S.A[S.T[y.id][1][0]][0])} · ${num(y.plays)}</div></div></div>`).join('')}</div>` });
+          <div style="min-width:0"><div class="t">${LT(y.id)}</div><div class="s">${LA(S.T[y.id][1][0])} · ${num(y.plays)}</div></div></div>`).join('')}</div>` });
     }
 
     if (r.obs && r.obs.id !== topT[0]?.id) out.push({ bg: UI.trackImg(r.obs.id, 600).src, html: `
       <div class="kick anim d1">${t('storyObs')}</div>
       ${cover('track', r.obs.id, 600).replace('class="cover"', 'class="cover s-cover anim d2 pop"')}
-      <div class="big anim d3" style="font-size:clamp(28px,6cqh,52px)">${esc(S.T[r.obs.id][0])}</div>
+      <div class="big anim d3" style="font-size:clamp(28px,6cqh,52px)">${LT(r.obs.id)}</div>
       <div class="lead anim d4">${t('obsessionV', { n: r.obs.count })} · ${date(r.obs.from, { day: 'numeric', month: 'long' })}</div>` });
 
     if (r.bigDay) out.push({ cls: 'grad6', html: `${blobs('#ff4f7b', '#338ced')}
@@ -124,7 +129,7 @@ const Story = (() => {
       if (loyal.length) out.push({ bg: UI.artistImg(loyal[0], 600).src, html: `
         <div class="kick anim d1">${t('loyalArtist')}</div>
         ${avatar(loyal[0], 700).replace('class="avatar"', 'class="avatar s-avatar anim d2 pop"')}
-        <div class="big anim d3" style="text-align:center">${esc(S.A[loyal[0]][0])}</div>
+        <div class="big anim d3" style="text-align:center">${LA(loyal[0])}</div>
         <div class="lead anim d4" style="text-align:center;margin-top:10px">${t('loyalArtistD', { n: S.years.filter(y => !S.ctx(String(y), c.mask).empty).length })}</div>` });
     }
 
@@ -133,16 +138,16 @@ const Story = (() => {
       <div class="big anim d1" style="font-size:clamp(26px,5cqh,46px);margin-bottom:16px">${t('storyMonths')}</div>
       <div class="anim d2" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px">${ms.map(m => `<div style="min-width:0">
         ${cover('track', m.topTrack, 240)}<div style="font:700 11px var(--display);margin-top:5px;text-transform:uppercase;letter-spacing:.06em;opacity:.8">${monthName(m.m)}${isAll ? ' ' + String(m.y).slice(2) : ''}</div>
-        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.T[m.topTrack][0])}</div></div>`).join('')}</div>` });
+        <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${LT(m.topTrack)}</div></div>`).join('')}</div>` });
 
     out.push({ bg: UI.artistImg(topA[0]?.id, 600).src, summary: true, html: `
       <div class="kick anim d1" style="text-align:center">${UI.logoHtml()} ${esc(P)}</div>
       ${topA[0] ? avatar(topA[0].id, 500).replace('class="avatar"', 'class="avatar anim d1" style="width:38%;align-self:center;margin:16px 0 4px;box-shadow:0 20px 60px rgba(0,0,0,.5)"') : ''}
       <div class="s-summary anim d2">
-        <div><h5>${t('topArtists')}</h5><ol>${topA.map((x, i) => `<li>${i + 1}. ${esc(S.A[x.id][0])}</li>`).join('')}</ol></div>
-        <div><h5>${t('topTracks')}</h5><ol>${topT.map((x, i) => `<li>${i + 1}. ${esc(S.T[x.id][0])}</li>`).join('')}</ol></div>
+        <div><h5>${t('topArtists')}</h5><ol>${topA.map((x, i) => `<li>${i + 1}. ${LA(x.id)}</li>`).join('')}</ol></div>
+        <div><h5>${t('topTracks')}</h5><ol>${topT.map((x, i) => `<li>${i + 1}. ${LT(x.id)}</li>`).join('')}</ol></div>
         <div><h5>${t('minutesC')}</h5><div class="sv">${num(minutes)}</div></div>
-        <div><h5>${t('persona')}</h5><div class="sv" style="font-size:20px">${t('p_' + p.top)}</div></div>
+        <div><h5>${t('persona')}</h5><div class="sv" style="font-size:20px">${LC('#/habits', t('p_' + p.top))}</div></div>
       </div>
       <div class="s-actions anim d3"><button class="btn" onclick="Share.summary()">${t('downloadCard')}</button>
         <button class="btn glass" onclick="Story.close();Video.record()">🎬 ${t('downloadVideo')}</button>
@@ -165,13 +170,22 @@ const Story = (() => {
     requestAnimationFrame(step);
   }
 
+  // büyük başlık slayta sığmıyorsa (uzun ad) sığana kadar küçült; boşluklu adlar satır atlayabilir
+  function fitText(e) {
+    if (e.dataset.fs0 == null) e.dataset.fs0 = e.style.fontSize;  // satır içi clamp(...) varsa koru
+    e.style.fontSize = e.dataset.fs0;
+    let fs = parseFloat(getComputedStyle(e).fontSize), n = 0;
+    while (e.scrollWidth > e.clientWidth + 1 && fs > 18 && n++ < 40) { fs *= .92; e.style.fontSize = fs + 'px'; }
+  }
   function go(i) {
+    hidePop(true);
     if (i < 0) i = 0;
     if (i >= slides.length) { close(); return; }
     cur = i; elapsed = 0; start = performance.now();
     document.querySelectorAll('#storySlides .slide').forEach((el, k) => el.classList.toggle('on', k === i));
     document.querySelectorAll('#storyBars i').forEach((el, k) => { el.classList.toggle('done', k < i); el.querySelector('b').style.width = k < i ? '100%' : '0'; });
     const el = document.querySelector(`#storySlides .slide[data-i="${i}"]`);
+    el.querySelectorAll('.big, .huge:not(:has(.countup))').forEach(fitText);
     el.querySelectorAll('.countup').forEach(countUp);
     const ck = el.querySelector('[data-clock]');
     if (ck && !ck.firstChild) Charts.clock(ck, App.ctx().hours(), { size: 260, color: '#fff', labels: true });
@@ -254,6 +268,37 @@ const Story = (() => {
   function sendVol() { cmd('setVolume', [vol]); }
   function setPaused(v) { paused = v; $('#storyPause').innerHTML = paused ? ICON.play : ICON.pause; }
 
+  // ---- dokunulabilir adlar: hap düğme
+  let pop = null, popPaused = false, resume = null;
+  function hidePop(quiet) {
+    if (!pop) return false;
+    pop.remove(); pop = null;
+    if (!quiet) setPaused(popPaused);
+    return true;
+  }
+  function showPop(ln) {
+    hidePop(true);
+    popPaused = paused; setPaused(true);
+    const stage = $('#storyStage'), sr = stage.getBoundingClientRect(), r = ln.getBoundingClientRect();
+    const k = ln.dataset.k;
+    pop = document.createElement('button');
+    pop.type = 'button'; pop.className = 's-go';
+    pop.innerHTML = `${t(k === 'track' ? 'goTrack' : k === 'artist' ? 'goArtist' : 'goCard')} <span aria-hidden="true">→</span>`;
+    stage.appendChild(pop);
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = r.left - sr.left + r.width / 2 - w / 2, y = r.bottom - sr.top + 8;
+    if (y + h > sr.height - 12) y = r.top - sr.top - h - 8;  // altta yer yoksa üstte
+    pop.style.left = Math.max(10, Math.min(x, sr.width - w - 10)) + 'px';
+    pop.style.top = y + 'px';
+    pop.onclick = e => {
+      e.stopPropagation();
+      resume = { cur, period: App.state.period, t: Date.now() };  // dönünce aynı slayttan devam
+      const href = ln.dataset.go;
+      hidePop(true); close();
+      location.hash = href;
+    };
+  }
+
   function open() {
     const c = App.ctx();
     if (c.empty) return;
@@ -265,10 +310,13 @@ const Story = (() => {
     $('#story').hidden = false;
     document.body.style.overflow = 'hidden';
     setPaused(false); setMusic();
-    go(0);
+    const back = resume && resume.period === c.period && Date.now() - resume.t < 30 * 60000 ? resume.cur : 0;
+    resume = null;
+    go(back);
     cancelAnimationFrame(timer); timer = requestAnimationFrame(tick);
   }
   function close() {
+    hidePop(true);
     $('#story').hidden = true; $('#storyAudio').innerHTML = ''; started = false; clearTimeout(fallback);
     document.body.style.overflow = '';
     cancelAnimationFrame(timer); timer = null;
@@ -300,12 +348,18 @@ const Story = (() => {
     let hold;
     $('#storyStage').addEventListener('pointerdown', e => {
       held = false;
-      if (e.target.closest(INTERACTIVE)) return;
+      if (e.target.closest(INTERACTIVE) || e.target.closest('.s-link')) return;
       hold = setTimeout(() => { held = true; setPaused(true); }, 220);
     });
     $('#storyStage').addEventListener('pointerup', () => { clearTimeout(hold); if (held && paused) setPaused(false); });
+    // hikâye kutusunun dışına (karartılmış alan) dokununca da düğme kapansın
+    $('#story').addEventListener('click', e => { if (pop && !e.target.closest('#storyStage')) hidePop(); });
     $('#storyStage').addEventListener('click', e => {
       if (held) { held = false; return; }
+      // ad: düğmeyi göster (gitme); düğme açıkken başka yere dokunmak sadece kapatır (ileri/geri yok)
+      const ln = e.target.closest('.s-link');
+      if (ln) { if (pop && pop._for === ln) hidePop(); else { showPop(ln); pop._for = ln; } return; }
+      if (pop && !e.target.closest('.s-go')) { hidePop(); return; }
       if (e.target.closest(INTERACTIVE) || e.target.closest('.story-nav')?.matches(':focus-visible')) return;
       const r = $('#storyStage').getBoundingClientRect();
       if (e.clientY - r.top < 70) return;  // üst çubuk bölgesi
@@ -324,7 +378,7 @@ const Story = (() => {
     $('#storyStage').addEventListener('touchend', e => {
       if (sx == null) return;
       const dx = e.changedTouches[0].clientX - sx; sx = null;
-      if (Math.abs(dx) > 60) { held = true; go(cur + (dx < 0 ? 1 : -1)); }  // kaydırma sonrası gelen tıklama sayılmasın
+      if (Math.abs(dx) > 60) { held = true; go(cur + (dx < 0 ? 1 : -1)); }  // go() düğmeyi de kapatır  // kaydırma sonrası gelen tıklama sayılmasın
     });
   }
 
