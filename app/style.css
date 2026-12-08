@@ -1307,65 +1307,7 @@ html[data-style=chrome] .row .bar i { background: linear-gradient(180deg, rgba(2
 html[data-bg] body { background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.45)), var(--user-bg) center / cover fixed; }
 html[data-bg] #ambient { display: none; }
 
-.style-pick i[data-st=aero] { border-radius: 6px 6px 3px 3px; border: 1px solid rgba(255,255,255,.7);
-  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 45%, rgba(110,170,220,.35) 46%, rgba(60,120,180,.35)), linear-gradient(180deg, #5aa0e6, #3aa04a); }
-
-/* ——— deneysel stil: Aero (Win7 esintisi) — cam pencereler, parlak başlık şeridi, pencere düğmeleri ——— */
-html[data-style=aero] { --r: 8px; --r-sm: 6px; --font: 'Segoe UI', 'Inter', system-ui, sans-serif; --display: var(--font);
-  --glass: rgba(20, 40, 70, .55); --glass-2: rgba(255,255,255,.14); --line: rgba(255,255,255,.35); --tx-2: #d6e2f0; --tx-3: #9fb3c8; }
-/* varsayılan masaüstü: özgün gökyüzü + yeşil tepeler (kendi görselin seçiliyse o kullanılır) */
-html[data-style=aero]:not([data-bg]) body { background:
-  radial-gradient(140% 60% at 30% 110%, #3f9a2c 0 38%, transparent 38.5%),
-  radial-gradient(120% 55% at 85% 115%, #58b33a 0 40%, transparent 40.5%),
-  radial-gradient(60% 18% at 20% 28%, rgba(255,255,255,.75), transparent 70%),
-  radial-gradient(45% 14% at 70% 20%, rgba(255,255,255,.6), transparent 70%),
-  linear-gradient(180deg, #1f63c6 0%, #4f97e3 45%, #a9d3f5 70%, #7cc25a 71%) fixed; }
-html[data-style=aero] #ambient { display: none; }
-html[data-style=aero] .card { padding-top: 46px; border: 1px solid rgba(255,255,255,.55); border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.16) 18px, rgba(140,185,230,.28) 19px, rgba(110,160,215,.3) 34px, transparent 35px),
-    rgba(18, 32, 54, .72);
-  backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.7); }
-html[data-style=aero] .card > h3:first-child, html[data-style=aero] .card > .card-h:first-child h3 { position: absolute; top: 8px; left: 12px; right: 96px; margin: 0;
-  font: 400 13px var(--font); color: #0d1b2a; text-shadow: 0 0 8px #fff, 0 0 12px #fff; white-space: nowrap; overflow: hidden; }
-/* pencere düğmeleri: küçült, büyüt, kapat */
-html[data-style=aero] .card::before { content: ""; position: absolute; top: 4px; right: 8px; width: 82px; height: 19px; border-radius: 0 0 5px 5px; pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1) 48%, transparent 50%) ,
-    linear-gradient(90deg, rgba(150,180,220,.6) 0 25px, rgba(0,0,0,.3) 25px 26px, rgba(150,180,220,.6) 26px 50px, rgba(0,0,0,.3) 50px 51px, #c9452f 51px);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.4); }
-html[data-style=aero] .card::after { content: "×"; position: absolute; top: 3px; right: 20px; font: 700 15px/19px var(--font); color: #fff; text-shadow: 0 0 3px #000; pointer-events: none; }
-html[data-style=aero] .sidebar { background: rgba(20, 45, 80, .55); backdrop-filter: blur(18px) saturate(1.5); border-right: 1px solid rgba(255,255,255,.4); }
-html[data-style=aero] .topbar { backdrop-filter: blur(14px); }
-html[data-style=aero] .btn, html[data-style=aero] .chip, html[data-style=aero] .seg button { border-radius: 4px !important; border: 1px solid rgba(255,255,255,.45);
-  background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.08) 50%, rgba(0,0,0,.12) 51%, rgba(255,255,255,.1)); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.5); }
-html[data-style=aero] .btn:hover, html[data-style=aero] .chip:hover { background: linear-gradient(180deg, rgba(200,235,255,.6), rgba(120,190,240,.3) 50%, rgba(60,140,210,.35) 51%, rgba(150,210,250,.4)); }
-html[data-style=aero] .chip.on, html[data-style=aero] .seg button.on { background: linear-gradient(180deg, #e8f5ff, #b9dcf7 50%, #8cc3ee 51%, #bfe2fa); color: #0d1b2a; text-shadow: none; }
-html[data-style=aero] .nav-a.on { background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.1)); border: 1px solid rgba(255,255,255,.5); }
-html[data-style=aero] .story-cta { border-radius: 6px; border: 1px solid rgba(255,255,255,.6); background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,.05) 50%, transparent 51%), linear-gradient(180deg, #2f7fd8, #1b4f9c); box-shadow: 0 0 14px rgba(120,190,255,.6); }
-html[data-style=aero] .sug, html[data-style=aero] .live { background: rgba(18, 32, 54, .6); border: 1px solid rgba(255,255,255,.45); border-radius: 8px; backdrop-filter: blur(12px); }
-html[data-style=aero] .page-h h1 { font-weight: 300; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
-/* ayarlar: kategori menüsü */
-.set-menu { display: grid; gap: 10px; margin: 6px 0 10px; }
-.set-menu[hidden] { display: none; }
-.set-menu button { display: grid; grid-template-columns: 44px 1fr 20px; gap: 14px; align-items: center; text-align: left; padding: 14px 16px;
-  border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass); color: var(--tx); cursor: pointer; font: inherit; transition: background .15s, border-color .15s; }
-.set-menu button:hover { background: var(--glass-2); border-color: rgba(var(--a1), .4); }
-.set-menu button > svg:first-child { width: 44px; height: 44px; padding: 10px; border-radius: 12px; background: rgba(var(--a1), .14); color: var(--accent);
-  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.set-menu b { display: block; font-size: 15.5px; } .set-menu small { color: var(--tx-2); font-size: 13px; }
-.set-menu .chev { width: 18px; height: 18px; fill: none; stroke: var(--tx-3); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.set-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 6px 12px 6px 6px; border: 0; border-radius: 999px;
-  background: var(--glass); color: var(--tx); font: 600 15px var(--font); cursor: pointer; }
-.set-back[hidden] { display: none; }
-.set-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.set-back:hover { background: var(--glass-2); }
-.tabbed .tab-off { display: none !important; }
-.tabbed .setup-step .sn { display: none; }
-.tabbed .setup-step { grid-template-columns: 1fr; }
-/* Aero düzeltmeleri: başlık şeridindeki yazılar */
-html[data-style=aero] .card > h3:first-child { justify-content: flex-start; align-items: center; gap: 6px; }
-html[data-style=aero] .card > h3:first-child .dim { color: #23384f; text-shadow: 0 0 6px rgba(255,255,255,.9); margin-left: 4px; }
-html[data-style=aero] .card > h3:first-child .info, html[data-style=aero] .card > h3:first-child button { flex: none; }
+.style-pick i[data-st=aero] { border-radius: 5px; border: 4px solid rgba(170,205,240,.85); border-top-width: 9px; background: #fff; box-shadow: 0 0 0 1px #24456e; }
 
 /* ——— deneysel stil: XP (Luna esintisi) — mavi başlık çubuklu bej pencereler, yeşil başlat düğmesi ——— */
 .style-pick i[data-st=xp] { border-radius: 7px 7px 2px 2px; border: 1px solid #0831d9;
@@ -1432,3 +1374,66 @@ html[data-style=xp] .page-h p { color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0
 html[data-style=xp] .hero { border-radius: 8px 8px 0 0; border: 3px solid #0831d9; }
 html[data-style=xp] .card .d.up, html[data-style=xp] .card .move.up { color: #1a7f2e; } html[data-style=xp] .card .d.down, html[data-style=xp] .card .move.down { color: #b3261e; }
 html[data-style=xp] .card .move.new { color: #b86e00; }
+
+/* ——— deneysel stil: Aero (Win7 esintisi) — cam çerçeveli beyaz pencereler, Gezgin bölmesi, koyu görev çubuğu ——— */
+html[data-style=aero] { --r: 8px; --r-sm: 4px; --font: 'Segoe UI', 'Inter', system-ui, sans-serif; --display: var(--font);
+  --glass: rgba(255,255,255,.1); --glass-2: rgba(255,255,255,.18); --line: rgba(255,255,255,.3); }
+/* masaüstü: koyu mavi zemin, çapraz ışık huzmeleri (özgün) */
+html[data-style=aero]:not([data-bg]) body { background:
+  radial-gradient(70% 45% at 72% 38%, rgba(140,220,255,.55), transparent 70%),
+  linear-gradient(118deg, transparent 38%, rgba(160,230,255,.22) 44%, transparent 50%, transparent 56%, rgba(120,210,255,.16) 60%, transparent 66%),
+  radial-gradient(120% 90% at 50% 120%, #0a2a5c, transparent 70%),
+  linear-gradient(160deg, #0b3e8a 0%, #1a6cc4 45%, #2d8fd8 60%, #0d4a96 100%) fixed; }
+html[data-style=aero] #ambient { display: none; }
+/* pencere: kalın cam çerçeve (kenarlık) + beyaz içerik */
+html[data-style=aero] .card { --tx: #1e1e1e; --tx-2: #3b4a5a; --tx-3: #6b7785; --glass: #f3f7fc; --glass-2: #e5effa; --line: #d5dfea;
+  color: #1e1e1e; padding: 18px 20px; border: 7px solid rgba(180, 210, 240, .55); border-top-width: 30px; border-radius: 8px;
+  background: #fff padding-box; background-clip: padding-box;
+  box-shadow: 0 0 0 1px rgba(0, 20, 50, .55), inset 0 0 0 1px rgba(80, 110, 150, .6), 0 12px 32px rgba(0,0,0,.45);
+  backdrop-filter: blur(10px) saturate(1.3); }
+html[data-style=aero] .card > h3:first-child { position: absolute; top: -26px; left: -1px; right: 96px; margin: 0; justify-content: flex-start; align-items: center; gap: 6px;
+  font: 400 12.5px var(--font); color: #000; text-shadow: 0 0 10px #fff, 0 0 6px #fff, 0 0 3px #fff; white-space: nowrap; overflow: hidden; }
+html[data-style=aero] .card > h3:first-child .dim { color: #2a3b4f; }
+/* başlık düğmeleri: küçült, büyüt (gri cam), kapat (kırmızı, geniş) */
+html[data-style=aero] .card::before { content: ""; position: absolute; top: -31px; right: -2px; width: 93px; height: 19px; pointer-events: none; border-radius: 0 0 5px 5px;
+  background:
+    linear-gradient(180deg, #fff 0 0) 9px 11px / 9px 2px no-repeat,
+    linear-gradient(180deg, #fff 0 0) 36px 5px / 10px 8px no-repeat,
+    linear-gradient(180deg, rgba(120,140,170,.9) 0 0) 38px 7px / 6px 4px no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 50%, rgba(0,0,0,.05) 51%, rgba(255,255,255,.2)) 0 0 / 100% 100%,
+    linear-gradient(90deg, rgba(150,175,210,.85) 0 26px, rgba(40,60,90,.8) 26px 27px, rgba(150,175,210,.85) 27px 52px, rgba(40,60,90,.8) 52px 53px, #c7432b 53px, #e06a4f);
+  box-shadow: 0 0 0 1px rgba(20,40,70,.8), inset 0 0 0 1px rgba(255,255,255,.45); }
+html[data-style=aero] .card::after { content: "✕"; position: absolute; top: -31px; right: 12px; font: 700 12px/19px Arial, sans-serif; color: #fff; text-shadow: 0 0 3px #400; pointer-events: none; }
+html[data-style=aero] .card .d.up, html[data-style=aero] .card .move.up { color: #1a7f2e; } html[data-style=aero] .card .d.down, html[data-style=aero] .card .move.down { color: #b3261e; }
+html[data-style=aero] .card .move.new { color: #b86e00; }
+html[data-style=aero] .card .row:hover { background: linear-gradient(180deg, #f2f8fe, #dcebfc); box-shadow: inset 0 0 0 1px #7da2ce; }
+html[data-style=aero] .card .bar { background: #e6e6e6; box-shadow: inset 0 0 0 1px #bcbcbc; }
+html[data-style=aero] .card .bar i { background: linear-gradient(180deg, #b6f0a2, #37c32a 45%, #1fa818 55%, #5fd84c); }
+/* kenar çubuğu: Gezgin gezinme bölmesi */
+html[data-style=aero] .sidebar { background: linear-gradient(180deg, rgba(240,246,252,.94), rgba(225,236,248,.94)); backdrop-filter: blur(12px); border-right: 1px solid #a0b5cf;
+  --tx: #1e1e1e; --tx-2: #34465a; --tx-3: #6b7785; --glass: rgba(255,255,255,.7); --glass-2: #e5effa; --line: #c9d6e5; color: #1e1e1e; }
+html[data-style=aero] .brand { color: #1e3c6e; }
+html[data-style=aero] .nav-a { color: #1e1e1e; border: 1px solid transparent; border-radius: 3px; }
+html[data-style=aero] .nav-a svg { color: #2a5ea8; }
+html[data-style=aero] .nav-a:hover { background: linear-gradient(180deg, #f5fafe, #e3effc); border-color: #b8d6fb; }
+html[data-style=aero] .nav-a.on { background: linear-gradient(180deg, #e5f1fd, #c4e0fc); border-color: #7da2ce; color: #000; }
+html[data-style=aero] .nav-a.on svg { color: #1c4f96; }
+/* başlat küresi */
+html[data-style=aero] .story-cta { border-radius: 999px; color: #fff; text-shadow: 0 1px 2px #002a66; border: 1px solid #0a2a5a;
+  background: radial-gradient(60% 50% at 50% 115%, rgba(120,255,140,.65), transparent 70%), linear-gradient(180deg, #7fc4ff 0, #2b7fd6 48%, #0b4fa8 52%, #1a6cc4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 0 14px rgba(80,170,255,.55); }
+html[data-style=aero] .sug, html[data-style=aero] .live { --tx: #1e1e1e; --tx-2: #3b4a5a; --tx-3: #6b7785; --glass: #f3f7fc; --glass-2: #e5effa; --line: #d5dfea;
+  color: #1e1e1e; background: #fff; border: 1px solid #a0b5cf; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+/* koyu cam görev çubuğu */
+html[data-style=aero] .topbar { background: linear-gradient(180deg, rgba(60,90,130,.75), rgba(20,35,60,.82) 50%, rgba(10,20,40,.88)); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+/* düğmeler: Win7 gri gradyanlı */
+html[data-style=aero] .btn, html[data-style=aero] .chip, html[data-style=aero] .seg button { border-radius: 3px !important; border: 1px solid #707070; color: #000; text-shadow: none;
+  background: linear-gradient(180deg, #f2f2f2 0, #ebebeb 50%, #dddddd 51%, #cfcfcf); }
+html[data-style=aero] .btn:hover, html[data-style=aero] .chip:hover { border-color: #3c7fb1; background: linear-gradient(180deg, #eaf6fd 0, #d9f0fc 50%, #bee6fd 51%, #a7d9f5); }
+html[data-style=aero] .chip.on, html[data-style=aero] .seg button.on { border-color: #2c628b; background: linear-gradient(180deg, #e5f4fc, #c4e5f6 50%, #98d1ef 51%, #68b3db); color: #000; }
+html[data-style=aero] .seg { background: none; border: 0; gap: 3px; }
+html[data-style=aero] .hero { border: 7px solid rgba(180,210,240,.55); border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,20,50,.55), 0 12px 32px rgba(0,0,0,.45); }
+html[data-style=aero] .page-h h1 { color: #fff; font-weight: 300; text-shadow: 0 0 12px rgba(120,200,255,.6), 0 2px 8px rgba(0,0,0,.5); }
+html[data-style=aero] .page-h p { color: #e3f0ff; }
+html[data-style=aero] .card { overflow: clip; overflow-clip-margin: border-box; }
