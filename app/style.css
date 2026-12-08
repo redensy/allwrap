@@ -1440,6 +1440,8 @@ html[data-style=aero] .card { overflow: clip; overflow-clip-margin: border-box; 
 /* ayarlar: kategori menüsü */
 .set-menu { display: grid; gap: 10px; margin: 6px 0 10px; }
 .set-menu[hidden] { display: none; }
+.web-acc-sec[data-tab=home] > .sn { display: none; }
+.web-acc-sec[data-tab=home] { margin-top: 6px; }
 .set-menu button { display: grid; grid-template-columns: 44px 1fr 20px; gap: 14px; align-items: center; text-align: left; padding: 14px 16px;
   border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--glass); color: var(--tx); cursor: pointer; font: inherit; transition: background .15s, border-color .15s; }
 .set-menu button:hover { background: var(--glass-2); border-color: rgba(var(--a1), .4); }

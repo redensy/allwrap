@@ -418,7 +418,7 @@ const Setup = (() => {
     ['dev', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
   ];
   function tabsOf(box) {
-    const of = el => el.matches('.danger, .setup-run, .web-acc-sec') || el.querySelector('#drop, .takeout-btn, #fixOpen, #bkUp') ? 'data'
+    const of = el => el.matches('.web-acc-sec') ? 'home' : el.matches('.danger, .setup-run') || el.querySelector('#drop, .takeout-btn, #fixOpen, #bkUp') ? 'data'
       : el.matches('.adv') || el.querySelector('#lbForm') ? 'pl' : el.querySelector('.theme-pick') ? 'look' : 'dev';
     box.querySelectorAll(':scope > .setup-step, :scope > .setup-run, :scope > .adv, :scope > .data-sec, :scope > .danger, :scope > .install-row')
       .forEach(el => el.dataset.tab = of(el));
@@ -427,6 +427,7 @@ const Setup = (() => {
       <svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span><b>${tx('tab_' + k)}</b><small>${tx('tabd_' + k)}</small></span>
       <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</nav>
       <button type="button" class="set-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span></span></button>`);
+    const acc = box.querySelector(':scope > .web-acc-sec'); if (acc) box.querySelector('.set-menu').after(acc);  // web: Google hesabı + çıkış ilk menüde
     box.querySelector('.set-menu').onclick = e => { const b = e.target.closest('[data-go]'); if (b) tab(b.dataset.go); };
     box.querySelector('.set-back').onclick = () => tab(null);
     tab(null);
@@ -436,7 +437,7 @@ const Setup = (() => {
     box.classList.toggle('tabbed', true); box.dataset.tab = k || '';
     box.querySelector('.set-menu').hidden = !!k;
     const back = box.querySelector('.set-back'); back.hidden = !k; back.querySelector('span').textContent = k ? tx('tab_' + k) : '';
-    box.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== k));
+    box.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== (k || 'home')));
     box.closest('.sheet, #setupSheet')?.scrollTo?.(0, 0); box.scrollTop = 0;
   }
 
