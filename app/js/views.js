@@ -112,7 +112,7 @@ const Views = (() => {
         ${podium(kind, all, subFn)}
         <section class="sec">
           <div class="toolbar"><input class="input" id="listFilter" type="search" placeholder="${t('filter')}"></div>
-          <div class="card" style="padding:8px"><div class="rows" id="listRows"></div></div>
+          <div class="card pad-s"><div class="rows" id="listRows"></div></div>
           <button class="btn glass more-btn" id="moreBtn">${t('showMore')}</button>
         </section>`;
       return {
@@ -437,7 +437,7 @@ const Views = (() => {
       <div class="grid g-auto">${pls.map((p, k) => {
         const top = p.ids.filter(i => S.T[i] && S.T[i][0]).sort((a, b) => all[b] - all[a]);
         const mosaic = top.length >= 4 ? `<div class="pl-cover">${top.slice(0, 4).map(i => cover('track', i, 200)).join('')}</div>` : top.length ? cover('track', top[0], 400) : `<div class="cover">${UI.ph(p.name)}</div>`;
-        return `<div class="card" style="padding:16px"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center">
+        return `<div class="card pad-m"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center">
           ${mosaic}<div style="min-width:0"><h3 style="margin:0 0 4px;color:var(--tx);font-size:18px">${esc(p.name)}</h3>
           <div class="muted">${t('plTracks', { n: num(p.total) })}${p.created ? ' · ' + date(Date.parse(p.created) / 1000, { month: 'short', year: 'numeric' }) : ''}</div>
           <div class="dim" style="font-size:13px">${t('plPlays', { n: num(p.plays) })}</div></div></div>
