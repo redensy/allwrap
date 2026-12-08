@@ -132,7 +132,8 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     if (yts && settings.lbUser) setTimeout(lbTick, 4000);
     // işaretten önce kaydedilmiş eski yarım veri: çok sanatçı var ama hiçbirinin fotoğrafı yok → yarım say
     if (yts && meta.partial === undefined && !sample && inputs.length && (yts.artists || []).length >= 20 && !yts.artists.some(a => a && a[1])) meta.partial = true;
-    if (yts && EDrive.enabled() && EDrive.signedIn() && !meta.partial) setTimeout(() => pullDrive(false), 1500);
+    // giriş süresi dolduysa Google penceresi açılır (kullanıcı tercihi: elle "Eşitle"ye basmaktansa)
+    if (yts && EDrive.enabled() && !meta.partial) setTimeout(() => pullDrive(false, false, true), 1500);
     if (meta.partial && inputs.length) { log('  Önceki işleme yarım kalmış (sanatçı fotoğrafları eksik): kaldığı yerden sürüyor'); setTimeout(build, 1200); }
   }
 
@@ -249,7 +250,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       job.running = false; job.finished = Date.now() / 1000; job.prog = null;
     }
     if (job.ok) {
-      if (EDrive.enabled() && (meta.drive || meta.gWant)) pushDrive(false);  // giriş süresi dolmuşsa kenar kartı "Kaydet" der
+      if (EDrive.enabled() && (meta.drive || meta.gWant)) pushDrive(false, true);  // giriş süresi dolmuşsa kenar kartı "Kaydet" der
       else if (!meta.declined) setTimeout(askSave, 1200);
     }
   }
@@ -306,8 +307,8 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   // ------------------------------------------------------------ Drive
   /** Google girişi. Test modunda listede olmayan hesap Google'ın kendi "Erişim engellendi" sayfasını görür; uygulamaya
       sadece "pencere kapandı/iptal" döner, ayırt edilemez → etkileşimli girişte her başarısızlıkta erişim isteme önerilir. */
-  async function login(interactive) {
-    try { return await EDrive.signIn(interactive); }
+  async function login(interactive, auto) {
+    try { return await EDrive.signIn(interactive || auto); }
     catch (e) { e.login = true; if (interactive) loginFailed(); throw e; }
   }
   function loginFailed() {
@@ -334,12 +335,12 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
   const MB = n => (n / 1048576).toLocaleString(lang(), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
-  async function pushDrive(interactive = true) {
+  async function pushDrive(interactive = true, auto = false) {
     if (sample || !yts) return;
     const st = document.querySelector('#wSaveSt'); if (st) st.textContent = tx('syncing');
     let box = interactive ? busyBox(tx('bLogin'), tx('bLoginD')) : null;
     try {
-      await login(interactive);
+      await login(interactive, auto);
       box?.set(tx('bPush'), tx('bPushD'));
       await EDrive.save('allwrap-data.json.gz', yts);
       await EDrive.save('allwrap-inputs.json.gz', { inputs, rules, settings, lb: lbCache, saved: meta.saved || Date.now() });
@@ -351,10 +352,10 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     refreshUi();
   }
   /** Drive'daki kayıt daha yeniyse onu yükler. quietSame: zaten güncelse bildirim yok (eşitle → hemen ardından kaydeder) */
-  async function pullDrive(interactive, quietSame) {
+  async function pullDrive(interactive, quietSame, auto) {
     let box = interactive ? busyBox(tx('bLogin'), tx('bLoginD')) : null;
     try {
-      await login(interactive);
+      await login(interactive, auto);
       box?.set(tx('bPull'), tx('bFind'));
       const extra = await EDrive.load('allwrap-inputs.json.gz');
       if (!extra) { meta.gWant = 1; await idb.set('meta', meta); box?.close(); if (interactive && !quietSame) UI.toast(tx('noDrive')); return false; }
