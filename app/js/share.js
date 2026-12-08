@@ -36,6 +36,21 @@ const Share = (() => {
       return null;
     } finally { release(); }
   }
+  // anma: Beta Berk Bayındır'ın fotoğrafının köşesine fötr şapka rozeti (uygulamadakiyle aynı)
+  const TRIB = ['beta berk bayındır'];
+  const isTrib = n => TRIB.includes((n || '').toLocaleLowerCase('tr').trim());
+  const HAT_BRIM = new Path2D('M1 15.2a15 3.6 0 1 0 30 0a15 3.6 0 1 0 -30 0'), HAT_CROWN = new Path2D('M8.2 15.2C8 8.5 9.6 4.2 12.2 3.6c1.5-.3 2.4.9 3.8.9s2.3-1.2 3.8-.9c2.6.6 4.2 4.9 4 11.6z'),
+    HAT_BAND = new Path2D('M8.3 11.3h15.4l.1 2.6H8.2z');
+  function hatBadge(x, cx, cy, r) {
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = r * .4; x.shadowOffsetY = r * .1;
+    const g = x.createRadialGradient(cx - r * .3, cy - r * .4, r * .1, cx, cy, r); g.addColorStop(0, '#fff'); g.addColorStop(1, '#e8e2d6');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    x.shadowColor = 'transparent';
+    x.translate(cx, cy); x.rotate(-12 * Math.PI / 180); const k = r * 1.44 / 32; x.scale(k, k); x.translate(-16, -10);
+    x.fillStyle = '#1d1d22'; x.fill(HAT_BRIM); x.fill(HAT_CROWN); x.fillStyle = '#b08d57'; x.fill(HAT_BAND);
+    x.restore();
+  }
   function drawImg(x, img, dx, dy, s, { ytq = false, round = 24, circle = false, name = '' } = {}) {
     x.save();
     x.beginPath();
@@ -54,6 +69,7 @@ const Share = (() => {
       x.fillText(UI.initials(name), dx + s / 2, dy + s / 2 + s * .02); x.textBaseline = 'alphabetic'; x.textAlign = 'left';
     }
     x.restore();
+    if (circle && isTrib(name)) hatBadge(x, dx + s * .86, dy + s * .16, s < 200 ? s * .21 : s * .15);
   }
   function fit(x, text, maxW) {
     if (x.measureText(text).width <= maxW) return text;
@@ -112,7 +128,7 @@ const Share = (() => {
     x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '700 40px Unbounded'; x.textAlign = 'right';
     x.fillText(UI.periodLabel(c.period), W - 80, 130); x.textAlign = 'left';
     const hero = await loadImg(heroSrc);
-    drawImg(x, hero, (W - 560) / 2, 220, 560, { circle: !!UI.artistImg(topA[0]?.id).src, round: 32, ytq: UI.trackImg(topT[0]?.id, 800).ytq && !UI.artistImg(topA[0]?.id).src });
+    drawImg(x, hero, (W - 560) / 2, 220, 560, { name: UI.artistImg(topA[0]?.id).src ? S.A[topA[0].id][0] : '', circle: !!UI.artistImg(topA[0]?.id).src, round: 32, ytq: UI.trackImg(topT[0]?.id, 800).ytq && !UI.artistImg(topA[0]?.id).src });
     // listeler
     const colW = (W - 160 - 40) / 2;
     let y = 900;
@@ -122,7 +138,7 @@ const Share = (() => {
     for (let i = 0; i < 5; i++) {
       const yy = y + 50 + i * 110;
       if (topA[i]) {
-        drawImg(x, avs[i], 80, yy, 84, { circle: true });
+        drawImg(x, avs[i], 80, yy, 84, { circle: true, name: S.A[topA[i].id][0] });
         x.fillStyle = '#fff'; x.font = '800 30px Unbounded'; x.fillText(String(i + 1), 184, yy + 54);
         x.font = '700 36px Inter'; x.fillText(fit(x, S.A[topA[i].id][0], colW - 160), 228, yy + 54);
       }
@@ -148,7 +164,7 @@ const Share = (() => {
     const img = kind === 'artist' ? UI.artistImg(id, 900) : kind === 'album' ? UI.albumImg(id, 900) : UI.trackImg(id, 900);
     const { c: cv, x } = await base(img.src);
     const pic = await loadImg(img.src);
-    drawImg(x, pic, 140, 260, 800, { circle: kind === 'artist', round: 36, ytq: img.ytq });
+    drawImg(x, pic, 140, 260, 800, { circle: kind === 'artist', round: 36, ytq: img.ytq, name: kind === 'artist' ? S.A[id][0] : '' });
     const name = kind === 'artist' ? S.A[id][0] : kind === 'album' ? S.AL[id][0] : S.T[id][0];
     const sub = kind === 'track' ? S.T[id][1].map(a => S.A[a][0]).join(', ') : kind === 'album' ? S.A[S.AL[id][1]][0] : '';
     x.textAlign = 'center';
