@@ -1,10 +1,18 @@
-## 1.2.0'da yeni
+## 1.3.0'da yeni
 
-- Görseller (kapaklar, sanatçı fotoğrafları) artık uzun YouTube taramasını beklemeden önce gelir.
-- Hikâye: düğmeler hikâyeyi ileri/geri atlatmıyor; sese ses seviyesi kaydırıcısı eklendi.
-- "Yılın favorileri" kartlarında favori şarkı ve favori sanatçı ayrı etiketlerle gösteriliyor.
-- ListenBrainz için adım adım "Nasıl yapılır?" rehberi; bağlı değilse canlı kartında kırmızı nokta ve **Bağla**.
-- Windows: veriler **Belgeler\allwrap**'ta (exe artık her yerden çalışır); uygulama olarak yüklenince başlık çubuğu temaya uyar.
+- **Paylaş sayfası:** istediğin kartları seç (en çok dinlenenler, günün saatleri, seri, son 12 ay…), 9:16 hikâye ya da
+  16:9 yatay görsel olarak indir. Üç yerleşim şablonu, canlı önizleme.
+- **Renk temaları ve deneysel stiller:** Ayarlar → Görünüm. 6 renk paleti; Keskin, Neon, Retro, Kabarcık, Dergi, Krom,
+  Aero (Win7) ve XP (Luna) stilleri. Kendi arka plan görselini de seçebilirsin. Telefondan da ayarlanır.
+- **Ayarlar yeniden düzenlendi:** Veri, Platformlar, Görünüm, Cihaz bölümleri. **Bağlı platformlar**'da hangi cihazdan
+  (Android, Pear Desktop, tarayıcı, Spotify) dinleme geldiği görünür; her platformun kendi kurulum rehberi var.
+- **Yedekle / geri yükle:** işlenmiş verini tek dosyaya yedekle, istediğinde yeniden işlemeden geri dön.
+- **"Bi dinle":** dinlemediğin, sevdiklerine benzeyen bir şarkı önerisi (mobilde canlı panelinde).
+- **Hikâye:** isimlere dokunup ilgili sayfaya git ve kaldığın yerden devam et; dinleyici profilinde her seferinde farklı
+  bir bilgi; müzik daha hızlı başlar, ses kaydırıcısı düzeltildi.
+- Veri arka planda güncellenince sayfa yenilenmeden yerinde tazelenir. Kapak ve fotoğraflar çok daha güvenilir yüklenir.
+- Mobil düzeltmeleri, İngilizce çeviri eksikleri, kart hizaları ve taşan yazılar.
+- 🎩 Beta Berk Bayındır'ın anısına küçük bir detay.
 
 ## İndir
 

@@ -134,6 +134,6 @@ git config user.email "<id>+<kullanıcı>@users.noreply.github.com"   # GitHub �
   request aç; diğerimiz bakıp birleştirir.
 - Sitede değişiklik yapınca `app/sw.js`'teki `APP` sürümünü bir artır (yoksa tarayıcı eski dosyaları önbellekten gösterebilir).
 - Her push'ta GitHub Actions (`kontrol`) kodu derler ve anonim örnekle baştan sona işler; kırmızıysa birleştirme.
-- **Sürüm çıkarmak:** `git tag v1.2.0 && git push origin v1.2.0` → Actions Windows'ta `allwrap.exe`'yi derler, Release'i
+- **Sürüm çıkarmak:** `git tag v1.3.0 && git push origin v1.3.0` → Actions Windows'ta `allwrap.exe`'yi derler, Release'i
   açar (notlar: `packaging/release-notes.md`). Exe'yi yerelde denemek: `pip install pyinstaller pillow && python packaging/build_exe.py`.
 
