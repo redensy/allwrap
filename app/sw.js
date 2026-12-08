@@ -1,5 +1,5 @@
 /* Çevrimdışı çalışma: uygulama dosyaları ağ-öncelikli (güncel kalsın), kapak görselleri önbellek-öncelikli */
-const APP = 'ytstats-app-v58', IMG = 'ytstats-img-v2', IMG_MAX = 1500;
+const APP = 'ytstats-app-v59', IMG = 'ytstats-img-v2', IMG_MAX = 1500;
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'manifest.webmanifest', 'img/icon.svg',
   ...['i18n', 'stats', 'ui', 'charts', 'views', 'details', 'story', 'share', 'video', 'fixes', 'setup', 'webapi', 'app', 'engine/util', 'engine/zip', 'engine/sources', 'engine/model', 'engine/lookup', 'engine/drive'].map(f => `js/${f}.js`)];
 

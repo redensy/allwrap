@@ -443,5 +443,5 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
   function ownData() { sample = false; location.hash = ''; location.reload(); }
 
-  return { boot, upload, tx, hero, privacy, accountHtml, wireAccount, banner, loadSample, pullDrive, isSample: () => sample };
+  return { boot, busy: () => job.running, upload, tx, hero, privacy, accountHtml, wireAccount, banner, loadSample, pullDrive, isSample: () => sample };
 })();

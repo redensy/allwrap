@@ -490,7 +490,21 @@ const App = (() => {
     if (sp.has('live')) setTimeout(() => $('#liveFab').click(), 200);  // test: telefon canlı kartı açık  // test: mobil "Daha fazla" paneli açık
     if (sp.has('info')) setTimeout(() => { const b = [...document.querySelectorAll('.info-btn')].find(x => x.dataset.tip.includes(sp.get('info')) || x.closest('h3, .k, .l')?.textContent.includes(sp.get('info'))); if (b) b.click(); }, 300);  // test: açıklama kutusu açık
     if (sp.has('story')) { Story.open(); if (sp.get('story')) Story.go(+sp.get('story')); }
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      // yeni sürüm yayınlanınca açık sayfa bir kez kendini yenilesin (eski dosyalarla kalmasın). İlk kurulumda yenileme yok;
+      // web sürümünde işleme sürüyorsa bitince.
+      const hadCtl = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      const swReload = () => {
+        if (!hadCtl || reloading) return;
+        if (window.WebApi && WebApi.busy()) return setTimeout(swReload, 5000);
+        reloading = true; sessionStorage.scrollY = scrollY; location.reload();
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', swReload);
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+      }).catch(() => {});
+    }
   }
 
   /** Web sürümü: tarayıcıda işlenen yeni veriyi sayfayı yenilemeden uygula (ilk veriyse uygulamayı başlat) */

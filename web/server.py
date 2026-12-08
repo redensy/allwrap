@@ -208,6 +208,8 @@ def make_handler(svc, static):
         def end_headers(self):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
+            if getattr(self, "_static", False):  # site dosyaları: tarayıcı her açılışta sorsun (değişmediyse 304, hızlı)
+                self.send_header("Cache-Control", "no-cache")
             super().end_headers()
 
         def _json(self, code, obj):
@@ -239,6 +241,7 @@ def make_handler(svc, static):
                 return self._raw(SAMPLE.read_bytes(), "application/json; charset=utf-8", "public, max-age=3600")
             if path in ("/data-ver.json", "/img"):
                 return self._json(404, {"error": "yok"})
+            self._static = True
             return super().do_GET()
 
         def _raw(self, body, ctype, cache="no-cache"):
