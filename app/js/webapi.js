@@ -20,7 +20,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       gSave: 'Google ile kaydet', gOut: 'Google bağlantısını kes', gSync: 'Şimdi eşitle', gWipe: 'Drive\'daki kaydı sil',
       gWipeQ: 'Drive\'daki kaydın silinecek (bu tarayıcıdaki veri kalır). Emin misin?',
       saveT: 'Verin şu an sadece bu tarayıcıda', saveLater: 'Şimdilik sadece bu tarayıcıda',
-      unsaved: 'Kaydedilmedi', unsavedD: 'Sadece bu tarayıcıda', saveNow: 'Kaydet',
+      unsaved: 'Kaydedilmedi', unsavedD: 'Sadece bu tarayıcıda', unsavedG: 'Google\'a kaydedilmeyi bekliyor', unsavedGD: 'Kaydetmek için dokun', saveNow: 'Kaydet',
       saved: 'Google Drive\'a kaydedildi', syncing: 'Drive\'a kaydediliyor…', syncFail: 'Drive\'a kaydedilemedi', pulled: 'Drive\'daki daha yeni veri yüklendi',
       noDrive: 'Drive\'ında kayıtlı veri yok. Takeout dosyanı yükleyerek başla.',
       sampleOn: 'Örnek veri gösteriliyor', sampleOff: 'Kendi verine geç',
@@ -61,7 +61,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       gSave: 'Save with Google', gOut: 'Disconnect Google', gSync: 'Sync now', gWipe: 'Delete the Drive copy',
       gWipeQ: 'Your Drive copy will be deleted (data in this browser stays). Sure?',
       saveT: 'Your data is only in this browser', saveLater: 'Keep it in this browser only',
-      unsaved: 'Not saved', unsavedD: 'Only in this browser', saveNow: 'Save',
+      unsaved: 'Not saved', unsavedD: 'Only in this browser', unsavedG: 'Waiting to save to Google', unsavedGD: 'Tap to save', saveNow: 'Save',
       saved: 'Saved to Google Drive', syncing: 'Saving to Drive…', syncFail: 'Could not save to Drive', pulled: 'Loaded newer data from Drive',
       noDrive: 'No saved data in your Drive. Start by uploading your Takeout file.',
       sampleOn: 'Showing sample data', sampleOff: 'Use my data',
@@ -132,7 +132,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     if (yts && settings.lbUser) setTimeout(lbTick, 4000);
     // işaretten önce kaydedilmiş eski yarım veri: çok sanatçı var ama hiçbirinin fotoğrafı yok → yarım say
     if (yts && meta.partial === undefined && !sample && inputs.length && (yts.artists || []).length >= 20 && !yts.artists.some(a => a && a[1])) meta.partial = true;
-    if (yts && EDrive.enabled() && !meta.partial) setTimeout(() => pullDrive(false), 1500);
+    if (yts && EDrive.enabled() && EDrive.signedIn() && !meta.partial) setTimeout(() => pullDrive(false), 1500);
     if (meta.partial && inputs.length) { log('  Önceki işleme yarım kalmış (sanatçı fotoğrafları eksik): kaldığı yerden sürüyor'); setTimeout(build, 1200); }
   }
 
@@ -249,7 +249,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       job.running = false; job.finished = Date.now() / 1000; job.prog = null;
     }
     if (job.ok) {
-      if (EDrive.enabled() && meta.drive) pushDrive(false);
+      if (EDrive.enabled() && (meta.drive || meta.gWant)) pushDrive(false);  // giriş süresi dolmuşsa kenar kartı "Kaydet" der
       else if (!meta.declined) setTimeout(askSave, 1200);
     }
   }
@@ -343,7 +343,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       box?.set(tx('bPush'), tx('bPushD'));
       await EDrive.save('allwrap-data.json.gz', yts);
       await EDrive.save('allwrap-inputs.json.gz', { inputs, rules, settings, lb: lbCache, saved: meta.saved || Date.now() });
-      meta.drive = meta.saved || Date.now(); meta.declined = false; await idb.set('meta', meta);
+      meta.drive = meta.saved || Date.now(); meta.declined = false; meta.gWant = 0; await idb.set('meta', meta);
       box?.close(); box = null;
       if (interactive) UI.toast('☁️ ' + tx('saved'));
       log('  ☁ Google Drive\'a kaydedildi');
@@ -357,7 +357,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       await login(interactive);
       box?.set(tx('bPull'), tx('bFind'));
       const extra = await EDrive.load('allwrap-inputs.json.gz');
-      if (!extra) { box?.close(); if (interactive) UI.toast(tx('noDrive')); return false; }
+      if (!extra) { meta.gWant = 1; await idb.set('meta', meta); box?.close(); if (interactive && !quietSame) UI.toast(tx('noDrive')); return false; }
       if (meta.saved && extra.data.saved <= meta.saved && yts) {
         meta.drive = meta.drive || extra.data.saved; box?.close();
         if (interactive && !quietSame) UI.toast('☁️ ' + tx('upToDate'));
@@ -482,7 +482,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       if (k === 'logout') return logout();
       if (k === 'access' || k === 'fb') return feedback(k === 'access' ? 'access' : 'bug');
       if (k === 'save' || k === 'sync') { await pullDrive(true, true); return pushDrive(true); }
-      if (k === 'out') { EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); }
+      if (k === 'out') { EDrive.signOut(); meta.drive = 0; meta.gWant = 0; await idb.set('meta', meta); }
       if (k === 'wipe') { if (!confirm(tx('gWipeQ'))) return; const bx = busyBox(tx('bWipe')); try { await EDrive.wipe(); EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); UI.toast('✓ ' + tx('wiped')); } catch (e) { UI.toast('⚠️ ' + e.message); } bx.close(); }
       refreshUi();
     });
@@ -582,12 +582,13 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   /** İş yokken kenar kartı / telefon hapı: örnek veri ya da kaydedilmemiş veri her zaman görünür. true: gösterildi */
   function banner(c, p) {
     if (!sample && !unsaved()) return false;
+    const g = EDrive.enabled() && (meta.drive || meta.gWant), uT = tx(g ? 'unsavedG' : 'unsaved'), uD = tx(g ? 'unsavedGD' : 'unsavedD');
     c.hidden = false; c.className = 'live job-card web-warn' + (sample ? ' sample' : '');
     c.innerHTML = sample
       ? `<div class="live-h"><span class="jc-dot"></span><span>${tx('sampleOn')}</span></div><button class="jc-btn" type="button" data-w>${tx('sampleOff')}</button>`
-      : `<div class="live-h"><span class="jc-dot"></span><span>${tx('unsaved')}</span></div><div class="jc-step" id="wSaveSt">${tx('unsavedD')}</div><button class="jc-btn" type="button" data-w>${G_ICON}${tx('saveNow')}</button>`;
+      : `<div class="live-h"><span class="jc-dot"></span><span>${uT}</span></div><div class="jc-step" id="wSaveSt">${uD}</div><button class="jc-btn" type="button" data-w>${G_ICON}${tx('saveNow')}</button>`;
     p.hidden = false; p.classList.add('web-warn');
-    p.innerHTML = `<span class="jp-t"><b>${sample ? tx('sampleOn') : tx('unsaved')}</b><small>${sample ? tx('sampleOff') : tx('unsavedD')}</small></span>`;
+    p.innerHTML = `<span class="jp-t"><b>${sample ? tx('sampleOn') : uT}</b><small>${sample ? tx('sampleOff') : uD}</small></span>`;
     const act = e => { e.stopPropagation(); sample ? ownData() : pushDrive(true); };
     c.querySelector('[data-w]').onclick = act; p.onclick = act;
     return true;
