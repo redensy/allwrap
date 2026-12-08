@@ -79,7 +79,7 @@ const Setup = (() => {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
       dataDW: 'Daha önce aldığın bir allwrap yedeğin varsa buradan yükle: veriler yeniden işlenmeden hemen geri gelir.',
       tab_data: 'Veri', tabd_data: 'Takeout yükle, yeniden işle, düzeltmeler, yedek', tab_pl: 'Platformlar', tabd_pl: 'ListenBrainz, YouTube Music, Spotify, API anahtarı', tab_look: 'Görünüm', tabd_look: 'Renk teması, stil, arka plan', tab_dev: 'Cihaz', tabd_dev: 'Telefondan erişim, uygulama olarak yükle',
-      themeH: 'Renk teması', themeD: 'Uygulamanın, grafiklerin ve paylaşım görsellerinin renkleri.', themeDW: 'Uygulamanın renkleri. Bunu ve aşağıdaki stili sonra Ayarlar\'dan istediğin zaman değiştirebilirsin.', styleH: 'Stil', experimental: 'Deneysel', styleD: 'Köşeler, yüzeyler ve yazı tipi. Renk temasıyla birlikte kullanılır. Deneysel: bazı ekranlarda pürüz olabilir.', st_default: 'Varsayılan', st_sharp: 'Keskin', st_minimal: 'Minimal', st_neon: 'Neon', st_retro: 'Retro', st_bubble: 'Kabarcık', st_editorial: 'Dergi', st_chrome: 'Krom', st_aero: 'Aero (Win7)', st_xp: 'XP (Luna)', bgH: 'Arka plan görseli', bgD: 'Bilgisayarından bir görsel seç; sadece bu tarayıcıda saklanır. Her stille çalışır, en iyi Aero ile durur.', bgPick: 'Görsel seç', bgClear: 'Kaldır', bgErr: 'Görsel yüklenemedi (çok büyük olabilir).', th_sunset: 'Gün batımı', th_ocean: 'Okyanus', th_forest: 'Orman', th_violet: 'Mor', th_amber: 'Kehribar', th_mono: 'Siyah beyaz',
+      themeH: 'Renk teması', themeD: 'Uygulamanın, grafiklerin ve paylaşım görsellerinin renkleri.', themeDW: 'Uygulamanın renkleri. Sonra Ayarlar\'dan istediğin zaman değiştirebilirsin.', styleH: 'Stil', experimental: 'Deneysel', styleD: 'Köşeler, yüzeyler ve yazı tipi. Renk temasıyla birlikte kullanılır. Deneysel: bazı ekranlarda pürüz olabilir.', st_default: 'Varsayılan', st_sharp: 'Keskin', st_minimal: 'Minimal', st_neon: 'Neon', st_retro: 'Retro', st_bubble: 'Kabarcık', st_editorial: 'Dergi', st_chrome: 'Krom', st_aero: 'Aero (Win7)', st_xp: 'XP (Luna)', bgH: 'Arka plan görseli', bgD: 'Bilgisayarından bir görsel seç; sadece bu tarayıcıda saklanır. Her stille çalışır, en iyi Aero ile durur.', bgPick: 'Görsel seç', bgClear: 'Kaldır', bgErr: 'Görsel yüklenemedi (çok büyük olabilir).', th_sunset: 'Gün batımı', th_ocean: 'Okyanus', th_forest: 'Orman', th_violet: 'Mor', th_amber: 'Kehribar', th_mono: 'Siyah beyaz',
       dataH: 'Verilerin', dataD: 'İşlenmiş verinin yedeğini al ya da eski bir yedeğe dön. Geri yükleme yeniden işleme beklemeden hemen uygulanır; önce mevcut hâl otomatik olarak <code>yedekler/</code> klasörüne kaydedilir.',
       bkInputs: 'Takeout dosyalarını da ekle (büyük olabilir)', bkSettings: 'Ayarları da ekle (API anahtarı, ListenBrainz adı, düzeltmeler)',
       bkDl: 'Yedek indir', bkUp: 'Yedekten geri yükle', bkMaking: 'Yedek hazırlanıyor…', bkDone: 'Yedek indirildi', bkRestoring: 'Yedek yükleniyor…',
@@ -156,7 +156,7 @@ const Setup = (() => {
       welcome: 'Welcome', welcomeD: 'Upload your listening history and allwrap does the rest. Everything stays on this computer.',
       dataDW: 'Have an allwrap backup? Restore it here: your data comes back instantly, no reprocessing.',
       tab_data: 'Data', tabd_data: 'Upload Takeout, reprocess, fixes, backup', tab_pl: 'Platforms', tabd_pl: 'ListenBrainz, YouTube Music, Spotify, API key', tab_look: 'Appearance', tabd_look: 'Colour theme, style, background', tab_dev: 'Device', tabd_dev: 'Phone access, install as app',
-      themeH: 'Colour theme', themeD: 'Colours of the app, charts and share images.', themeDW: 'App colours. You can change this and the style below in Settings any time.', styleH: 'Style', experimental: 'Experimental', styleD: 'Corners, surfaces and typeface. Works with any colour theme. Experimental: some screens may look rough.', st_default: 'Default', st_sharp: 'Sharp', st_minimal: 'Minimal', st_neon: 'Neon', st_retro: 'Retro', st_bubble: 'Bubble', st_editorial: 'Magazine', st_chrome: 'Chrome', st_aero: 'Aero (Win7)', st_xp: 'XP (Luna)', bgH: 'Background image', bgD: 'Pick an image from your computer; it is stored only in this browser. Works with every style, looks best with Aero.', bgPick: 'Choose image', bgClear: 'Remove', bgErr: 'Could not load the image (it may be too large).', th_sunset: 'Sunset', th_ocean: 'Ocean', th_forest: 'Forest', th_violet: 'Violet', th_amber: 'Amber', th_mono: 'Mono',
+      themeH: 'Colour theme', themeD: 'Colours of the app, charts and share images.', themeDW: 'App colours. You can change them in Settings any time.', styleH: 'Style', experimental: 'Experimental', styleD: 'Corners, surfaces and typeface. Works with any colour theme. Experimental: some screens may look rough.', st_default: 'Default', st_sharp: 'Sharp', st_minimal: 'Minimal', st_neon: 'Neon', st_retro: 'Retro', st_bubble: 'Bubble', st_editorial: 'Magazine', st_chrome: 'Chrome', st_aero: 'Aero (Win7)', st_xp: 'XP (Luna)', bgH: 'Background image', bgD: 'Pick an image from your computer; it is stored only in this browser. Works with every style, looks best with Aero.', bgPick: 'Choose image', bgClear: 'Remove', bgErr: 'Could not load the image (it may be too large).', th_sunset: 'Sunset', th_ocean: 'Ocean', th_forest: 'Forest', th_violet: 'Violet', th_amber: 'Amber', th_mono: 'Mono',
       dataH: 'Your data', dataD: 'Back up your processed data or go back to an older backup. Restoring applies instantly without reprocessing; the current state is saved to <code>yedekler/</code> first.',
       bkInputs: 'Include Takeout files (can be large)', bkSettings: 'Include settings (API key, ListenBrainz name, fixes)',
       bkDl: 'Download backup', bkUp: 'Restore from backup', bkMaking: 'Preparing backup…', bkDone: 'Backup downloaded', bkRestoring: 'Uploading backup…',
@@ -333,7 +333,7 @@ const Setup = (() => {
       : `<button type="button" class="wz-chip" data-p="${k}" aria-pressed="false">${name}</button>`).join('')}</div></section>`;
   const wzQ2 = () => `<section class="wz-q" id="wzQ2"><h3>${tx('wzQ2T')}</h3><p class="sd">${tx('wzQ2D')}</p>
     <div class="wz-chips"><button type="button" class="wz-chip" data-live="yes">${tx('wzYes')}</button><button type="button" class="wz-chip" data-live="no">${tx('wzNo')}</button></div></section>`;
-  let wzShow = null;
+  let wzShow = null, wzImport = null;  // wzImport: sihirbazda yükleme adımına dön
   function wizard(box) {
     const w = Object.assign({ step: 1, plats: [], live: null }, JSON.parse(localStorage.getItem('wizard') || '{}'));
     const page = el => el.id === 'wzQ1' || el.matches('.web-priv') || (el.matches('.data-sec') && el.querySelector('#bkUp')) ? 1
@@ -362,6 +362,7 @@ const Setup = (() => {
       localStorage.setItem('wizard', JSON.stringify(w));
     }
     const go = step => { w.step = step; show(); (box.closest('.sheet') || window).scrollTo(0, 0); };
+    wzImport = () => go(w.plats.length ? 2 : 1);
     box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
       const k = b.dataset.p; w.plats = w.plats.includes(k) ? w.plats.filter(x => x !== k) : [...w.plats, k]; show();
     });
@@ -504,7 +505,7 @@ const Setup = (() => {
   function mount(box, welcome) {
     box.innerHTML = shell(welcome);
     mounted = box;
-    if (!welcome) { tabsOf(box); wzShow = null; } else { box.classList.remove('tabbed'); wzShow = wizard(box); }
+    if (!welcome) { tabsOf(box); wzShow = wzImport = null; } else { box.classList.remove('tabbed'); wzShow = wizard(box); }
     const drop = box.querySelector('#drop'), fileIn = box.querySelector('#fileIn');
     fileIn.onchange = () => { addFiles(fileIn.files); fileIn.value = ''; };
     let depth = 0;
@@ -516,6 +517,7 @@ const Setup = (() => {
     box.querySelector('#keyRm').onclick = () => saveKey('');
     box.querySelector('#lbForm').onsubmit = e => { e.preventDefault(); saveLb(box.querySelector('#lbIn').value.trim()); };
     box.querySelector('#runBtn').onclick = startBuild;
+    box.querySelector('#runSub').onclick = e => { if (e.currentTarget.classList.contains('run-need')) wzImport?.(); };
     { const li = box.querySelector('#lanIn'); if (li) li.onchange = e => setLan(e.target.checked); }
     box.querySelector('#runLog').ontoggle = e => { logOpen = e.target.open; };
     const c = box.querySelector('#setupClose'); if (c) c.onclick = close;
@@ -651,7 +653,7 @@ const Setup = (() => {
     }
     // çalıştır
     const btn = b.querySelector('#runBtn'), stepEl = b.querySelector('#runStep'), sub = b.querySelector('#runSub');
-    btn.disabled = st.running || !st.local || !st.inputs || upActive();
+    btn.disabled = st.running || !st.local || (!st.inputs && !wzImport) || upActive();  // sihirbazda dosyasızken tıklanınca yükleme adımına döner
     btn.querySelector('span').textContent = st.running ? tx('processing') : st.hasData ? tx('reprocess') : tx('process');
     btn.classList.toggle('glass', st.hasData && !st.running && mode === 'app');
     const bar = b.querySelector('#runBar');
@@ -663,6 +665,7 @@ const Setup = (() => {
     } else {
       bar.hidden = true;
       stepEl.textContent = !st.inputs ? '' : st.ok === false ? tx('failed') : st.ok ? tx('done') : '';
+      sub.classList.toggle('run-need', !st.inputs && !!wzImport);
       if (!st.inputs) { sub.textContent = tx('needFirst'); return; }
       sub.textContent = st.ok === false ? (st.log.filter(l => /error|hata|!|Traceback|bulunamad/i.test(l)).slice(-1)[0] || '') : '';
     }
@@ -763,7 +766,7 @@ const Setup = (() => {
   }
   async function startBuild() {
     if (upActive()) return UI.toast(tx('waitUpload'));
-    if (st && !st.inputs) return UI.toast(tx('needFirst'));
+    if (st && !st.inputs) return wzImport ? wzImport() : UI.toast(tx('needFirst'));
     const btn = mounted?.querySelector('#runBtn');
     if (btn) btn.disabled = true;
     const ok = await saveInputs();

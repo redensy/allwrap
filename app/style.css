@@ -756,6 +756,8 @@ body.setup-full #view { max-width: 680px; margin: 0 auto; padding: clamp(28px, 7
 .wiz .plat-sec .sb > h3, .wiz .plat-sec .sb > p.sd, .wiz .plat-rows, .wiz .plat-soon { display: none; }
 .wiz .plat-sec { border-top: 0; padding-top: 4px; }
 .wz-bk { background: none !important; border: 0 !important; padding: 0 !important; margin: 14px 0 0; }
+.run-st small.run-need { font-size: 15px; font-weight: 700; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.run-st small.run-need::after { content: " →"; }
 .wz-q, .wz-end { padding: 8px 0 4px; }
 .wz-q h3, .wz-end h3, .wiz .imp-sec h3 { font: 800 clamp(20px, 3.4vw, 26px)/1.2 var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
 .wz-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
