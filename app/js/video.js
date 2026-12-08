@@ -104,11 +104,17 @@ const Video = (() => {
     const scenes = [];
 
     scenes.push({ d: 3.2, pal: PALS[0], draw(x, t) {
+      const isRange = S.isRange(c.period);
       const yr = isAll ? `${new Date(S.minTs * 1000).getUTCFullYear()}–${new Date(S.maxTs * 1000).getUTCFullYear()}` : c.period;
-      text(x, isAll ? t_('allTime') : '', W / 2, 640, { font: '700 48px Unbounded', align: 'center', alpha: ease(t * 2) });
+      text(x, isAll ? t_('allTime') : isRange ? t_('customRange') : '', W / 2, 640, { font: '700 48px Unbounded', align: 'center', alpha: ease(t * 2) });
       x.save(); const k = back(t * 1.4); x.translate(W / 2, 960); x.scale(k, k);
-      text(x, yr, 0, 0, { font: `900 ${isAll ? 150 : 260}px Unbounded`, align: 'center', maxW: W - 100 }); x.restore();
-      text(x, t_(isAll ? 'storyIntro2All' : 'storyIntro2'), W / 2, 1200, { font: '600 44px Inter', align: 'center', alpha: ease(t * 2 - 1), dy: (1 - ease(t * 2 - 1)) * 40 });
+      if (isRange) {  // özel aralık: iki satır okunur tarih (iç kod değil)
+        const [f, to] = S.periodRange(c.period), o = { day: 'numeric', month: 'short', year: 'numeric' };
+        text(x, UI.date(f, o), 0, -50, { font: '900 96px Unbounded', align: 'center', maxW: W - 100 });
+        text(x, '– ' + UI.date(to - 86400, o), 0, 80, { font: '900 96px Unbounded', align: 'center', maxW: W - 100 });
+      } else text(x, yr, 0, 0, { font: `900 ${isAll ? 150 : 260}px Unbounded`, align: 'center', maxW: W - 100 });
+      x.restore();
+      text(x, t_(isAll ? 'storyIntro2All' : S.isRange(c.period) ? 'storyIntro2Range' : 'storyIntro2'), W / 2, 1200, { font: '600 44px Inter', align: 'center', alpha: ease(t * 2 - 1), dy: (1 - ease(t * 2 - 1)) * 40 });
     } });
 
     scenes.push({ d: 4, pal: PALS[1], draw(x, t) {

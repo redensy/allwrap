@@ -53,16 +53,19 @@ const Story = (() => {
   function build(c) {
     const tot = c.totals(), pv = c.prev(), r = c.records(), p = c.persona(), d = c.discoveries();
     const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5);
-    const P = periodLabel(c.period), isAll = c.period === 'all';
+    const P = periodLabel(c.period), isAll = c.period === 'all', isRange = S.isRange(c.period);
+    // özel aralık: iç kod (2026-01-01_2026-12-08) yerine iki satır okunur tarih
+    const rng = isRange ? (() => { const [f, to] = S.periodRange(c.period), o = { day: 'numeric', month: 'short', year: 'numeric' };
+      return [UI.date(f, o), UI.date(to - 86400, o)]; })() : null;
     const out = [];
     const minutes = mins(tot.sec);
     const yFrom = new Date(S.minTs * 1000).getUTCFullYear(), yTo = new Date(S.maxTs * 1000).getUTCFullYear();
 
     out.push({ cls: 'grad1', html: `${blobs('#ffb547', '#338ced')}
-      <div class="kick anim d1">${isAll ? t('allTime') : ''}</div>
-      <div class="huge anim d2 pop" style="margin:10px 0 24px;${isAll ? 'font-size:clamp(40px,8cqh,90px)' : ''}">${isAll ? `${yFrom}<br>${yTo}` : esc(c.period)}</div>
+      <div class="kick anim d1">${isAll ? t('allTime') : isRange ? t('customRange') : ''}</div>
+      <div class="huge anim d2 pop" style="margin:10px 0 24px;${isAll ? 'font-size:clamp(40px,8cqh,90px)' : isRange ? 'font-size:clamp(30px,5.6cqh,60px);line-height:1.1' : ''}">${isAll ? `${yFrom}<br>${yTo}` : isRange ? `${esc(rng[0])}<br>– ${esc(rng[1])}` : esc(c.period)}</div>
       <div class="big anim d3" style="font-size:clamp(34px,8cqh,72px)">${t('storyIntro')}</div>
-      <div class="lead anim d4" style="margin-top:14px">${t(isAll ? 'storyIntro2All' : 'storyIntro2')}</div>` });
+      <div class="lead anim d4" style="margin-top:14px">${t(isAll ? 'storyIntro2All' : isRange ? 'storyIntro2Range' : 'storyIntro2')}</div>` });
 
     let cmp = '';
     if (pv) { const ch = tot.sec / Math.max(1, pv.totals().sec) - 1; cmp = t(ch >= 0 ? 'vsPrevUp' : 'vsPrevDown', { p: num(Math.abs(ch) * 100) }); }
@@ -341,7 +344,7 @@ const Story = (() => {
     UI.stopPlayer();
     slides = build(c);
     musicVid = topVid(c);
-    $('#storyYear').textContent = periodLabel(c.period);
+    $('#storyYear').textContent = periodLabel(c.period); $('#storyYear').classList.toggle('rng', S.isRange(c.period));
     render();
     $('#story').hidden = false;
     document.body.style.overflow = 'hidden';

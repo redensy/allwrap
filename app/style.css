@@ -1551,3 +1551,7 @@ html[data-style=aero] #view .input, html[data-bg] #view .input { background: rgb
 .bld-res .avatar, .bld-res .cover { width: 36px; height: 36px; flex: none; }
 .bld-res span { display: grid; min-width: 0; font-size: 14px; }
 .bld-ctl .seg[data-k=subj] { flex-wrap: wrap; }
+/* hikaye üst etiketi: uzun tarih aralığı tek satırda kalsın, sığmazsa küçülsün */
+.story-brand { min-width: 0; display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+#storyYear { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#storyYear.rng { font-size: 12px; }
