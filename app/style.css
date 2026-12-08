@@ -1577,6 +1577,20 @@ html[data-style=aero] #view .input, html[data-bg] #view .input { background: rgb
 .ws-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,181,71,.14); color: #ffb547; }
 .ws-ic svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
 .ws-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.linkbtn:hover { color: var(--tx); }
+.web-access { display: block; margin-top: 6px; }
+.fb-form { display: grid; gap: 12px; width: 100%; max-width: 470px; margin-top: 8px; text-align: left; }
+.fb-form label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--tx-2); }
+.fb-form :is(select, textarea, input) { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--glass); color: var(--tx); font: inherit; font-size: 14px; font-weight: 400; }
+.fb-form select option { background: var(--bg, #111); color: var(--tx); }
+.fb-form textarea { resize: vertical; min-height: 96px; }
+.fb-form :is(select, textarea, input):focus { outline: none; border-color: rgba(var(--dyn), .6); }
+.fb-priv { color: var(--tx-3); font-size: 12px; line-height: 1.5; }
+.fb-err { color: #ff7a7a; font-size: 13px; min-height: 0; }
+.fb-err:empty { display: none; }
+.fb-form .ws-btns { margin-top: 2px; }
 .job-card.web-warn { border: 1px solid rgba(255,181,71,.35); }
 .job-card.web-warn .jc-dot { background: #ffb547; animation: none; }
 .job-card.web-warn.sample { border-color: rgba(var(--dyn), .4); }

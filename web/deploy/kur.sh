@@ -26,6 +26,9 @@ mkdir -p /opt/allwrap/data
 /opt/allwrap/.venv/bin/pip install -q -r /opt/allwrap/requirements.txt
 touch /opt/allwrap/servis.env && chmod 600 /opt/allwrap/servis.env
 chown -R allwrap:allwrap /opt/allwrap
+# geri bildirim takibi: allwrap-feedback (liste / goster N / cozuldu N / ac N / hepsi)
+printf '#!/bin/sh\nexec /opt/allwrap/.venv/bin/python /opt/allwrap/web/feedback.py "$@"\n' > /usr/local/bin/allwrap-feedback
+chmod 755 /usr/local/bin/allwrap-feedback
 
 cat > /etc/systemd/system/allwrap.service <<UNIT
 [Unit]

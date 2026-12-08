@@ -31,6 +31,9 @@ MAX_KEYS = 5000            # tek istekte en çok anahtar
 MAX_BODY = 4 << 20         # 4 MB
 RETRY_AFTER = 6 * 3600     # bulunamayan (ağ hatası) anahtar en erken ne zaman tekrar denensin
 NEW_PER_IP_DAY = 150_000   # bir IP'nin günde kuyruğa ekleyebileceği yeni anahtar (kötüye kullanım sınırı)
+FB_PER_IP_DAY = 8          # geri bildirim: bir IP'nin günde gönderebileceği mesaj (IP sadece bellekte sayılır, yazılmaz)
+FB_KINDS = ("bug", "idea", "access", "other")
+EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$")
 
 VID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 CID = re.compile(r"^UC[A-Za-z0-9_-]{22}$")
@@ -179,6 +182,36 @@ class Service:
         self.queues = {n: Queue(self.db, n, kf, fn, STORE.get(n, n)) for n, (_, kf, fn) in self.tables.items()}
         self.quota, self.quota_day = {}, 0
         self.sug = {}  # öneri önbelleği: videoId -> (zaman, yanıt)
+        self.fb_path, self.fb_lock, self.fb_count = None, threading.Lock(), {}
+
+    def feedback(self, ip, req):
+        """Geri bildirimi dosyaya ekler (JSON satırı). Kaydedilenler: zaman, tür, mesaj, kişinin yazdığı e-posta, dil.
+        IP kaydedilmez; sadece günlük sınır için bellekte sayılır. → (kod, yanıt)"""
+        kind = req.get("kind") if req.get("kind") in FB_KINDS else "other"
+        msg = str(req.get("msg") or "").strip()[:4000]
+        email = str(req.get("email") or "").strip()[:254]
+        if email and not EMAIL.match(email):
+            return 400, {"error": "email"}
+        if kind == "access" and not email:
+            return 400, {"error": "email"}
+        if not msg and kind != "access":
+            return 400, {"error": "msg"}
+        day = int(time.time() // 86400)
+        with self.fb_lock:
+            if self.fb_count.get("_day") != day:
+                self.fb_count = {"_day": day}
+            if self.fb_count.get(ip, 0) >= FB_PER_IP_DAY:
+                return 429, {"error": "limit"}
+            self.fb_count[ip] = self.fb_count.get(ip, 0) + 1
+            n = 1
+            if self.fb_path.exists():
+                with open(self.fb_path, encoding="utf-8") as f:
+                    n = sum(1 for line in f if line.strip()) + 1
+            rec = {"no": n, "t": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind, "msg": msg, "email": email,
+                   "lang": str(req.get("lang") or "")[:5], "status": "open"}
+            with open(self.fb_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        return 200, {"ok": True, "no": n}
 
     def lookup(self, ip, table, keys):
         if table not in self.tables or not isinstance(keys, list) or len(keys) > MAX_KEYS:
@@ -280,11 +313,18 @@ def make_handler(svc, static):
             return self._json(200, hit[1])
 
         def do_POST(self):
-            if self.path != "/api/lookup":
+            if self.path not in ("/api/lookup", "/api/feedback"):
                 return self._json(404, {"error": "yok"})
             n = int(self.headers.get("Content-Length") or 0)
             if n <= 0 or n > MAX_BODY:
                 return self._json(413, {"error": "çok büyük"})
+            if self.path == "/api/feedback":
+                try:
+                    req = json.loads(self.rfile.read(n))
+                    assert isinstance(req, dict)
+                except (ValueError, AssertionError):
+                    return self._json(400, {"error": "geçersiz istek"})
+                return self._json(*svc.feedback(self._ip(), req))
             try:
                 req = json.loads(self.rfile.read(n))
                 res = svc.lookup(self._ip(), req.get("t"), req.get("k"))
@@ -303,9 +343,11 @@ def main():
     ap.add_argument("--port", type=int, default=8800)
     ap.add_argument("--db", default=str(ROOT / "web" / "cache.sqlite3"))
     ap.add_argument("--static", default=str(ROOT / "app"))
+    ap.add_argument("--feedback", help="geri bildirim dosyası (varsayılan: veritabanının yanında feedback.jsonl)")
     ap.add_argument("--seed-from", help="mevcut cache/ klasöründeki JSON önbellekleri veritabanına aktar")
     a = ap.parse_args()
     svc = Service(a.db, os.environ.get("YT_API_KEY", "").strip() or None)
+    svc.fb_path = Path(a.feedback) if a.feedback else Path(a.db).resolve().parent / "feedback.jsonl"
     if a.seed_from:
         names = {"yt_videos.json": "videos", "ytm_tracks.json": "ytm", "channels.json": "chan",
                  "channels_web.json": "chanweb", "artist_search.json": "asearch", "spotify_covers.json": "spcov",

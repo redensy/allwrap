@@ -31,6 +31,15 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       noHist: 'Bu dosyalarda dinleme geçmişi bulunamadı. Takeout\'ta geçmiş için JSON seçtiğinden emin ol.',
       tabd_pl: 'ListenBrainz, YouTube Music, Spotify', tabd_dev: 'Uygulama olarak yükle',
       noInput: 'Önce bir Takeout dosyası ekle.', badZip: 'Bu zip okunamadı', notBackup: 'Bu bir allwrap yedeği değil',
+      noAccess: 'Giriş yapamıyor musun?', askAccess: 'Erişim iste',
+      loginFail: 'Google girişi tamamlanmadı', loginFailD: 'allwrap şu an deneme aşamasında: Google ile giriş sadece eklenen hesaplara açık. "Erişim engellendi" gördüysen e-posta adresini bırak, eklenince haber verilmez ama birkaç gün içinde giriş yapabilirsin. Google olmadan her şey bu tarayıcıda çalışmaya devam eder.',
+      fbT: 'İletişim', fbD: 'Hata, öneri ya da erişim isteği: mesajın sadece geliştiriciye ulaşır.', fbBtn: 'İletişim / geri bildirim',
+      fbKind: 'Konu', k_bug: 'Hata', k_idea: 'Öneri', k_access: 'Google erişimi iste', k_other: 'Diğer',
+      fbMsg: 'Mesajın', fbMsgP: 'Ne oldu, ne görmek istersin?', fbMsgA: 'İstersen bir not ekle',
+      fbMail: 'E-posta (isteğe bağlı)', fbMailA: 'Google hesabının e-postası', fbMailP: 'ornek@gmail.com',
+      fbPriv: 'Kaydedilen: mesajın, konu ve yazdıysan e-postan. IP adresin ya da dinleme verin gönderilmez.',
+      fbSend: 'Gönder', fbCancel: 'Vazgeç', fbOk: 'Mesajın ulaştı, teşekkürler!', fbOkA: 'İsteğin ulaştı. Hesabın eklenince Google ile giriş yapabilirsin.',
+      fbErrMail: 'Geçerli bir e-posta yaz.', fbErrMsg: 'Bir mesaj yaz.', fbErrLimit: 'Bugün için çok mesaj gönderildi, yarın tekrar dene.', fbErr: 'Gönderilemedi',
     },
     en: {
       heroT: 'Your music history, every day.', heroD: 'Top songs, artists, habits, a story mode and share cards from your YouTube Music, YouTube and Spotify history. Nothing to install, no account.',
@@ -55,6 +64,15 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       noHist: 'No listening history found in these files. Make sure you chose JSON for history in Takeout.',
       tabd_pl: 'ListenBrainz, YouTube Music, Spotify', tabd_dev: 'Install as an app',
       noInput: 'Add a Takeout file first.', badZip: 'Could not read this zip', notBackup: 'This is not an allwrap backup',
+      noAccess: 'Can\'t sign in?', askAccess: 'Request access',
+      loginFail: 'Google sign-in did not finish', loginFailD: 'allwrap is in testing right now: Google sign-in only works for added accounts. If you saw "Access blocked", leave your email; you will not get a notice, but you can sign in within a few days. Without Google everything keeps working in this browser.',
+      fbT: 'Contact', fbD: 'Bug, idea or access request: your message only reaches the developer.', fbBtn: 'Contact / feedback',
+      fbKind: 'Topic', k_bug: 'Bug', k_idea: 'Idea', k_access: 'Request Google access', k_other: 'Other',
+      fbMsg: 'Your message', fbMsgP: 'What happened, what would you like to see?', fbMsgA: 'Add a note if you like',
+      fbMail: 'Email (optional)', fbMailA: 'Your Google account email', fbMailP: 'you@gmail.com',
+      fbPriv: 'Stored: your message, the topic and your email if you give one. Your IP address and listening data are not sent.',
+      fbSend: 'Send', fbCancel: 'Cancel', fbOk: 'Message received, thanks!', fbOkA: 'Request received. Once your account is added you can sign in with Google.',
+      fbErrMail: 'Enter a valid email.', fbErrMsg: 'Write a message.', fbErrLimit: 'Too many messages today, try again tomorrow.', fbErr: 'Could not send',
     },
   };
   const lang = () => (typeof LANG !== 'undefined' ? LANG : 'tr');
@@ -265,22 +283,35 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
 
   // ------------------------------------------------------------ Drive
+  /** Google girişi. Test modunda listede olmayan hesap Google'ın kendi "Erişim engellendi" sayfasını görür; uygulamaya
+      sadece "pencere kapandı/iptal" döner, ayırt edilemez → etkileşimli girişte her başarısızlıkta erişim isteme önerilir. */
+  async function login(interactive) {
+    try { return await EDrive.signIn(interactive); }
+    catch (e) { e.login = true; if (interactive) loginFailed(); throw e; }
+  }
+  function loginFailed() {
+    const w = sheet(`<div class="ws-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+      <h2>${tx('loginFail')}</h2><p>${tx('loginFailD')}</p>
+      <div class="ws-btns"><button class="btn" data-s="a" type="button">${tx('askAccess')}</button>
+        <button class="btn sm glass" data-s="x" type="button">${tx('fbCancel')}</button></div>`);
+    w.querySelector('[data-s=a]').onclick = () => { w.remove(); feedback('access'); };
+  }
   async function pushDrive(interactive = true) {
     if (sample || !yts) return;
     const st = document.querySelector('#wSaveSt'); if (st) st.textContent = tx('syncing');
     try {
-      await EDrive.signIn(interactive);
+      await login(interactive);
       await EDrive.save('allwrap-data.json.gz', yts);
       await EDrive.save('allwrap-inputs.json.gz', { inputs, rules, settings, lb: lbCache, saved: meta.saved || Date.now() });
       meta.drive = meta.saved || Date.now(); meta.declined = false; await idb.set('meta', meta);
       if (interactive) UI.toast('☁️ ' + tx('saved'));
       log('  ☁ Google Drive\'a kaydedildi');
-    } catch (e) { UI.toast('⚠️ ' + tx('syncFail') + ': ' + e.message); log('  ! Drive: ' + e.message, 'err'); }
+    } catch (e) { if (!e.login) UI.toast('⚠️ ' + tx('syncFail') + ': ' + e.message); log('  ! Drive: ' + e.message, 'err'); }
     refreshUi();
   }
   async function pullDrive(interactive) {
     try {
-      await EDrive.signIn(interactive);
+      await login(interactive);
       const extra = await EDrive.load('allwrap-inputs.json.gz');
       if (!extra) { if (interactive) UI.toast(tx('noDrive')); return false; }
       if (meta.saved && extra.data.saved <= meta.saved && yts) { meta.drive = meta.drive || extra.data.saved; return true; }
@@ -293,7 +324,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       UI.toast('☁️ ' + tx('pulled'));
       if (!App.setData(yts)) location.reload();
       return true;
-    } catch (e) { if (interactive) UI.toast('⚠️ ' + e.message); return false; }
+    } catch (e) { if (interactive && !e.login) UI.toast('⚠️ ' + e.message); return false; }
   }
 
   // ------------------------------------------------------------ fetch: arayüzün sunucu istekleri buraya
@@ -360,7 +391,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     const u = new URL(url, location.href);
     if (u.origin === location.origin) {
       const path = u.pathname.replace(/^\//, '');
-      if (path !== 'api/suggest' && path !== 'api/lookup' && path !== 'api/info') {
+      if (!['api/suggest', 'api/lookup', 'api/info', 'api/feedback'].includes(path)) {
         const r = await handle(path, u.searchParams, init);
         if (r) return r;
       }
@@ -378,7 +409,8 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     return `<div class="web-hero"><h2>${tx('heroT')}</h2><p>${tx('heroD')}</p>
       <div class="web-hero-b"><button class="btn web-sample" type="button" onclick="WebApi.loadSample()"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4v16l13-8z"/></svg>${tx('sample')}</button>
       <button class="btn glass g-btn web-sample" type="button" onclick="WebApi.pullDrive(true)">${G_ICON}${tx('google')}</button></div>
-      <small class="web-sub">${tx('sampleD')} · ${tx('back')}</small></div>`;
+      <small class="web-sub">${tx('sampleD')} · ${tx('back')}</small>
+      <small class="web-sub web-access">${tx('noAccess')} <button class="linkbtn" type="button" onclick="WebApi.feedback('access')">${tx('askAccess')}</button></small></div>`;
   }
   const privacy = () => `<p class="web-priv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${tx('privacy')}</p>`;
 
@@ -388,11 +420,14 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     return `<div class="web-acc ${on ? 'on' : ''}"><b>${on ? '☁️ ' + tx('gOn') : '⚠️ ' + tx('gOff')}</b><small>${on ? tx('gOnD', { t: esc(when) }) : tx('gOffD')}</small></div>
       <p class="sd">${tx('gHow')}</p>
       <div class="data-btns">${on ? `<button class="btn sm glass" type="button" data-g="sync">${tx('gSync')}</button><button class="btn sm glass" type="button" data-g="out">${tx('gOut')}</button><button class="btn sm danger-btn" type="button" data-g="wipe">${tx('gWipe')}</button>`
-        : `<button class="btn sm g-btn" type="button" data-g="save">${G_ICON}${tx('gSave')}</button>`}</div>`;
+        : `<button class="btn sm g-btn" type="button" data-g="save">${G_ICON}${tx('gSave')}</button>`}</div>
+      ${on ? '' : `<small class="web-sub web-access">${tx('noAccess')} <button class="linkbtn" type="button" data-g="access">${tx('askAccess')}</button></small>`}
+      <div class="data-btns"><button class="btn sm glass" type="button" data-g="fb">${tx('fbBtn')}</button></div>`;
   }
   function wireAccount(box) {
     box.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
       const k = b.dataset.g;
+      if (k === 'access' || k === 'fb') return feedback(k === 'access' ? 'access' : 'bug');
       if (k === 'save' || k === 'sync') { await pullDrive(true); return pushDrive(true); }
       if (k === 'out') { EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); }
       if (k === 'wipe') { if (!confirm(tx('gWipeQ'))) return; try { await EDrive.wipe(); EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); } catch (e) { UI.toast('⚠️ ' + e.message); } }
@@ -402,6 +437,52 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   function refreshUi() {
     const a = document.querySelector('#webAcc'); if (a) { a.innerHTML = accountHtml(); wireAccount(a); }
     document.dispatchEvent(new Event('allwrap:web'));
+  }
+
+  function sheet(html) {
+    const w = document.createElement('div');
+    w.className = 'sheet reset-sheet'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.innerHTML = `<div class="sheet-box reset-box web-save">${html}</div>`;
+    document.body.append(w);
+    const esc_ = e => { if (e.key === 'Escape') w.remove(); };
+    document.addEventListener('keydown', esc_);
+    w.remove = () => { document.removeEventListener('keydown', esc_); Element.prototype.remove.call(w); };
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-s=x]')) w.remove(); });
+    return w;
+  }
+
+  /** İletişim / geri bildirim formu → sunucuda dosyaya (web/feedback.py ile takip edilir) */
+  function feedback(kind = 'bug') {
+    const w = sheet(`<h2>${tx('fbT')}</h2><p class="sd">${tx('fbD')}</p>
+      <form class="fb-form" novalidate>
+        <label>${tx('fbKind')}<select name="kind">${['bug', 'idea', 'access', 'other'].map(k => `<option value="${k}"${k === kind ? ' selected' : ''}>${tx('k_' + k)}</option>`).join('')}</select></label>
+        <label><span data-l="msg"></span><textarea name="msg" rows="5" maxlength="4000"></textarea></label>
+        <label><span data-l="mail"></span><input name="email" type="email" maxlength="254" autocomplete="email" placeholder="${tx('fbMailP')}"></label>
+        <small class="fb-priv">${tx('fbPriv')}</small><b class="fb-err" role="alert"></b>
+        <div class="ws-btns"><button class="btn" type="submit">${tx('fbSend')}</button><button class="btn sm glass" data-s="x" type="button">${tx('fbCancel')}</button></div>
+      </form>`);
+    const f = w.querySelector('form'), err = w.querySelector('.fb-err');
+    const sync = () => {
+      const a = f.kind.value === 'access';
+      w.querySelector('[data-l=msg]').textContent = a ? tx('fbMsgA') : tx('fbMsg');
+      w.querySelector('[data-l=mail]').textContent = a ? tx('fbMailA') : tx('fbMail');
+      f.msg.placeholder = a ? '' : tx('fbMsgP'); f.email.required = a;
+    };
+    f.kind.onchange = sync; sync();
+    (kind === 'access' ? f.email : f.msg).focus();
+    f.onsubmit = async e => {
+      e.preventDefault(); err.textContent = '';
+      const body = { kind: f.kind.value, msg: f.msg.value.trim(), email: f.email.value.trim(), lang: lang() };
+      if ((body.kind === 'access' || body.email) && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(body.email)) { err.textContent = tx('fbErrMail'); return f.email.focus(); }
+      if (body.kind !== 'access' && !body.msg) { err.textContent = tx('fbErrMsg'); return f.msg.focus(); }
+      const b = f.querySelector('[type=submit]'); b.disabled = true;
+      try {
+        const r = await realFetch('api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error === 'limit' ? tx('fbErrLimit') : j.error === 'email' ? tx('fbErrMail') : tx('fbErr') + ' (' + r.status + ')');
+        w.remove(); UI.toast('✓ ' + (body.kind === 'access' ? tx('fbOkA') : tx('fbOk')));
+      } catch (e2) { err.textContent = e2.message.startsWith(tx('fbErr')) || e2.message === tx('fbErrLimit') || e2.message === tx('fbErrMail') ? e2.message : tx('fbErr') + ': ' + e2.message; b.disabled = false; }
+    };
   }
 
   /** İşleme bitince bir kez: kayıt yeri açıkça sorulur */
@@ -443,5 +524,5 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
   function ownData() { sample = false; location.hash = ''; location.reload(); }
 
-  return { boot, busy: () => job.running, upload, tx, hero, privacy, accountHtml, wireAccount, banner, loadSample, pullDrive, isSample: () => sample };
+  return { boot, busy: () => job.running, upload, tx, hero, privacy, accountHtml, wireAccount, banner, loadSample, pullDrive, feedback, isSample: () => sample };
 })();
