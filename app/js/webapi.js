@@ -39,6 +39,10 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       fbMail: 'E-posta (isteğe bağlı)', fbMailA: 'Google hesabının e-postası', fbMailP: 'ornek@gmail.com',
       fbPriv: 'Kaydedilen: mesajın, konu ve yazdıysan e-postan. IP adresin ya da dinleme verin gönderilmez.',
       fbSend: 'Gönder', fbCancel: 'Vazgeç', fbOk: 'Mesajın ulaştı, teşekkürler!', fbOkA: 'İsteğin ulaştı. Hesabın eklenince Google ile giriş yapabilirsin.',
+      out: 'Çıkış yap', outT: 'Çıkış yapılsın mı?',
+      outG: 'Verin Google Drive\'ında kalır; bu tarayıcıdan silinir. Tekrar Google ile giriş yapınca geri gelir.',
+      outL: 'Google ile kaydetmedin: verin sadece bu tarayıcıda ve çıkış yapınca KALICI OLARAK silinir (yüklediğin dosyalar, ayarlar, düzeltmeler). Saklamak istiyorsan önce Google ile kaydet.',
+      outYes: 'Çıkış yap', outDel: 'Sil ve çıkış yap', outSyncFail: 'Drive\'a son hâl kaydedilemedi, çıkış yapılmadı',
       fbErrMail: 'Geçerli bir e-posta yaz.', fbErrMsg: 'Bir mesaj yaz.', fbErrLimit: 'Bugün için çok mesaj gönderildi, yarın tekrar dene.', fbErr: 'Gönderilemedi',
     },
     en: {
@@ -72,6 +76,10 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       fbMail: 'Email (optional)', fbMailA: 'Your Google account email', fbMailP: 'you@gmail.com',
       fbPriv: 'Stored: your message, the topic and your email if you give one. Your IP address and listening data are not sent.',
       fbSend: 'Send', fbCancel: 'Cancel', fbOk: 'Message received, thanks!', fbOkA: 'Request received. Once your account is added you can sign in with Google.',
+      out: 'Sign out', outT: 'Sign out?',
+      outG: 'Your data stays in your Google Drive and is removed from this browser. Sign in with Google again to get it back.',
+      outL: 'You have not saved with Google: your data is only in this browser and will be PERMANENTLY deleted when you sign out (uploaded files, settings, fixes). To keep it, save with Google first.',
+      outYes: 'Sign out', outDel: 'Delete and sign out', outSyncFail: 'Could not save the latest state to Drive, not signed out',
       fbErrMail: 'Enter a valid email.', fbErrMsg: 'Write a message.', fbErrLimit: 'Too many messages today, try again tomorrow.', fbErr: 'Could not send',
     },
   };
@@ -422,11 +430,12 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       <div class="data-btns">${on ? `<button class="btn sm glass" type="button" data-g="sync">${tx('gSync')}</button><button class="btn sm glass" type="button" data-g="out">${tx('gOut')}</button><button class="btn sm danger-btn" type="button" data-g="wipe">${tx('gWipe')}</button>`
         : `<button class="btn sm g-btn" type="button" data-g="save">${G_ICON}${tx('gSave')}</button>`}</div>
       ${on ? '' : `<small class="web-sub web-access">${tx('noAccess')} <button class="linkbtn" type="button" data-g="access">${tx('askAccess')}</button></small>`}
-      <div class="data-btns"><button class="btn sm glass" type="button" data-g="fb">${tx('fbBtn')}</button></div>`;
+      <div class="data-btns"><button class="btn sm glass" type="button" data-g="fb">${tx('fbBtn')}</button>${yts && !sample ? `<button class="btn sm ${on ? 'glass' : 'danger-btn'}" type="button" data-g="logout">${tx('out')}</button>` : ''}</div>`;
   }
   function wireAccount(box) {
     box.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
       const k = b.dataset.g;
+      if (k === 'logout') return logout();
       if (k === 'access' || k === 'fb') return feedback(k === 'access' ? 'access' : 'bug');
       if (k === 'save' || k === 'sync') { await pullDrive(true); return pushDrive(true); }
       if (k === 'out') { EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); }
@@ -449,6 +458,29 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     w.remove = () => { document.removeEventListener('keydown', esc_); Element.prototype.remove.call(w); };
     w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-s=x]')) w.remove(); });
     return w;
+  }
+
+  /** Çıkış: Google'a kaydedildiyse Drive'daki kopya kalır, bu tarayıcı temizlenir; kaydedilmediyse uyarıp siler.
+      İki durumda da sayfa kurulum ekranından açılır. Dil ve görünüm tercihleri (localStorage) kalır. */
+  function logout() {
+    const g = driveOn();
+    const w = sheet(`<div class="ws-ic"${g ? '' : ' style="background:rgba(255,90,90,.14);color:#ff6b6b"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg></div>
+      <h2>${tx('outT')}</h2><p>${g ? tx('outG') : tx('outL')}</p>
+      <div class="ws-btns">${g ? '' : `<button class="btn g-btn" data-s="g" type="button">${G_ICON}${tx('gSave')}</button>`}
+        <button class="btn sm ${g ? '' : 'danger-btn'}" data-s="y" type="button">${g ? tx('outYes') : tx('outDel')}</button>
+        <button class="btn sm glass" data-s="x" type="button">${tx('fbCancel')}</button></div>`);
+    const gb = w.querySelector('[data-s=g]'); if (gb) gb.onclick = () => { w.remove(); pushDrive(true); };
+    w.querySelector('[data-s=y]').onclick = async e => {
+      e.target.disabled = true;
+      if (g && unsaved()) {  // son değişiklikler Drive'a gitmeden silme
+        await pushDrive(false);
+        if (unsaved()) { e.target.disabled = false; return UI.toast('⚠️ ' + tx('outSyncFail')); }
+      }
+      EDrive.signOut();
+      await reset(true);
+      for (const k of ['state', 'sugSkip', 'miniCards']) localStorage.removeItem(k);
+      location.hash = ''; location.reload();
+    };
   }
 
   /** İletişim / geri bildirim formu → sunucuda dosyaya (web/feedback.py ile takip edilir) */
@@ -526,5 +558,5 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
   function ownData() { sample = false; location.hash = ''; location.reload(); }
 
-  return { boot, busy: () => job.running, upload, tx, hero, privacy, accountHtml, wireAccount, banner, loadSample, pullDrive, feedback, isSample: () => sample };
+  return { boot, busy: () => job.running, upload, tx, hero, privacy, accountHtml, wireAccount, banner, loadSample, pullDrive, feedback, logout, isSample: () => sample };
 })();
