@@ -56,7 +56,7 @@ const Details = (() => {
             ${st.tracks[0] && S.T[st.tracks[0].id][4] ? `<button class="btn" onclick="UI.play(${st.tracks[0].id})"><svg viewBox="0 0 24 24"><path class="fill" d="M7 4v16l13-8z"/></svg>${t('play')}</button>` : ''}
             <button class="btn glass" onclick="Builder.open('artist', ${id})">${t('share')}</button>
             ${a[2] ? `<a class="btn glass" href="https://music.youtube.com/channel/${a[2]}" target="_blank" rel="noopener">YouTube Music ↗</a>` : ''}
-            ${(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB) && window.Fixes ? `<button class="btn glass" onclick="Fixes.open(S.A[${id}][0])"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('fix')}</button>` : ''}
+            ${/^https?:/.test(location.protocol) && window.Fixes ? `<button class="btn glass" onclick="Fixes.open(S.A[${id}][0])"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('fix')}</button>` : ''}
           </div></div>
       </section>
       ${st.plays ? statsBlock(c, 'artist', id, st) : `<div class="empty">${t('noData')}</div>`}

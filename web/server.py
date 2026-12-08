@@ -178,6 +178,7 @@ class Service:
         self.tables = _tables(key)
         self.queues = {n: Queue(self.db, n, kf, fn, STORE.get(n, n)) for n, (_, kf, fn) in self.tables.items()}
         self.quota, self.quota_day = {}, 0
+        self.sug = {}  # öneri önbelleği: videoId -> (zaman, yanıt)
 
     def lookup(self, ip, table, keys):
         if table not in self.tables or not isinstance(keys, list) or len(keys) > MAX_KEYS:
@@ -225,6 +226,8 @@ def make_handler(svc, static):
             return self.client_address[0]
 
         def do_GET(self):
+            if self.path.startswith("/api/suggest"):
+                return self._suggest()
             if self.path == "/api/info":
                 return self._json(200, {"key": bool(svc.key), "v": 1})
             if self.path.startswith("/api/"):
@@ -245,6 +248,33 @@ def make_handler(svc, static):
             self.send_header("Cache-Control", cache)
             self.end_headers()
             self.wfile.write(body)
+
+        def _suggest(self):
+            """YouTube Music radyosu (ilgili şarkılar) — 'Bi dinle' kartı. Gelen tek şey bir şarkı kimliği; süzme tarayıcıda."""
+            import urllib.parse
+            vid = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("v") or [""])[0]
+            if not VID.match(vid):
+                return self._json(400, {"error": "Geçersiz video"})
+            hit = svc.sug.get(vid)
+            if not hit or time.time() - hit[0] > 6 * 3600:
+                try:
+                    from ytmusicapi import YTMusic
+                    w = YTMusic().get_watch_playlist(videoId=vid, limit=40)
+                except Exception as e:  # noqa: BLE001
+                    return self._json(503, {"error": f"Öneri alınamadı: {type(e).__name__}"})
+                out = []
+                for t in w.get("tracks") or []:
+                    v = t.get("videoId")
+                    if not v or v == vid:
+                        continue
+                    th = (t.get("thumbnail") or [{}])[-1].get("url", "")
+                    out.append({"vid": v, "title": t.get("title") or "",
+                                "artists": [a.get("name") for a in t.get("artists") or [] if a.get("name")],
+                                "img": re.sub(r"=w\d+-h\d+.*$", "", th) if "googleusercontent" in th else th, "len": t.get("length") or ""})
+                hit = svc.sug[vid] = (time.time(), {"tracks": out})
+                if len(svc.sug) > 2000:
+                    svc.sug.pop(next(iter(svc.sug)))
+            return self._json(200, hit[1])
 
         def do_POST(self):
             if self.path != "/api/lookup":

@@ -72,7 +72,8 @@ addEventListener('appinstalled', () => { installEvt = null; const r = document.q
 
 const Setup = (() => {
   const $ = s => document.querySelector(s);
-  const ON = (/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB);
+  const ON = /^https?:/.test(location.protocol);
+  const WEB = !!window.WebApi;  // web sürümü: sunucu rolünü tarayıcı (js/webapi.js) üstlenir
   const L = {
     tr: {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
@@ -225,7 +226,7 @@ const Setup = (() => {
       showLog: 'Open console', previewNote: 'Preview for now: covers and some songs are on their way.',
     },
   };
-  const tx = (k, v) => { let s = (L[LANG] || L.en)[k] ?? L.tr[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+  const tx = (k, v) => { let s = (WEB && /^tabd_(pl|dev)$/.test(k) ? WebApi.tx(k) : null) ?? (L[LANG] || L.en)[k] ?? L.tr[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
   const H = { 'X-Allwrap': '1' };
@@ -256,7 +257,7 @@ const Setup = (() => {
     // yeni veri yazıldı (rapor ya da Shorts sonrası güncelleme) → yenile
     const noData = !S || !S.n;
     if (st.hasData && st.dataVer && (st.dataVer !== baseVer || noData)) {
-      if (noData && mode === 'wait' && !upActive()) return reload();  // ilk veri geldi → gerçek ana sayfa
+      if (noData && mode === 'wait' && !upActive()) return WEB ? (baseVer = st.dataVer, App.refreshData()) : reload();  // ilk veri geldi → gerçek ana sayfa (web: işleme sayfada sürüyor, yenileme)
       // veri zaten vardı: sayfayı yenilemeden yerinde güncelle (meşgulse App kendisi bekler)
       if (!noData) { baseVer = st.dataVer; App.refreshData(); }
     }
@@ -284,6 +285,8 @@ const Setup = (() => {
     const recent = st.finished && Date.now() / 1000 - st.finished < 600;
     const showCard = mode !== 'setup' && (st.running || (st.ok === false && recent) || (doneAt && Date.now() - doneAt < 6000));
     c.hidden = !showCard;
+    if (!showCard && WEB && mode !== 'setup' && WebApi.banner(c, p)) return;
+    p.classList.remove('web-warn');
     if (showCard) {
       c.className = 'live job-card' + (st.running ? '' : st.ok ? ' ok' : ' fail');
       c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${esc(title)}</span>${multi && st.running ? `<em class="jc-ph">${pi}/${st.phases.length}</em>` : ''}</div>`
@@ -324,7 +327,7 @@ const Setup = (() => {
     return `<div class="setup-head">
         ${welcome ? `<div class="setup-brand">${$('.brand-mark') ? $('.brand-mark').outerHTML.replace(/bmg/g, 'bmg2') : ''}<span>wrap<b>.</b></span></div>` : ''}
         <h1>${welcome ? tx('welcome') : tx('settings')}</h1>
-        ${welcome ? `<p>${tx('welcomeD')}</p>` : ''}
+        ${welcome ? (WEB ? WebApi.hero() : `<p>${tx('welcomeD')}</p>`) : ''}
         <button class="btn sm glass con-open" id="conOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/></svg>${tx('console')}</button>
         ${welcome ? '' : `<button class="icon-btn" id="setupClose" aria-label="${t('aClose')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
       </div>
@@ -352,7 +355,8 @@ const Setup = (() => {
             ${guideBlock(tx('spLiveT'), tx('lbPlat')[4][1].slice(0, 2))}
             ${guideBlock(tx('spHistT'), tx('spHowS'))}</div></details></div>
       </div></section>
-      <section class="setup-step"><div class="sn">3</div><div class="sb">
+      ${WEB ? `<section class="setup-step web-acc-sec"><div class="sn">3</div><div class="sb"><h3>${WebApi.tx('gH')}</h3><div id="webAcc">${WebApi.accountHtml()}</div></div></section>` : ''}
+      <section class="setup-step"${WEB ? ' hidden' : ''}><div class="sn">3</div><div class="sb">
         <div class="lan-row"><div><h3>${tx('s4')}</h3><p class="sd">${tx('s4d')}</p></div>
           <label class="switch"><input type="checkbox" id="lanIn" role="switch"><span></span></label></div>
         <div class="lan-url" id="lanUrl"></div>
@@ -379,7 +383,7 @@ const Setup = (() => {
         <div class="run-bar" id="runBar" hidden><i></i></div>
         <details id="runLog" hidden><summary>${tx('details')}</summary><pre></pre></details>
       </section>
-      <details class="adv" id="adv"><summary><span>${tx('adv')}</span><small id="advSum"></small></summary>
+      <details class="adv" id="adv"${WEB ? ' hidden' : ''}><summary><span>${tx('adv')}</span><small id="advSum"></small></summary>
         <div class="adv-in"><h3>${tx('s2')}</h3><p class="sd">${tx('s2d')}</p>
         ${guideBlock(tx('ykHow'), tx('ykS'))}
         <form class="field" id="keyForm" autocomplete="off"><input id="keyIn" type="password" spellcheck="false" placeholder="${tx('keyPh')}">
@@ -400,6 +404,7 @@ const Setup = (() => {
           <label class="btn sm glass" id="bkUpL"><input type="file" id="bkUp" accept=".zip" hidden>${tx('bkUp')}</label></div>
         <div class="fmsg" id="bkMsg"></div>
       </section>
+      ${welcome && WEB ? WebApi.privacy() : ''}
       ${welcome ? '' : `<section class="danger"><h3>${tx('dangerH')}</h3><div class="lan-row"><p class="sd">${tx('resetD')}</p>
         <button class="btn sm danger-btn" type="button" id="resetBtn">${tx('resetB')}</button></div></section>`}`;
   }
@@ -413,7 +418,7 @@ const Setup = (() => {
     ['dev', '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],
   ];
   function tabsOf(box) {
-    const of = el => el.matches('.danger, .setup-run') || el.querySelector('#drop, .takeout-btn, #fixOpen, #bkUp') ? 'data'
+    const of = el => el.matches('.danger, .setup-run, .web-acc-sec') || el.querySelector('#drop, .takeout-btn, #fixOpen, #bkUp') ? 'data'
       : el.matches('.adv') || el.querySelector('#lbForm') ? 'pl' : el.querySelector('.theme-pick') ? 'look' : 'dev';
     box.querySelectorAll(':scope > .setup-step, :scope > .setup-run, :scope > .adv, :scope > .data-sec, :scope > .danger, :scope > .install-row')
       .forEach(el => el.dataset.tab = of(el));
@@ -459,6 +464,7 @@ const Setup = (() => {
     if (ib) ib.onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; box.querySelector('#installRow')?.remove(); };
     const fo = box.querySelector('#fixOpen'); if (fo) fo.onclick = () => { close(); Fixes.open(); };
     if (box.querySelector('#bkUp')) dataUi(box);
+    if (WEB) { const a = box.querySelector('#webAcc'); if (a) WebApi.wireAccount(a); }
     filledLb = false;
     render();
   }
@@ -651,6 +657,12 @@ const Setup = (() => {
       return;
     }
     uploading = true; u.state = 'up';
+    if (WEB) {  // web: dosya bu tarayıcıda açılır (zip'ten sadece json/csv), sunucuya gitmez
+      WebApi.upload(u.file, n => { u.loaded = n; render(); if (st) pill(); })
+        .then(() => { u.state = 'ok'; }, e => { u.state = 'err'; u.err = e.message; })
+        .then(() => { uploading = false; poll().then(next); });
+      return;
+    }
     const x = new XMLHttpRequest();
     x.open('POST', 'api/upload?name=' + encodeURIComponent(u.name));
     x.setRequestHeader('X-Allwrap', '1');
@@ -763,7 +775,13 @@ const Setup = (() => {
   }
   function close() { $('#setupSheet').hidden = true; mounted = null; if (st) pill(); }
 
+  let initDone = false;
   function init() {
+    if (initDone) {  // web: veri sayfa açıkken geldi (ilk işleme / örnek veri) → karşılamadan uygulama düzenine
+      if (S && S.n && mode !== 'app') { mode = 'app'; mounted = null; document.body.classList.remove('setup-full', 'waiting'); wireApp(); if (st) pill(); poll(); }
+      return;
+    }
+    initDone = true;
     if (!ON) { document.querySelectorAll('.setup-only').forEach(e => e.remove()); return; }
     Con.init();
     Fixes.init();

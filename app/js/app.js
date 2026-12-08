@@ -26,6 +26,7 @@ const App = (() => {
         const nS = makeS();
         if (!nS || !nS.n) return false;
         const nYT = (nS.D.yt?.ev?.length || 0) > 0 || (nS.D.search || []).length > 0;
+        if (window.WebApi) return setData(window.YTS);  // web: işleme bu sayfada sürüyor, yenileme yok
         if (!hadS || nYT !== hadYT || busy()) {  // menü değişiyor / ilk veri / tam o an meşgul: tam yenile
           sessionStorage.scrollY = scrollY; location.reload(); return true;
         }
@@ -39,7 +40,7 @@ const App = (() => {
     })();
   }
   function watchData() {
-    if (!(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return;
+    if (!/^https?:/.test(location.protocol)) return;
     const check = async () => {
       if (document.hidden) return;
       try {
@@ -58,7 +59,7 @@ const App = (() => {
   // "Bi dinle" önerisi: en çok dinlediğin şarkılardan biri tohum → YouTube Music radyosu (sunucu /api/suggest) →
   // geçmişinde HİÇ olmayan ilk şarkı. "Geç" denenler hatırlanır. (Tek dosyalık HTML'de sunucu yok: gösterilmez.)
   function suggest() {
-    if (!(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB) || !S || !S.n) return;
+    if (!/^https?:/.test(location.protocol) || !S || !S.n) return;
     const box = $('#sugCard');
     const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
     let known = null;
@@ -123,7 +124,7 @@ const App = (() => {
   // ListenBrainz'te şu an çalan şarkı (run.sh sunucusunun /now adresinden; tek dosyalık HTML'de yok)
   function nowPlaying() {
     const test = new URLSearchParams(location.search).has('np');  // test: sahte "şu an çalan"
-    if (!test && !(/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return;
+    if (!test && !/^https?:/.test(location.protocol)) return;
     const els = [$('#npSide')];
     const norm = x => (x || '').toLocaleLowerCase('tr').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
     let byVid, byKey, last = '';
@@ -386,13 +387,13 @@ const App = (() => {
   function init() {
     calcRoutes();
     if (!S || !S.n) {
-      if (window.ALLWRAP_WEB) return Web.welcome();  // henüz veri yok: kurulum ekranı (sunucu yoksa kısa açıklama)
-      if ((/^https?:/.test(location.protocol) && !window.ALLWRAP_WEB)) return Setup.init();
+      // henüz veri yok: kurulum ekranı (sunucu yoksa kısa açıklama). Web sürümünde de aynı ekran (js/webapi.js sunucu rolünde)
+      if (/^https?:/.test(location.protocol)) return Setup.init();
       $('#view').innerHTML = `<div class="empty" style="padding-top:20vh"><h1>🎧</h1><p>Veri bulunamadı.<br>run.sh / run.bat ile başlat.</p></div>`;
       return;
     }
     if (inited) return; inited = true;
-    document.body.classList.remove('setup-full');
+    document.body.classList.remove('setup-full', 'waiting');
     sessionStorage.removeItem('navIn');  // ilk sayfa (paylaşılan/yenilenen detay linki) → Geri ana sayfaya gider
     chrome();
     $('#periods').onclick = e => {
@@ -479,7 +480,7 @@ const App = (() => {
     const idle = () => document.body.classList.toggle('idle', document.hidden || !document.hasFocus());
     addEventListener('blur', idle); addEventListener('focus', idle); document.addEventListener('visibilitychange', idle); idle();
     liveCard();
-    if (window.ALLWRAP_WEB) Web.init(); else Setup.init();
+    Setup.init();
     parseHash();
     render();
     const sp = new URLSearchParams(location.search);
@@ -512,7 +513,8 @@ const App = (() => {
   return { init, set, ctx, state, render, lbState, refreshData, setData };
 })();
 window.addEventListener('error', e => { if (/ResizeObserver loop/.test(e.message || '')) return; UI.toast('⚠️ ' + (e.message || 'Hata')); });  // RO uyarısı zararsız
-(window.ALLWRAP_WEB && typeof Web !== "undefined" ? Web.boot() : Promise.resolve()).then(() => App.init());
+// web sürümü: veri bu tarayıcıda (IndexedDB) — uygulama açılmadan önce yüklenir (js/webapi.js)
+(window.WebApi ? WebApi.boot() : Promise.resolve()).then(() => App.init());
 
 // kenar çubuğu kartlarını (Bi dinle, Canlı) küçült/aç — tercih hatırlanır, varsayılan açık
 (() => {
