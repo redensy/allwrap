@@ -68,11 +68,18 @@
   }
 
   /** → {data, modified} | null */
-  async function load(name) {
+  async function load(name, onProg) {
     const f = await find(name);
     if (!f) return null;
     const r = await api(`${API}/${f.id}?alt=media`);
-    return { data: await gunzip(await r.blob()), modified: f.modifiedTime };
+    let blob;
+    if (onProg && r.body) {  // indirme ilerlemesi (bayt) → onProg(alınan, toplam)
+      const total = +f.size || +r.headers.get('Content-Length') || 0, parts = [], rd = r.body.getReader();
+      let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg(got, total); }
+      blob = new Blob(parts);
+    } else blob = await r.blob();
+    return { data: await gunzip(blob), modified: f.modifiedTime };
   }
 
   async function save(name, obj) {

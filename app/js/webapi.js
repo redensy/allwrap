@@ -38,11 +38,15 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       fbMsg: 'Mesajın', fbMsgP: 'Ne oldu, ne görmek istersin?', fbMsgA: 'İstersen bir not ekle',
       fbMail: 'E-posta (isteğe bağlı)', fbMailA: 'Google hesabının e-postası', fbMailP: 'ornek@gmail.com',
       fbPriv: 'Kaydedilen: mesajın, konu ve yazdıysan e-postan. IP adresin ya da dinleme verin gönderilmez.',
-      fbSend: 'Gönder', fbCancel: 'Vazgeç', fbOk: 'Mesajın ulaştı, teşekkürler!', fbOkA: 'İsteğin ulaştı. Hesabın eklenince Google ile giriş yapabilirsin.',
+      fbSend: 'Gönder', fbSending: 'Gönderiliyor…', fbCancel: 'Vazgeç', fbOk: 'Mesajın ulaştı, teşekkürler!', fbOkA: 'İsteğin ulaştı. Hesabın eklenince Google ile giriş yapabilirsin.',
       out: 'Çıkış yap', outT: 'Çıkış yapılsın mı?',
       outG: 'Verin Google Drive\'ında kalır; bu tarayıcıdan silinir. Tekrar Google ile giriş yapınca geri gelir.',
       outL: 'Google ile kaydetmedin: verin sadece bu tarayıcıda ve çıkış yapınca KALICI OLARAK silinir (yüklediğin dosyalar, ayarlar, düzeltmeler). Saklamak istiyorsan önce Google ile kaydet.',
       outYes: 'Çıkış yap', outDel: 'Sil ve çıkış yap', outSyncFail: 'Drive\'a son hâl kaydedilemedi, çıkış yapılmadı',
+      bLogin: 'Google\'a bağlanılıyor', bLoginD: 'Açılan Google penceresinde hesabını seç.', bPull: 'Verin Google Drive\'dan getiriliyor',
+      bFind: 'Kayıt aranıyor…', bDl: 'İndiriliyor… {a} / {b} MB', bDl0: 'İndiriliyor… {a} MB', bPrep: 'Hazırlanıyor…', bPush: 'Google Drive\'a kaydediliyor',
+      bPushD: 'Verin sıkıştırılıp yükleniyor, birkaç saniye sürebilir.', bWipe: 'Drive\'daki kayıt siliniyor', bOut: 'Çıkış yapılıyor', bOutD: 'Son değişiklikler kaydediliyor…',
+      bSample: 'Örnek veri yükleniyor', upToDate: 'Verin zaten güncel', wiped: 'Drive\'daki kayıt silindi', pullOk: 'Verin Google Drive\'dan yüklendi',
       fbErrMail: 'Geçerli bir e-posta yaz.', fbErrMsg: 'Bir mesaj yaz.', fbErrLimit: 'Bugün için çok mesaj gönderildi, yarın tekrar dene.', fbErr: 'Gönderilemedi',
     },
     en: {
@@ -75,11 +79,15 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       fbMsg: 'Your message', fbMsgP: 'What happened, what would you like to see?', fbMsgA: 'Add a note if you like',
       fbMail: 'Email (optional)', fbMailA: 'Your Google account email', fbMailP: 'you@gmail.com',
       fbPriv: 'Stored: your message, the topic and your email if you give one. Your IP address and listening data are not sent.',
-      fbSend: 'Send', fbCancel: 'Cancel', fbOk: 'Message received, thanks!', fbOkA: 'Request received. Once your account is added you can sign in with Google.',
+      fbSend: 'Send', fbSending: 'Sending…', fbCancel: 'Cancel', fbOk: 'Message received, thanks!', fbOkA: 'Request received. Once your account is added you can sign in with Google.',
       out: 'Sign out', outT: 'Sign out?',
       outG: 'Your data stays in your Google Drive and is removed from this browser. Sign in with Google again to get it back.',
       outL: 'You have not saved with Google: your data is only in this browser and will be PERMANENTLY deleted when you sign out (uploaded files, settings, fixes). To keep it, save with Google first.',
       outYes: 'Sign out', outDel: 'Delete and sign out', outSyncFail: 'Could not save the latest state to Drive, not signed out',
+      bLogin: 'Connecting to Google', bLoginD: 'Pick your account in the Google window.', bPull: 'Getting your data from Google Drive',
+      bFind: 'Looking for your save…', bDl: 'Downloading… {a} / {b} MB', bDl0: 'Downloading… {a} MB', bPrep: 'Preparing…', bPush: 'Saving to Google Drive',
+      bPushD: 'Your data is being compressed and uploaded, this can take a few seconds.', bWipe: 'Deleting the Drive copy', bOut: 'Signing out', bOutD: 'Saving the latest changes…',
+      bSample: 'Loading sample data', upToDate: 'Your data is already up to date', wiped: 'Drive copy deleted', pullOk: 'Your data was loaded from Google Drive',
       fbErrMail: 'Enter a valid email.', fbErrMsg: 'Write a message.', fbErrLimit: 'Too many messages today, try again tomorrow.', fbErr: 'Could not send',
     },
   };
@@ -304,35 +312,66 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
         <button class="btn sm glass" data-s="x" type="button">${tx('fbCancel')}</button></div>`);
     w.querySelector('[data-s=a]').onclick = () => { w.remove(); feedback('access'); };
   }
+  /** Kapatılamayan "işlem sürüyor" kutusu: başlık + adım + (varsa) ilerleme çubuğu. Uzun ya da görünmez işlemler için. */
+  function busyBox(title, sub = '') {
+    const w = document.createElement('div');
+    w.className = 'sheet reset-sheet busy-sheet'; w.setAttribute('role', 'alertdialog'); w.setAttribute('aria-busy', 'true'); w.setAttribute('aria-live', 'polite');
+    w.innerHTML = `<div class="sheet-box reset-box web-save busy-box"><span class="jp-spin busy-spin"></span><h2></h2><p class="busy-sub"></p><div class="busy-bar" hidden><i></i></div></div>`;
+    const h = w.querySelector('h2'), p = w.querySelector('.busy-sub'), bar = w.querySelector('.busy-bar'), fill = bar.querySelector('i');
+    const set = (t, st, frac) => {
+      if (t != null) h.textContent = t;
+      if (st != null) p.textContent = st;
+      bar.hidden = frac == null; if (frac != null) fill.style.width = Math.round(Math.min(1, frac) * 100) + '%';
+    };
+    set(title, sub);
+    document.body.append(w);
+    return { set, close: () => w.remove() };
+  }
+  const MB = n => (n / 1048576).toLocaleString(lang(), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+
   async function pushDrive(interactive = true) {
     if (sample || !yts) return;
     const st = document.querySelector('#wSaveSt'); if (st) st.textContent = tx('syncing');
+    let box = interactive ? busyBox(tx('bLogin'), tx('bLoginD')) : null;
     try {
       await login(interactive);
+      box?.set(tx('bPush'), tx('bPushD'));
       await EDrive.save('allwrap-data.json.gz', yts);
       await EDrive.save('allwrap-inputs.json.gz', { inputs, rules, settings, lb: lbCache, saved: meta.saved || Date.now() });
       meta.drive = meta.saved || Date.now(); meta.declined = false; await idb.set('meta', meta);
+      box?.close(); box = null;
       if (interactive) UI.toast('☁️ ' + tx('saved'));
       log('  ☁ Google Drive\'a kaydedildi');
-    } catch (e) { if (!e.login) UI.toast('⚠️ ' + tx('syncFail') + ': ' + e.message); log('  ! Drive: ' + e.message, 'err'); }
+    } catch (e) { box?.close(); if (!e.login) UI.toast('⚠️ ' + tx('syncFail') + ': ' + e.message); log('  ! Drive: ' + e.message, 'err'); }
     refreshUi();
   }
-  async function pullDrive(interactive) {
+  /** Drive'daki kayıt daha yeniyse onu yükler. quietSame: zaten güncelse bildirim yok (eşitle → hemen ardından kaydeder) */
+  async function pullDrive(interactive, quietSame) {
+    let box = interactive ? busyBox(tx('bLogin'), tx('bLoginD')) : null;
     try {
       await login(interactive);
+      box?.set(tx('bPull'), tx('bFind'));
       const extra = await EDrive.load('allwrap-inputs.json.gz');
-      if (!extra) { if (interactive) UI.toast(tx('noDrive')); return false; }
-      if (meta.saved && extra.data.saved <= meta.saved && yts) { meta.drive = meta.drive || extra.data.saved; return true; }
-      const d = await EDrive.load('allwrap-data.json.gz');
-      if (!d) return false;
+      if (!extra) { box?.close(); if (interactive) UI.toast(tx('noDrive')); return false; }
+      if (meta.saved && extra.data.saved <= meta.saved && yts) {
+        meta.drive = meta.drive || extra.data.saved; box?.close();
+        if (interactive && !quietSame) UI.toast('☁️ ' + tx('upToDate'));
+        return true;
+      }
+      const d = await EDrive.load('allwrap-data.json.gz', (a, b) => box?.set(null, b ? tx('bDl', { a: MB(a), b: MB(b) }) : tx('bDl0', { a: MB(a) }), b ? a / b : null));
+      if (!d) { box?.close(); return false; }
+      box?.set(null, tx('bPrep'), null);
+      await new Promise(r => setTimeout(r, 30));  // "Hazırlanıyor" ekrana çıksın (aşağısı ana iş parçacığını bir süre tutar)
       yts = d.data; inputs = extra.data.inputs || []; rules = extra.data.rules || []; settings = extra.data.settings || settings; lbCache = extra.data.lb || lbCache;
       meta.saved = meta.drive = extra.data.saved; sample = false;
       for (const [k, v] of [['yts', yts], ['inputs', inputs], ['rules', rules], ['settings', settings], ['lb', lbCache], ['meta', meta]]) await idb.set(k, v);
       dataVer = Date.now();
-      UI.toast('☁️ ' + tx('pulled'));
-      if (!App.setData(yts)) location.reload();
+      if (!App.setData(yts)) { location.reload(); return true; }
+      box?.close();
+      UI.toast('☁️ ' + (interactive ? tx('pullOk') : tx('pulled')));
+      refreshUi();
       return true;
-    } catch (e) { if (interactive && !e.login) UI.toast('⚠️ ' + e.message); return false; }
+    } catch (e) { box?.close(); if (interactive && !e.login) UI.toast('⚠️ ' + e.message); return false; }
   }
 
   // ------------------------------------------------------------ fetch: arayüzün sunucu istekleri buraya
@@ -437,9 +476,9 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       const k = b.dataset.g;
       if (k === 'logout') return logout();
       if (k === 'access' || k === 'fb') return feedback(k === 'access' ? 'access' : 'bug');
-      if (k === 'save' || k === 'sync') { await pullDrive(true); return pushDrive(true); }
+      if (k === 'save' || k === 'sync') { await pullDrive(true, true); return pushDrive(true); }
       if (k === 'out') { EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); }
-      if (k === 'wipe') { if (!confirm(tx('gWipeQ'))) return; try { await EDrive.wipe(); EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); } catch (e) { UI.toast('⚠️ ' + e.message); } }
+      if (k === 'wipe') { if (!confirm(tx('gWipeQ'))) return; const bx = busyBox(tx('bWipe')); try { await EDrive.wipe(); EDrive.signOut(); meta.drive = 0; await idb.set('meta', meta); UI.toast('✓ ' + tx('wiped')); } catch (e) { UI.toast('⚠️ ' + e.message); } bx.close(); }
       refreshUi();
     });
   }
@@ -471,10 +510,11 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
         <button class="btn sm glass" data-s="x" type="button">${tx('fbCancel')}</button></div>`);
     const gb = w.querySelector('[data-s=g]'); if (gb) gb.onclick = () => { w.remove(); pushDrive(true); };
     w.querySelector('[data-s=y]').onclick = async e => {
-      e.target.disabled = true;
+      e.target.disabled = true; w.remove();
+      const bx = busyBox(tx('bOut'), g && unsaved() ? tx('bOutD') : '');
       if (g && unsaved()) {  // son değişiklikler Drive'a gitmeden silme
         await pushDrive(false);
-        if (unsaved()) { e.target.disabled = false; return UI.toast('⚠️ ' + tx('outSyncFail')); }
+        if (unsaved()) { bx.close(); return UI.toast('⚠️ ' + tx('outSyncFail')); }
       }
       EDrive.signOut();
       await reset(true);
@@ -507,13 +547,13 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       const body = { kind: f.kind.value, msg: f.msg.value.trim(), email: f.email.value.trim(), lang: lang() };
       if ((body.kind === 'access' || body.email) && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(body.email)) { err.textContent = tx('fbErrMail'); return f.email.focus(); }
       if (body.kind !== 'access' && !body.msg) { err.textContent = tx('fbErrMsg'); return f.msg.focus(); }
-      const b = f.querySelector('[type=submit]'); b.disabled = true;
+      const b = f.querySelector('[type=submit]'); b.disabled = true; b.textContent = tx('fbSending');
       try {
         const r = await realFetch('api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error === 'limit' ? tx('fbErrLimit') : j.error === 'email' ? tx('fbErrMail') : tx('fbErr') + ' (' + r.status + ')');
         w.remove(); UI.toast('✓ ' + (body.kind === 'access' ? tx('fbOkA') : tx('fbOk')));
-      } catch (e2) { err.textContent = e2.message.startsWith(tx('fbErr')) || e2.message === tx('fbErrLimit') || e2.message === tx('fbErrMail') ? e2.message : tx('fbErr') + ': ' + e2.message; b.disabled = false; }
+      } catch (e2) { err.textContent = e2.message.startsWith(tx('fbErr')) || e2.message === tx('fbErrLimit') || e2.message === tx('fbErrMail') ? e2.message : tx('fbErr') + ': ' + e2.message; b.disabled = false; b.textContent = tx('fbSend'); }
     };
   }
 
@@ -550,11 +590,12 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
 
   async function loadSample() {
     try {
+      var bx = busyBox(tx('bSample'));
       const r = await realFetch('sample.json');
       if (!r.ok) throw new Error(r.status);
       sample = true; yts = await r.json(); dataVer = Date.now();
-      App.setData(yts);
-    } catch (e) { UI.toast('⚠️ ' + e.message); }
+      App.setData(yts); bx.close();
+    } catch (e) { bx?.close(); UI.toast('⚠️ ' + e.message); }
   }
   function ownData() { sample = false; location.hash = ''; location.reload(); }
 
