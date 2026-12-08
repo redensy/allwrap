@@ -127,7 +127,7 @@ const Charts = (() => {
       r.forEach((v, h) => {
         const a = v / max;
         const ext = v === max ? ' hi' : v === min && min !== max ? ' lo' : '';
-        html += `<span class="c${ext}" data-d="${d}" data-h="${h}" style="background:${a ? `rgba(255,79,123,${(0.08 + a * .92).toFixed(3)})` : ''}"></span>`;
+        html += `<span class="c${ext}" data-d="${d}" data-h="${h}" style="background:${a ? `rgba(${UI.theme().rgb},${(0.08 + a * .92).toFixed(3)})` : ''}"></span>`;
       });
     });
     el.innerHTML = html + '</div>' + extremesLegend(fmt(max), min > 0 ? fmt(min) : null);
@@ -161,7 +161,7 @@ const Charts = (() => {
         const x = daily.get(d);
         const a = x ? Math.sqrt(x.sec / max) : 0;
         const ext = x && x.sec === max ? ' class="hi"' : x && x.sec === min && min !== max ? ' class="lo"' : '';
-        cells += `<rect${ext} data-d="${d}" x="${L + w * (cs + g)}" y="${Tp + k * (cs + g)}" width="${cs}" height="${cs}" rx="3" fill="${x ? `rgba(255,79,123,${(0.15 + a * .85).toFixed(3)})` : 'rgba(255,255,255,.05)'}"/>`;
+        cells += `<rect${ext} data-d="${d}" x="${L + w * (cs + g)}" y="${Tp + k * (cs + g)}" width="${cs}" height="${cs}" rx="3" fill="${x ? `rgba(${UI.theme().rgb},${(0.15 + a * .85).toFixed(3)})` : 'rgba(255,255,255,.05)'}"/>`;
         const dt = new Date(d * DAY * 1000);
         if (k === 0 && dt.getUTCMonth() !== lastM && dt.getUTCDate() <= 7) {
           lastM = dt.getUTCMonth();

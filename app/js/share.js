@@ -61,7 +61,7 @@ const Share = (() => {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');
     const bg = await loadImg(bgSrc);
-    const col = bg ? UI.boost(await UI.dominant(bgSrc) || [255, 79, 123]) : [255, 79, 123];
+    const col = bg ? UI.boost(await UI.dominant(bgSrc) || UI.theme().rgb) : UI.theme().rgb;
     const g = x.createLinearGradient(0, 0, W, H);
     g.addColorStop(0, `rgb(${col.map(v => Math.round(v * .85)).join(',')})`);
     g.addColorStop(.55, `rgb(${col.map(v => Math.round(v * .3)).join(',')})`);

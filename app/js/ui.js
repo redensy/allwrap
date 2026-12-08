@@ -11,6 +11,21 @@ const UI = (() => {
   const hrs = sec => sec / 3600;
   const pct = (v, d = 0) => num(v * 100, d);
   // Tek ikon seti: yan panel, satırlar, ipuçları, hikaye — şarkı/sanatçı/albüm her yerde aynı sembol
+  // ——— renk teması: CSS değişkenlerinden okunur (canvas/SVG çizimleri için) ———
+  const THEMES = ['sunset', 'ocean', 'forest', 'violet', 'amber', 'mono'];
+  let thc = null;
+  function theme() {
+    if (thc) return thc;
+    const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+    return thc = { a: v('--accent') || '#ff4f7b', b: v('--accent-2') || '#ffb547', c: v('--a3') || '#7c5cff',
+      rgb: (v('--a1') || '255, 79, 123').split(',').map(Number), rgb2: (v('--a2') || '255, 181, 71').split(',').map(Number) };
+  }
+  const themeName = () => document.documentElement.dataset.theme || 'sunset';
+  function setTheme(k) {
+    if (k === 'sunset') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = k;
+    localStorage.setItem('theme', k); thc = null;
+    document.dispatchEvent(new CustomEvent('allwrap:theme'));
+  }
   const ICONS = {
     overview: '<path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/>',
     tracks: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M9 18V5l12-2v13"/>',
@@ -36,7 +51,7 @@ const UI = (() => {
   // allwrap logosu: küçük kalın "a" + üstüne iki yay ("ll"), yanında "wrap." — wrap'ın x-yüksekliği yaylarla aynı
   let logoN = 0;
   const logoMark = (cls = 'brand-mark') => { const id = 'lg' + (logoN++);
-    return `<svg class="${cls}" viewBox="0 0 72 56" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="56"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs><g fill="none" stroke-linecap="round"><g stroke="currentColor" stroke-width="8"><circle cx="17" cy="39.5" r="9.5"/><path d="M26.5 32v17.5"/></g><g stroke="url(#${id})" stroke-width="7"><path d="M18 17.5c16 0 26 11 26 34.5"/><path d="M18 4c25 0 40 17 40 48"/></g></g></svg>`; };
+    return `<svg class="${cls}" viewBox="0 0 72 56" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="56"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient></defs><g fill="none" stroke-linecap="round"><g stroke="currentColor" stroke-width="8"><circle cx="17" cy="39.5" r="9.5"/><path d="M26.5 32v17.5"/></g><g stroke="url(#${id})" stroke-width="7"><path d="M18 17.5c16 0 26 11 26 34.5"/><path d="M18 4c25 0 40 17 40 48"/></g></g></svg>`; };
   const logoHtml = () => `<span class="logo-inline">${logoMark('lm')}wrap<b>.</b><span class="sr-only">allwrap</span></span>`;
   // canvas'a çiz (paylaşım görseli / video): X = sol kenar, Y = yazı tabanı, fs = "wrap" punto. Toplam genişliği döndürür.
   const MARK_A = new Path2D('M26.5 32v17.5'), MARK_O = new Path2D(), MARK_L1 = new Path2D('M18 17.5c16 0 26 11 26 34.5'), MARK_L2 = new Path2D('M18 4c25 0 40 17 40 48');
@@ -45,13 +60,13 @@ const UI = (() => {
     const h = fs * .648, k = h / 56;
     x.save(); x.translate(X, Y - h); x.scale(k, k); x.lineCap = 'round';
     x.strokeStyle = '#fff'; x.lineWidth = 8; x.stroke(MARK_O); x.stroke(MARK_A);
-    const g = x.createLinearGradient(0, 0, 64, 56); g.addColorStop(0, '#ff4f7b'); g.addColorStop(1, '#ffb547');
+    const g = x.createLinearGradient(0, 0, 64, 56); g.addColorStop(0, theme().a); g.addColorStop(1, theme().b);
     x.strokeStyle = g; x.lineWidth = 7; x.stroke(MARK_L1); x.stroke(MARK_L2);
     x.restore();
     x.save(); x.font = `800 ${fs}px Unbounded`; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     if ('letterSpacing' in x) x.letterSpacing = `${-.04 * fs}px`;
     const tx = X + fs * .893; x.fillStyle = '#fff'; x.fillText('wrap', tx, Y);
-    const w = x.measureText('wrap').width; x.fillStyle = '#ff4f7b'; x.fillText('.', tx + w, Y);
+    const w = x.measureText('wrap').width; x.fillStyle = theme().a; x.fillText('.', tx + w, Y);
     const total = tx + w + x.measureText('.').width - X; x.restore();
     return total;
   }
@@ -284,7 +299,7 @@ const UI = (() => {
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
   }
 
-  return { px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
+  return { THEMES, theme, themeName, setTheme, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
     imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
     play, stopPlayer, toast, hashColor, initials, boost, ph };
 })();

@@ -111,7 +111,7 @@ const Builder = (() => {
       for (let i = 0; i < 24; i++) {
         const a = (i / 24) * Math.PI * 2 - Math.PI / 2, a2 = a + Math.PI * 2 / 24 * .78, len = r0 + (R - r0) * (h[i] / mx);
         x.beginPath(); x.arc(cx, cy, len, a, a2); x.arc(cx, cy, r0, a2, a, true); x.closePath();
-        x.fillStyle = i === d.p.peak ? '#ffb547' : `rgba(255,79,123,${.35 + .65 * h[i] / mx})`; x.fill();
+        x.fillStyle = i === d.p.peak ? UI.theme().b : `rgba(${UI.theme().rgb},${.35 + .65 * h[i] / mx})`; x.fill();
       }
       x.fillStyle = white(.55); x.font = `600 ${Math.round(R * .12)}px Inter`; x.textAlign = 'center'; x.textBaseline = 'middle';
       [0, 6, 12, 18].forEach(k => { const a = k / 24 * Math.PI * 2 - Math.PI / 2; x.fillText(String(k).padStart(2, '0'), cx + Math.cos(a) * r0 * .7, cy + Math.sin(a) * r0 * .7); });
@@ -125,7 +125,7 @@ const Builder = (() => {
       const top = r.y + p + fs * 2.2, bot = r.y + r.h - p - fs * 1.3, bw = (r.w - p * 2) / Math.max(ms.length, 1);
       ms.forEach((m, i) => {
         const bh = Math.max(4, (bot - top) * m.sec / mx), X = r.x + p + i * bw;
-        const g = x.createLinearGradient(0, bot - bh, 0, bot); g.addColorStop(0, '#ffb547'); g.addColorStop(1, '#ff4f7b');
+        const g = x.createLinearGradient(0, bot - bh, 0, bot); g.addColorStop(0, UI.theme().b); g.addColorStop(1, UI.theme().a);
         x.fillStyle = g; x.beginPath(); x.roundRect(X + bw * .15, bot - bh, bw * .7, bh, Math.min(10, bw * .2)); x.fill();
         x.fillStyle = white(.55); x.font = `600 ${Math.round(Math.min(fs * .8, bw * .4))}px Inter`; x.textAlign = 'center';
         x.fillText(new Date(Date.UTC(m.y, m.m)).toLocaleDateString(LANG, { month: 'short', timeZone: 'UTC' }).slice(0, 3), X + bw / 2, bot + fs * 1.1);

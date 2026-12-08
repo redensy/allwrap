@@ -77,6 +77,7 @@ const Setup = (() => {
     tr: {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
       dataDW: 'Daha önce aldığın bir allwrap yedeğin varsa buradan yükle: veriler yeniden işlenmeden hemen geri gelir.',
+      themeH: 'Renk teması', themeD: 'Uygulamanın, grafiklerin ve paylaşım görsellerinin renkleri.', th_sunset: 'Gün batımı', th_ocean: 'Okyanus', th_forest: 'Orman', th_violet: 'Mor', th_amber: 'Kehribar', th_mono: 'Siyah beyaz',
       dataH: 'Verilerin', dataD: 'İşlenmiş verinin yedeğini al ya da eski bir yedeğe dön. Geri yükleme yeniden işleme beklemeden hemen uygulanır; önce mevcut hâl otomatik olarak <code>yedekler/</code> klasörüne kaydedilir.',
       bkInputs: 'Takeout dosyalarını da ekle (büyük olabilir)', bkSettings: 'Ayarları da ekle (API anahtarı, ListenBrainz adı, düzeltmeler)',
       bkDl: 'Yedek indir', bkUp: 'Yedekten geri yükle', bkMaking: 'Yedek hazırlanıyor…', bkDone: 'Yedek indirildi', bkRestoring: 'Yedek yükleniyor…',
@@ -150,6 +151,7 @@ const Setup = (() => {
     en: {
       welcome: 'Welcome', welcomeD: 'Upload your listening history and allwrap does the rest. Everything stays on this computer.',
       dataDW: 'Have an allwrap backup? Restore it here: your data comes back instantly, no reprocessing.',
+      themeH: 'Colour theme', themeD: 'Colours of the app, charts and share images.', th_sunset: 'Sunset', th_ocean: 'Ocean', th_forest: 'Forest', th_violet: 'Violet', th_amber: 'Amber', th_mono: 'Mono',
       dataH: 'Your data', dataD: 'Back up your processed data or go back to an older backup. Restoring applies instantly without reprocessing; the current state is saved to <code>yedekler/</code> first.',
       bkInputs: 'Include Takeout files (can be large)', bkSettings: 'Include settings (API key, ListenBrainz name, fixes)',
       bkDl: 'Download backup', bkUp: 'Restore from backup', bkMaking: 'Preparing backup…', bkDone: 'Backup downloaded', bkRestoring: 'Uploading backup…',
@@ -382,6 +384,8 @@ const Setup = (() => {
           <button class="btn sm" type="submit">${tx('save')}</button><button class="btn sm glass" type="button" id="keyRm" hidden>${tx('remove')}</button></form>
         <div class="fmsg" id="keyMsg"></div></div>
       </details>
+      ${welcome ? '' : `<section class="data-sec"><h3>${tx('themeH')}</h3><p class="sd">${tx('themeD')}</p>
+        <div class="theme-pick">${UI.THEMES.map(k => `<button type="button" class="${UI.themeName() === k ? 'on' : ''}" onclick="UI.setTheme('${k}'); this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === this))"><i data-th="${k}"></i>${tx('th_' + k)}</button>`).join('')}</div></section>`}
       <section class="data-sec"><h3>${tx('dataH')}</h3><p class="sd">${tx(welcome ? 'dataDW' : 'dataD')}</p>
         ${welcome ? '' : `<label class="chk"><input type="checkbox" id="bkInputs"> ${tx('bkInputs')}</label>
         <label class="chk"><input type="checkbox" id="bkSettings"> ${tx('bkSettings')}</label>`}

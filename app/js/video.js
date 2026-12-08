@@ -184,7 +184,7 @@ const Video = (() => {
       const bw = (W - 160) / 24;
       for (let h = 0; h < 24; h++) {
         const k = ease(t * 2 - .6 - h * .03), bh = 520 * hours[h] / hmax * k;
-        x.fillStyle = h === p.peak ? '#ffb547' : 'rgba(255,255,255,.85)';
+        x.fillStyle = h === p.peak ? UI.theme().b : 'rgba(255,255,255,.85)';
         x.beginPath(); x.roundRect(80 + h * bw + 3, 1560 - bh, bw - 6, Math.max(bh, 2), 6); x.fill();
         if (h % 6 === 0) text(x, String(h).padStart(2, '0'), 80 + h * bw + bw / 2, 1620, { font: '600 30px Inter', align: 'center', color: 'rgba(255,255,255,.7)' });
       }

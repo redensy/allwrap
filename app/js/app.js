@@ -287,6 +287,9 @@ const App = (() => {
     };
   }
 
+  // tema değişince JS ile çizilen grafikler yeni renklerle yeniden çizilsin
+  document.addEventListener('allwrap:theme', () => { if (S && state.route !== 'setup') render(); });
+
   function parseHash() {
     const [r, p] = location.hash.replace(/^#\/?/, '').split('/');
     state.route = ROUTES.includes(r) || ['artist', 'track', 'album'].includes(r) ? r : 'overview';
