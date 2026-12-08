@@ -96,6 +96,28 @@ const Setup = (() => {
       adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
       s2: 'YouTube API anahtarı', s2d: 'Gerekli değil: anahtarsız da çalışır. Anahtar ilk işlemeyi çok hızlandırır (video bilgileri 50\'şer alınır). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
+      plH: 'Bağlı platformlar', plD: 'Hangi platformdan veri geldiğini buradan takip et. Her kartın altında sadece o platformun kurulum rehberi var.',
+      lbAccH: 'ListenBrainz hesabı', lbAccD: 'Canlı takip ve “şu an çalıyor” için gerekli (isteğe bağlı). Müzik uygulamaların dinlediklerini ListenBrainz\'e bildirir, allwrap oradan okur.',
+      plHow: 'Nasıl bağlanır?', plTakeout: 'Takeout: {n} dosya yüklü', plNoTakeout: 'Takeout yüklenmedi (aşağıdaki adım)',
+      plNoLive: 'Canlı takip bağlı değil', plNeedLb: 'Canlı takip için önce yukarıdan ListenBrainz kullanıcı adını kaydet.',
+      plSpHist: 'Geçmiş dosyası: {n} dinleme', plSpNoHist: 'Geçmiş dosyası yüklenmedi', plCount: '{n} dinleme · son: {d}',
+      cl_android: 'Android (Pano Scrobbler)', cl_pear: 'Bilgisayar (Pear Desktop)', cl_web: 'Tarayıcı (Web Scrobbler)', cl_spotify: 'Canlı (ListenBrainz ↔ Spotify)', cl_other: 'Diğer uygulamalar',
+      spLiveT: '🟢 Canlı takip (tüm cihazlar, iPhone dahil)', spHistT: '📦 Geçmiş dinlemeler (tek seferlik)',
+      ago_now: 'az önce', ago_m: '{n} dk önce', ago_h: '{n} sa önce', ago_d: '{n} gün önce',
+      ykHow: 'Anahtar nasıl alınır? (ücretsiz, ~5 dk)',
+      ykS: ['<a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a>\'a Google hesabınla gir ve yeni bir proje oluştur (ad önemli değil, ör. “allwrap”). Kart bilgisi istenmez.', '<a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> sayfasında <b>Etkinleştir</b>\'e bas.', 'Sol menüden <b>Kimlik bilgileri</b> → <b>Kimlik bilgisi oluştur</b> → <b>API anahtarı</b>. Çıkan <code>AIza…</code> ile başlayan anahtarı kopyala.', 'İsteğe bağlı ama önerilir: anahtarın yanındaki <b>Düzenle</b> → <b>API kısıtlamaları</b> → sadece YouTube Data API v3. Böylece anahtar başka bir şey için kullanılamaz.', 'Anahtarı aşağıya yapıştırıp <b>Kaydet</b>\'e bas: allwrap hemen dener, çalışırsa kaydeder. Günlük ücretsiz kota bu uygulama için fazlasıyla yeterli.'],
+      lbIntro: 'ListenBrainz ücretsiz, açık kaynak bir dinleme kaydı servisi. Müzik uygulaması her şarkıyı ona bildirir (“scrobble”), allwrap da oradan okur. Önce hesabı aç, sonra dinlediğin her cihaz için aşağıdan ilgili rehberi izle.',
+      lbAcc: 'Hesap ve token (bir kez)',
+      lbAccS: ['<a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a>\'da ücretsiz bir <b>MetaBrainz hesabı</b> aç ve giriş yap.', '<a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">Ayarlar</a> sayfasındaki <b>User token</b> (kullanıcı token\'ı) değerini kopyala. Bu, uygulamaların senin adına dinleme göndermesini sağlayan şifre gibi bir anahtar; kimseyle paylaşma.', 'Aşağıdaki rehberlerde “token\'ı yapıştır” denen yere bunu yapıştıracaksın.'],
+      lbPlat: [
+        ['🌐 Bilgisayar — tarayıcıda YouTube Music', ['<a href="https://web-scrobbler.com/" target="_blank" rel="noopener">Web Scrobbler</a> eklentisini kur (Chrome, Firefox, Edge).', 'Eklenti simgesine tıkla → <b>Ayarlar</b> (dişli) → <b>Hesaplar</b> → <b>ListenBrainz</b> → <b>Giriş yap</b>; token isterse yapıştır.', 'music.youtube.com\'da bir şarkı aç: eklenti simgesinde şarkı adı görünüyorsa çalışıyor. Şarkı yarısına (ya da 4 dk\'ya) gelince ListenBrainz\'e kaydedilir.', 'Spotify\'ın web oynatıcısını (open.spotify.com) da aynı eklenti yakalar, ama Spotify için aşağıdaki “Spotify” yolu daha sağlam.']],
+        ['🖥️ Bilgisayar — Pear Desktop uygulaması', ['<a href="https://peardesktop.com/" target="_blank" rel="noopener">Pear Desktop</a> (eski adıyla “YouTube Music Desktop”, th-ch) YouTube Music\'i ayrı pencerede açan ücretsiz uygulama; ListenBrainz desteği hazır gelir.', 'Uygulamada üst menüden <b>Eklentiler</b> (Plugins) → <b>Scrobbler</b>\'ı aç.', 'Aynı menüde Scrobbler ayarlarından <b>ListenBrainz</b>\'i etkinleştir ve token\'ı yapıştır.', 'Bir şarkı çal; birkaç dakika sonra ListenBrainz profilinde görünmeli.']],
+        ['🤖 Android — YouTube Music uygulaması', ['<a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a>\'ı kur (Play Store\'da ya da GitHub\'da ücretsiz).', 'İlk açılışta <b>bildirim erişimi</b> izni iste­diğinde ver: çalan şarkıyı bu sayede görür.', '<b>Hesap ekle</b> → <b>ListenBrainz</b> → token\'ı yapıştır.', 'Ayarlarda <b>YouTube Music</b>\'in işaretli olduğundan emin ol (scrobble yapılacak uygulamalar).', 'Telefonun <b>pil optimizasyonu</b> Pano Scrobbler\'ı kapatmasın: Ayarlar → Pil → Pano Scrobbler → Kısıtlama yok.']],
+        ['🍎 iPhone / iPad', ['<b>Spotify</b>: sorun yok, aşağıdaki “Spotify” yolu iPhone\'da da çalışır (ListenBrainz Spotify\'dan kendisi çeker, telefona bir şey kurman gerekmez).', '<b>YouTube Music</b>: iOS başka uygulamaların çalan şarkısını okumaya izin vermediği için YouTube Music\'i canlı takip etmenin bilinen bir yolu yok. Bu dinlemeler bir sonraki <b>Takeout</b>\'la gelir; Takeout\'u “her 2 ayda bir” seçersen kendiliğinden gelmeye devam eder.']],
+        ['🟢 Spotify (tüm cihazlar)', ['ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Ayarlar › Müzik servisleri</a> → <b>Spotify</b> → bağla ve izin ver.', 'Bu kadar: telefon, bilgisayar, hoparlör fark etmez, Spotify\'da çaldığın her şey ListenBrainz\'e kendiliğinden gelir.', 'Geçmişteki Spotify dinlemelerini de istiyorsan aşağıdaki 4. adımdaki “Spotify geçmişini nasıl alırım?” rehberine bak.']],
+      ],
+      spHow: 'Spotify geçmişini nasıl alırım?',
+      spHowS: ['<a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a>\'ya gir.', '<b>Verilerini indir</b> bölümünde <b>Genişletilmiş dinleme geçmişi</b> (Extended streaming history) kutusunu işaretle → <b>Veri iste</b>. Sadece “Hesap verileri” son 1 yılı içerir; genişletilmişi hesabın açıldığı günden beri tüm geçmişi.', 'Spotify bir onay e-postası gönderir: içindeki bağlantıya tıklamadan istek başlamaz.', 'Spotify “30 güne kadar” diyor; çoğu zaman birkaç gün içinde gelir. Gelen indirme bağlantısı yaklaşık 2 hafta sonra geçersiz olur, beklemeden indir.', 'İnen .zip\'i olduğu gibi buraya bırak (içindeki <code>Streaming_History_Audio_*.json</code> dosyaları okunur).'],
       lbHow: 'Nasıl yapılır?', lbH1: '<a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a>\'da ücretsiz bir <b>MetaBrainz hesabı</b> aç ve giriş yap.',
       lbH2: '<b>Spotify</b> kullanıyorsan: ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Ayarlar › Müzik servisleri</a> → Spotify\'ı bağla. Dinlemeler kendiliğinden gelir.',
       lbH3: '<b>YouTube Music (telefon)</b>: Android\'de <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> uygulamasını kur, ListenBrainz\'i seç ve <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">kullanıcı token</a>\'ını yapıştır.',
@@ -145,6 +167,28 @@ const Setup = (() => {
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
       s2: 'YouTube API key', s2d: 'Not required: it works without one. A key makes the first run much faster (video info in batches of 50). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
+      plH: 'Connected platforms', plD: 'See where your data comes from. Each card has the setup guide for that platform only.',
+      lbAccH: 'ListenBrainz account', lbAccD: 'Needed for live tracking and “now playing” (optional). Your music apps report what you play to ListenBrainz, allwrap reads it from there.',
+      plHow: 'How to connect', plTakeout: 'Takeout: {n} file(s) uploaded', plNoTakeout: 'No Takeout uploaded (step below)',
+      plNoLive: 'Live tracking not connected', plNeedLb: 'Save your ListenBrainz username above first to enable live tracking.',
+      plSpHist: 'History file: {n} plays', plSpNoHist: 'No history file uploaded', plCount: '{n} plays · last: {d}',
+      cl_android: 'Android (Pano Scrobbler)', cl_pear: 'Computer (Pear Desktop)', cl_web: 'Browser (Web Scrobbler)', cl_spotify: 'Live (ListenBrainz ↔ Spotify)', cl_other: 'Other apps',
+      spLiveT: '🟢 Live tracking (all devices, iPhone too)', spHistT: '📦 Past listening (one-off)',
+      ago_now: 'just now', ago_m: '{n} min ago', ago_h: '{n} h ago', ago_d: '{n} days ago',
+      ykHow: 'How do I get a key? (free, ~5 min)',
+      ykS: ['Sign in to <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console</a> and create a new project (any name, e.g. “allwrap”). No card needed.', 'On the <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> page, click <b>Enable</b>.', 'Left menu → <b>Credentials</b> → <b>Create credentials</b> → <b>API key</b>. Copy the key starting with <code>AIza…</code>.', 'Optional but recommended: <b>Edit</b> the key → <b>API restrictions</b> → YouTube Data API v3 only, so it can\'t be used for anything else.', 'Paste it below and click <b>Save</b>: allwrap tests it right away and saves it if it works. The free daily quota is more than enough.'],
+      lbIntro: 'ListenBrainz is a free, open-source listening log. Your music app reports every song to it (“scrobbling”) and allwrap reads from there. Create the account first, then follow the guide for each device you listen on.',
+      lbAcc: 'Account and token (once)',
+      lbAccS: ['Create a free <b>MetaBrainz account</b> at <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a> and sign in.', 'Copy the <b>User token</b> from the <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">Settings</a> page. It works like a password that lets apps send listens on your behalf; don\'t share it.', 'Wherever a guide below says “paste the token”, paste this.'],
+      lbPlat: [
+        ['🌐 Computer — YouTube Music in the browser', ['Install the <a href="https://web-scrobbler.com/" target="_blank" rel="noopener">Web Scrobbler</a> extension (Chrome, Firefox, Edge).', 'Click its icon → <b>Settings</b> (gear) → <b>Accounts</b> → <b>ListenBrainz</b> → <b>Sign in</b>; paste the token if asked.', 'Play a song on music.youtube.com: if the extension icon shows the title, it works. The song is logged once it reaches half (or 4 min).', 'It also catches Spotify\'s web player (open.spotify.com), but the “Spotify” route below is more reliable.']],
+        ['🖥️ Computer — Pear Desktop app', ['<a href="https://peardesktop.com/" target="_blank" rel="noopener">Pear Desktop</a> (formerly “YouTube Music Desktop”, th-ch) is a free app that runs YouTube Music in its own window, with ListenBrainz support built in.', 'In the app, open <b>Plugins</b> from the top menu → enable <b>Scrobbler</b>.', 'In the Scrobbler settings, enable <b>ListenBrainz</b> and paste the token.', 'Play a song; it should show up on your ListenBrainz profile in a few minutes.']],
+        ['🤖 Android — YouTube Music app', ['Install <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> (free on Play Store or GitHub).', 'Grant <b>notification access</b> when it asks: that\'s how it sees what\'s playing.', '<b>Add account</b> → <b>ListenBrainz</b> → paste the token.', 'In its settings make sure <b>YouTube Music</b> is ticked among the apps to scrobble.', 'Don\'t let <b>battery optimisation</b> kill it: Settings → Battery → Pano Scrobbler → Unrestricted.']],
+        ['🍎 iPhone / iPad', ['<b>Spotify</b>: fine, the “Spotify” route below works on iPhone too (ListenBrainz pulls from Spotify itself; nothing to install on the phone).', '<b>YouTube Music</b>: iOS doesn\'t let apps read what another app is playing, so there\'s no known way to track YouTube Music live. Those plays arrive with your next <b>Takeout</b>; schedule Takeout “every 2 months” and they keep coming automatically.']],
+        ['🟢 Spotify (all devices)', ['ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Settings › Music services</a> → <b>Spotify</b> → connect and allow.', 'That\'s it: phone, computer or speaker, everything you play on Spotify reaches ListenBrainz on its own.', 'Want your past Spotify listening too? See “How do I get my Spotify history?” in step 4 below.']],
+      ],
+      spHow: 'How do I get my Spotify history?',
+      spHowS: ['Go to <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a>.', 'Under <b>Download your data</b>, tick <b>Extended streaming history</b> → <b>Request data</b>. Plain “Account data” only covers the last year; the extended one covers your whole history since the account was created.', 'Spotify emails you a confirmation: the request doesn\'t start until you click its link.', 'Spotify says “up to 30 days”; it usually arrives within a few days. The download link expires after about 2 weeks, so grab it soon.', 'Drop the downloaded .zip here as is (the <code>Streaming_History_Audio_*.json</code> files inside are read).'],
       lbHow: 'How to?', lbH1: 'Create a free <b>MetaBrainz account</b> at <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a> and sign in.',
       lbH2: 'Using <b>Spotify</b>? ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Settings › Music services</a> → connect Spotify. Listens arrive automatically.',
       lbH3: '<b>YouTube Music (phone)</b>: install <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> on Android, choose ListenBrainz and paste your <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">user token</a>.',
@@ -265,6 +309,9 @@ const Setup = (() => {
   };
 
   // ------------------------------------------------------------ panel
+  // açılır rehber: başlık + numaralı adımlar (bilen geçer, bilmeyen açıp okur)
+  const guideBlock = (title, steps, open) => `<details class="guide-blk"${open ? ' open' : ''}><summary>${title}</summary>
+    <ol class="guide">${steps.map(x => `<li><span>${x}</span></li>`).join('')}</ol></details>`;
   function shell(welcome) {
     return `<div class="setup-head">
         ${welcome ? `<div class="setup-brand">${$('.brand-mark') ? $('.brand-mark').outerHTML.replace(/bmg/g, 'bmg2') : ''}<span>wrap<b>.</b></span></div>` : ''}
@@ -281,12 +328,21 @@ const Setup = (() => {
         <ol class="guide">${['g1', 'g2', 'g3', 'g4', 'g5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol>
       </div></section>
       <section class="setup-step"><div class="sn">2</div><div class="sb">
-        <h3>${tx('s3')}</h3><p class="sd">${tx('s3d')}</p>
-        <details class="adv lb-how" id="lbHow"><summary><span>${tx('lbHow')}</span></summary>
-          <ol class="guide">${['lbH1', 'lbH2', 'lbH3', 'lbH4', 'lbH5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol></details>
-        <form class="field" id="lbForm" autocomplete="off"><input id="lbIn" type="text" spellcheck="false" placeholder="kullanici_adi">
-          <button class="btn sm" type="submit">${tx('save')}</button></form>
-        <div class="fmsg" id="lbMsg"></div>
+        <h3>${tx('plH')}</h3><p class="sd">${tx('plD')}</p>
+        <div class="plat lb-acc"><div class="plat-h"><b>🎧 ${tx('lbAccH')}</b><span class="plat-st" id="lbSt"></span></div>
+          <p class="sd">${tx('lbAccD')}</p>
+          <form class="field" id="lbForm" autocomplete="off"><input id="lbIn" type="text" spellcheck="false" placeholder="kullanici_adi">
+            <button class="btn sm" type="submit">${tx('save')}</button></form>
+          <div class="fmsg" id="lbMsg"></div>
+          ${guideBlock(tx('lbAcc'), [...tx('lbAccS'), tx('lbH5')])}</div>
+        <div class="plat"><div class="plat-h"><b>▶️ YouTube Music</b></div><div class="plat-rows" id="plYT"></div>
+          <details class="guide-blk plat-how"><summary>${tx('plHow')}</summary><div class="plat-in">
+            ${[0, 1, 2].map(i => guideBlock(tx('lbPlat')[i][0], tx('lbPlat')[i][1])).join('')}
+            ${guideBlock(tx('lbPlat')[3][0], [tx('lbPlat')[3][1][1]])}</div></details></div>
+        <div class="plat"><div class="plat-h"><b>🟢 Spotify</b></div><div class="plat-rows" id="plSP"></div>
+          <details class="guide-blk plat-how"><summary>${tx('plHow')}</summary><div class="plat-in">
+            ${guideBlock(tx('spLiveT'), tx('lbPlat')[4][1].slice(0, 2))}
+            ${guideBlock(tx('spHistT'), tx('spHowS'))}</div></details></div>
       </div></section>
       <section class="setup-step"><div class="sn">3</div><div class="sb">
         <div class="lan-row"><div><h3>${tx('s4')}</h3><p class="sd">${tx('s4d')}</p></div>
@@ -317,6 +373,7 @@ const Setup = (() => {
       </section>
       <details class="adv" id="adv"><summary><span>${tx('adv')}</span><small id="advSum"></small></summary>
         <div class="adv-in"><h3>${tx('s2')}</h3><p class="sd">${tx('s2d')}</p>
+        ${guideBlock(tx('ykHow'), tx('ykS'))}
         <form class="field" id="keyForm" autocomplete="off"><input id="keyIn" type="password" spellcheck="false" placeholder="${tx('keyPh')}">
           <button class="btn sm" type="submit">${tx('save')}</button><button class="btn sm glass" type="button" id="keyRm" hidden>${tx('remove')}</button></form>
         <div class="fmsg" id="keyMsg"></div></div>
@@ -357,6 +414,29 @@ const Setup = (() => {
     if (box.querySelector('#bkUp')) dataUi(box);
     filledLb = false;
     render();
+  }
+
+  // ------------------------------------------------------------ bağlı platformlar (durum)
+  function ago(ts) {
+    const m = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+    return m < 2 ? tx('ago_now') : m < 60 ? tx('ago_m', { n: m }) : m < 48 * 60 ? tx('ago_h', { n: Math.round(m / 60) }) : tx('ago_d', { n: Math.round(m / 1440) });
+  }
+  function renderPlat(b) {
+    const yt = b.querySelector('#plYT'), sp = b.querySelector('#plSP');
+    if (!yt || !st) return;
+    const cl = st.clients || {}, lb = !!(st.settings && st.settings.lbUser);
+    const RECENT = 14 * 86400;
+    const row = (ok, text, sub) => `<div class="plat-r ${ok ? 'ok' : 'off'}"><i></i><span>${text}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+    const live = k => cl[k] ? row(Date.now() / 1000 - cl[k].last < RECENT, tx('cl_' + k), tx('plCount', { n: cl[k].n.toLocaleString(LANG), d: ago(cl[k].last) })) : '';
+    const tk = st.files.length;
+    const ytLive = ['android', 'pear', 'web', 'other'].map(live).join('');
+    yt.innerHTML = row(tk > 0, tk ? tx('plTakeout', { n: tk }) : tx('plNoTakeout'))
+      + (ytLive || row(false, tx('plNoLive'), lb ? '' : tx('plNeedLb')));
+    const spN = (typeof S !== 'undefined' && S && S.D && S.D.meta.spotify) || 0;
+    sp.innerHTML = row(spN > 0, spN ? tx('plSpHist', { n: spN.toLocaleString(LANG) }) : tx('plSpNoHist'))
+      + (live('spotify') || row(false, tx('plNoLive'), lb ? '' : tx('plNeedLb')));
+    const ls = b.querySelector('#lbSt');
+    if (ls) { ls.className = 'plat-st ' + (lb ? 'ok' : 'off'); ls.textContent = lb ? st.settings.lbUser : ''; }
   }
 
   // ------------------------------------------------------------ yedek / geri yükle / sil
@@ -432,6 +512,8 @@ const Setup = (() => {
       + st.files.map(f => `<div class="file"><span class="fi">${f.name.endsWith('.zip') ? '🗜️' : '📄'}</span><span class="fn">${esc(f.name)}<small>${mb(f.size)}</small></span>
         ${st.local ? `<button class="fdel" data-del="${esc(f.name)}" title="${tx('del')}" aria-label="${tx('del')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ''}</div>`).join('');
     b.querySelectorAll('[data-del]').forEach(x => x.onclick = async () => { if (!confirm(x.dataset.del + ' — ' + tx('del') + '?')) return; await post('api/delete', { name: x.dataset.del }).catch(e => UI.toast(e.message)); poll(); });
+    // bağlı platformlar
+    renderPlat(b);
     // ayarlar
     const s = st.settings, ki = b.querySelector('#keyIn');
     ki.placeholder = s.ytKey ? tx('keyHint', { k: s.ytKeyHint }) : tx('keyPh');

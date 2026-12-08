@@ -82,7 +82,7 @@ const Views = (() => {
       <section class="sec">${secH(t('topTracks'), '', `<a class="link" href="#/tracks">${t('seeAll')}</a>`)}
         <div class="shelf">${topT.map((x, i) => tile({ kind: 'track', id: x.id, rank: i + 1, sub: `${esc(S.A[S.T[x.id][1][0]][0])} · ${num(x.plays)}` })).join('')}</div></section>
       <section class="sec grid g2">
-        <div class="card"><h3>${t('monthly')} <span class="dim">${t('minutes')}</span></h3><div id="ovMonthly" class="chart"></div></div>
+        <div class="card"><h3>${t('monthly')}${UI.info('monthly')} <span class="dim">${t('minutes')}</span></h3><div id="ovMonthly" class="chart"></div></div>
         ${personaCard(c, 'ovClock')}
       </section>
       <section class="sec">${secH(t('highlights'))}${highlights(c)}</section>
@@ -302,9 +302,9 @@ const Views = (() => {
         ${kpi(t('release') + UI.info('release'), ry.known ? Math.round(ry.avg) : '—')}
       </div>
       <section class="sec grid g2">
-        <div class="card"><h3>${t('discNew')}</h3><div class="rows">${d.artists.slice(0, 10).map((x, i) => row({ kind: 'artist', id: x.id, rank: i + 1,
+        <div class="card"><h3>${t('discNew')}${UI.info('discNew')}</h3><div class="rows">${d.artists.slice(0, 10).map((x, i) => row({ kind: 'artist', id: x.id, rank: i + 1,
           sub: `${t('firstHeard')}: ${date(x.first, { day: 'numeric', month: 'short', year: 'numeric' })} · ${esc(S.T[S.firstTrackOfArtist[x.id]][0])}`, value: val(x), compact: true })).join('') || `<div class="empty">—</div>`}</div></div>
-        <div class="card"><h3>${t('discByMonth')}</h3><div id="dMonth" class="chart"></div></div>
+        <div class="card"><h3>${t('discByMonth')}${UI.info('discByMonth')}</h3><div id="dMonth" class="chart"></div></div>
       </section>
       <section class="sec">${secH(t('discTracks'))}
         <div class="shelf">${d.tracks.slice(0, 15).map((x, i) => tile({ kind: 'track', id: x.id, rank: i + 1, sub: `${esc(S.A[S.T[x.id][1][0]][0])} · ${num(x.plays)}` })).join('')}</div></section>
@@ -361,7 +361,7 @@ const Views = (() => {
       <div class="page-h"><div><h1>${t('timeline')}</h1><p>${t('timelineD')}</p></div></div>
       <div class="months">${monthsHtml}</div>
       <section class="sec">${secH(t('yearsCompare'))}<div class="facts">${yearsHtml}</div></section>
-      <section class="sec card"><h3>${t('monthly')} · ${periodLabel(c.period)}</h3><div id="tlAll" class="chart"></div></section>
+      <section class="sec card"><h3>${t('monthly')} · ${periodLabel(c.period)}${UI.info('monthly')}</h3><div id="tlAll" class="chart"></div></section>
       <section class="sec">${secH(t('records'), periodLabel(c.period))}${c.empty ? '' : highlights(c)}</section>`;
     return { html, after: monthlyChart(c, 'tlAll') };
   }
@@ -392,20 +392,20 @@ const Views = (() => {
         ${ex.subs ? kpi(t('subs'), num(ex.subs)) : ''}
       </div>
       <section class="sec grid g2">
-        <div class="card"><h3>${t('ytChannels')}</h3><div class="rows">${y.channels.slice(0, 15).map((x, i) => `
+        <div class="card"><h3>${t('ytChannels')}${UI.info('ytChannels')}</h3><div class="rows">${y.channels.slice(0, 15).map((x, i) => `
           <a class="row compact" ${chans[x.id][1] ? `href="https://www.youtube.com/channel/${esc(chans[x.id][1])}" target="_blank" rel="noopener"` : ''}>
           <span class="rk">${i + 1}</span>${chAvatar(x.id)}<div class="main"><div class="t">${esc(chans[x.id][0])}</div>
           <div class="bar"><i style="width:${x.plays / maxC * 100}%"></i></div></div><div class="v">${num(x.plays)}<small>${num(x.sec / 3600, 1)} ${t('hourShort')}</small></div></a>`).join('')}</div></div>
         <div class="stack">
-          ${S.D.meta.api ? `<div class="card"><h3>${t('ytCats')}</h3><div class="rows">${y.cats.slice(0, 8).map(([k, v]) => `
+          ${S.D.meta.api ? `<div class="card"><h3>${t('ytCats')}${UI.info('ytCats')}</h3><div class="rows">${y.cats.slice(0, 8).map(([k, v]) => `
             <div class="row compact" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div class="main"><div class="t">${esc(cats[k] || k)}</div>
             <div class="bar"><i style="width:${v / y.cats[0][1] * 100}%"></i></div></div><div class="v">${num(v)}</div></div>`).join('')}</div></div>` : ''}
           <div class="card"><h3>${t('clock')}${UI.info('clock')}</h3><div id="ytClock" class="stack-fill"></div></div>
         </div>
       </section>
-      ${st.period === 'all' ? `<section class="sec card"><h3>${t('yearOverYear')}</h3><div id="ytYears" class="chart"></div></section>` : ''}` : `<div class="empty">${t('noData')}</div>`}
+      ${st.period === 'all' ? `<section class="sec card"><h3>${t('yearOverYear')}${UI.info('yearOverYear')}</h3><div id="ytYears" class="chart"></div></section>` : ''}` : `<div class="empty">${t('noData')}</div>`}
       <section class="sec">${secH(t('searches'), `${num(sr.total)} · ${t('searchMusic')}: ${num(sr.music)}`)}
-        <div class="card"><h3>${t('topSearches')}</h3><div class="qchips">${sr.top.slice(0, 60).map(q => `<span class="qchip">${esc(q.q)}<b>${q.count}</b></span>`).join('')}</div></div>
+        <div class="card"><h3>${t('topSearches')}${UI.info('topSearches')}</h3><div class="qchips">${sr.top.slice(0, 60).map(q => `<span class="qchip">${esc(q.q)}<b>${q.count}</b></span>`).join('')}</div></div>
       </section>`;
     return {
       html,

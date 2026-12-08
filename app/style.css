@@ -1098,3 +1098,26 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
 .rs-type input { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 90, 95, .4); background: rgba(0,0,0,.25); color: var(--tx); font: 600 15px var(--font); letter-spacing: .08em; }
 .reset-box .data-btns { justify-content: flex-end; }
 .reset-box { display: block !important; grid-template-columns: none; }
+/* kurulum: açılır platform rehberleri */
+.lb-intro { margin: 10px 0 4px; }
+.guide-blk { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); }
+.guide-blk > summary { cursor: pointer; list-style: none; padding: 10px 14px; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.guide-blk > summary::-webkit-details-marker { display: none; }
+.guide-blk > summary::after { content: "›"; margin-left: auto; color: var(--tx-3); font-size: 18px; transition: transform .2s; }
+.guide-blk[open] > summary::after { transform: rotate(90deg); }
+.guide-blk > .guide { margin: 0; padding: 0 14px 12px; }
+/* Ayarlar → Bağlı platformlar */
+.plat { margin-top: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.plat-h { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.plat-st { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--tx-3); display: inline-flex; align-items: center; gap: 6px; }
+.plat-st.ok::before, .plat-r i { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; background: #3ecf8e; }
+.plat-st.ok { color: var(--tx-2); }
+.plat .sd { margin: 6px 0 0; }
+.plat-rows { display: grid; gap: 6px; margin-top: 10px; }
+.plat-r { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; }
+.plat-r i { margin-top: 6px; }
+.plat-r.off i { background: rgba(255,255,255,.22); }
+.plat-r span { display: grid; gap: 1px; } .plat-r small { color: var(--tx-3); font-size: 12px; }
+.plat-how { margin-top: 12px; }
+.plat-in { padding: 0 10px 10px; }
+.plat-in .guide-blk { background: rgba(255,255,255,.02); }

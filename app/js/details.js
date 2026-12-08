@@ -65,8 +65,8 @@ const Details = (() => {
         <div class="card"><h3>${t('appearsOn')} <span class="dim">${num(st.tracks.length)}</span></h3><div class="rows">${st.tracks.slice(0, 25).map((x, i) =>
           row({ kind: 'track', id: x.id, rank: i + 1, value: num(x.plays), bar: x.plays / st.tracks[0].plays, compact: true })).join('')}</div></div>
         <div style="display:grid;gap:16px;align-content:start">
-          <div class="card"><h3>${t('monthly')}</h3><div id="dM" class="chart"></div></div>
-          <div class="card"><h3>${t('clock')}</h3><div id="dC"></div></div>
+          <div class="card"><h3>${t('monthly')}${UI.info('monthly')}</h3><div id="dM" class="chart"></div></div>
+          <div class="card"><h3>${t('clock')}${UI.info('clock')}</h3><div id="dC"></div></div>
         </div>
       </section>
       ${albums.size ? `<section class="sec">${secH(t('albums'))}<div class="shelf">${[...albums.entries()].sort((x, y) => y[1] - x[1]).map(([al, p]) =>
@@ -95,8 +95,8 @@ const Details = (() => {
       </section>
       ${st.plays ? statsBlock(c, 'track', id, st) : `<div class="empty">${t('noData')}</div>`}
       <section class="sec grid g2">
-        <div class="card"><h3>${t('monthly')}</h3><div id="dM" class="chart"></div></div>
-        <div class="card"><h3>${t('clock')}</h3><div id="dC"></div></div>
+        <div class="card"><h3>${t('monthly')}${UI.info('monthly')}</h3><div id="dM" class="chart"></div></div>
+        <div class="card"><h3>${t('clock')}${UI.info('clock')}</h3><div id="dC"></div></div>
       </section>
       <section class="sec">${secH(t('artists'))}<div class="shelf">${tr[1].map(a => tile({ kind: 'artist', id: a, sub: '' })).join('')}</div></section>`;
     return { html, ambient: img, after: st.plays ? charts(st, c, 'dM', 'dC') : null };
@@ -120,8 +120,8 @@ const Details = (() => {
       <section class="sec grid g2">
         <div class="card"><h3>${t('tracks')}</h3><div class="rows">${st.tracks.map((x, i) => row({ kind: 'track', id: x.id, rank: i + 1, value: num(x.plays), bar: x.plays / st.tracks[0].plays, compact: true })).join('')}</div></div>
         <div style="display:grid;gap:16px;align-content:start">
-          <div class="card"><h3>${t('monthly')}</h3><div id="dM" class="chart"></div></div>
-          <div class="card"><h3>${t('clock')}</h3><div id="dC"></div></div>
+          <div class="card"><h3>${t('monthly')}${UI.info('monthly')}</h3><div id="dM" class="chart"></div></div>
+          <div class="card"><h3>${t('clock')}${UI.info('clock')}</h3><div id="dC"></div></div>
         </div>
       </section>`;
     return { html, ambient: img, after: st.plays ? charts(st, c, 'dM', 'dC') : null };

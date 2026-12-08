@@ -317,6 +317,35 @@ def has_inputs():
                                      for p in DATA_DIR.rglob("*"))
 
 
+_lbc = {"m": None, "v": {}}
+
+
+def lb_clients():
+    """ListenBrainz önbelleğinden: dinlemeler hangi uygulamadan/cihazdan geliyor (Ayarlar → Bağlı platformlar).
+    {istemci: {"n": sayı, "last": son dinleme zamanı}}; istemci: android | pear | web | spotify | other. Dosya değişmedikçe önbellekte."""
+    import json
+    f = CACHE_DIR / "listenbrainz.json"
+    try:
+        m = f.stat().st_mtime
+    except OSError:
+        return {}
+    if _lbc["m"] == m:
+        return _lbc["v"]
+    out = {}
+    try:
+        for l in json.loads(f.read_text(encoding="utf-8")).get("listens") or []:
+            svc = (l[5] if len(l) > 5 else "") or ""
+            k = ("spotify" if "spotify" in svc else "android" if "pano" in svc else "pear" if "desktop app" in svc or "pear" in svc
+                 else "web" if "web scrobbler" in svc else "other")
+            c = out.setdefault(k, {"n": 0, "last": 0})
+            c["n"] += 1
+            c["last"] = max(c["last"], int(l[0] or 0))
+    except (OSError, ValueError, TypeError, IndexError):
+        out = {}
+    _lbc.update(m=m, v=out)
+    return out
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                       ".webmanifest": "application/manifest+json", ".js": "text/javascript"}
@@ -426,6 +455,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 if p.is_file() and p.suffix.lower() in UPLOAD_EXT and p.name != "placeholder_history.json":
                     files.append({"name": p.name, "size": p.stat().st_size})
         self._json({**Job.state(), "hasData": has_data, "dataVer": ver, "files": files, "inputs": has_inputs(),
+                    "clients": lb_clients(),
                     "local": self._local() or self.client_address[0] in ("127.0.0.1", "::1", "::ffff:127.0.0.1"),
                     "settings": {"ytKey": bool(key), "ytKeyHint": key[-4:] if key else "",
                                  "lbUser": os.environ.get("LB_USER", "").strip(),
