@@ -130,7 +130,8 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     log('allwrap (web) hazır · ' + (yts ? `${(yts.ev.length / 4).toLocaleString()} dinleme` : 'veri yok'));
     setInterval(lbTick, 20 * 60 * 1000);
     if (yts && settings.lbUser) setTimeout(lbTick, 4000);
-    if (yts && EDrive.enabled()) setTimeout(() => pullDrive(false), 1500);
+    if (yts && EDrive.enabled() && !meta.partial) setTimeout(() => pullDrive(false), 1500);
+    if (meta.partial && inputs.length) { log('  Önceki işleme yarım kalmış (sanatçı fotoğrafları eksik): kaldığı yerden sürüyor'); setTimeout(build, 1200); }
   }
 
   function status() {
@@ -231,7 +232,9 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       });
       const publish = async (d, final) => {
         yts = d; dataVer = Date.now(); await idb.set('yts', d);
-        if (final) { meta.saved = dataVer; await idb.set('meta', meta); }
+        // ara sonuç (sanatçı fotoğrafları yok) işaretlenir: sekme kapanırsa sonraki açılışta işleme kendiliğinden sürer
+        if (final) { meta.saved = dataVer; meta.partial = false; } else meta.partial = true;
+        await idb.set('meta', meta);
       };
       const out = await b.build(src, d => { log('[+] Ara sonuç yazılıyor (kapaklar, albümler)...'); return publish(d, false); });
       log('[5/5] Rapor verisi yazılıyor...');
