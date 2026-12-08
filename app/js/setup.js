@@ -92,7 +92,7 @@ const Setup = (() => {
       settings: 'Ayarlar ve veri', s1: 'Takeout dosyalarını yükle', s1d: 'Google\'ın e-postasındaki linkten indirdiğin .zip dosyalarını açmadan, olduğu gibi buraya bırak. Spotify\'dan gelen .zip de olur.',
       t1: 'Dinleme geçmişini al ve yükle', t1d: 'İstatistiklerin YouTube Music ve YouTube dinleme geçmişinden çıkar. Google bu geçmişi <b>Google Takeout</b> adlı kendi veri indirme sayfasından verir: aşağıdaki düğme o sayfayı YouTube seçili hâlde yeni sekmede açar, sen birkaç seçim yapıp istersin.', t1b: 'Google Takeout\'u aç',
       t1wait: '<b>Google dosyayı hazırlarken siteyi açık tutman gerekmez.</b> Bu tarayıcıda yaptığın seçimler (tema, bağlantılar) kalır. E-posta gelince bu sayfaya geri dön ve dosyayı aşağıya yükle.',
-      t1sp: 'Spotify da kullanıyorsan (isteğe bağlı)', t1up: 'E-posta geldiyse: dosyayı buraya yükle', optional: 'İsteğe bağlı',
+      t1sp: 'Spotify da kullanıyorsan (isteğe bağlı)', t1up: 'E-posta geldiyse: dosyayı buraya yükle', optional: 'İsteğe bağlı', soon: 'Yakında', amSoon: 'Henüz desteklenmiyor ama planda var: Apple\'ın veri indirme sayfasındaki dinleme geçmişini yükleyebileceksin.',
       g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın (videolar gereksiz ve çok büyük).',
       g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b> → sıklık: <b>12 ay boyunca her 2 ayda bir</b> seçersen yeni Takeout\'lar kendiliğinden gelir.',
       g4: '<b>Dışa aktarma oluştur</b>\'a bas. Google dosyayı hazırlayınca e-postayla indirme linki gönderir: bu <b>birkaç saat, bazen 1–2 gün</b> sürer.',
@@ -169,7 +169,7 @@ const Setup = (() => {
       settings: 'Settings & data', s1: 'Upload your Takeout', s1d: 'Drop the .zip files from Google\'s email link here as they are, no need to unzip. The .zip from Spotify works too.',
       t1: 'Get and upload your listening history', t1d: 'Your stats come from your YouTube Music and YouTube history. Google hands it out on its own data download page, <b>Google Takeout</b>: the button below opens it in a new tab with YouTube selected, you make a few choices and request it.', t1b: 'Open Google Takeout',
       t1wait: '<b>You don\'t need to keep this site open while Google prepares the file.</b> Your choices in this browser (theme, connections) are kept. When the email arrives, come back to this page and upload the file below.',
-      t1sp: 'If you also use Spotify (optional)', t1up: 'Got the email? Upload the file here', optional: 'Optional',
+      t1sp: 'If you also use Spotify (optional)', t1up: 'Got the email? Upload the file here', optional: 'Optional', soon: 'Coming soon', amSoon: 'Not supported yet, but it is planned: you will be able to upload the listening history from Apple\'s data download page.',
       g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
       g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
       g4: 'Click <b>Create export</b>. Google emails you a download link once the file is ready: this takes <b>a few hours, sometimes 1–2 days</b>.',
@@ -383,6 +383,7 @@ const Setup = (() => {
           <details class="guide-blk plat-how"><summary>${tx('plHow')}</summary><div class="plat-in">
             ${guideBlock(tx('spLiveT'), tx('lbPlat')[4][1].slice(0, 2))}
             ${guideBlock(tx('spHistT'), tx('spHowS'))}</div></details></div>
+        <div class="plat plat-soon"><div class="plat-h"><b>🍎 Apple Music</b><span class="exp-tag">${tx('soon')}</span></div><p class="sd">${tx('amSoon')}</p></div>
       </div></section>
       ${!welcome && installEvt && !matchMedia('(display-mode: standalone)').matches ? `<div class="install-row" id="installRow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
