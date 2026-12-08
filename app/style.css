@@ -1224,3 +1224,51 @@ html[data-style=minimal] .sidebar, html[data-style=minimal] .topbar { backdrop-f
 html[data-style=minimal] .ambient, html[data-style=minimal] #ambient { display: none !important; }
 html[data-style=minimal] .story-cta { background: var(--accent); box-shadow: none; }
 html[data-style=minimal] .page-h h1 { font-weight: 700; letter-spacing: -.035em; }
+.style-pick i[data-st=neon] { border-radius: 8px; background: #05050a; border: 1.5px solid var(--accent); box-shadow: 0 0 10px rgba(var(--a1), .8), inset 0 0 6px rgba(var(--a1), .5); }
+.style-pick i[data-st=retro] { border-radius: 0; background: repeating-linear-gradient(0deg, rgba(var(--a1), .25) 0 2px, transparent 2px 4px); border: 1px dashed var(--accent); }
+.style-pick i[data-st=bubble] { border-radius: 999px; background: linear-gradient(135deg, rgba(var(--a1), .55), rgba(var(--a2), .45)); border: 0; }
+
+/* ——— deneysel stil: Neon — koyu zemin, vurgu renginde parlayan kenarlar ——— */
+html[data-style=neon] { --bg: #040408; --bg-2: #08080f; --glass: rgba(var(--a1), .035); --glass-2: rgba(var(--a1), .08); --glass-hi: rgba(var(--a1), .16); --line: rgba(var(--a1), .35); --r: 14px; }
+html[data-style=neon] .card, html[data-style=neon] .sug, html[data-style=neon] .live { border-color: rgba(var(--a1), .55);
+  box-shadow: 0 0 0 1px rgba(var(--a1), .15), 0 0 18px rgba(var(--a1), .22), inset 0 0 22px rgba(var(--a1), .06); }
+html[data-style=neon] .card:hover { box-shadow: 0 0 0 1px rgba(var(--a1), .3), 0 0 28px rgba(var(--a1), .4), inset 0 0 26px rgba(var(--a1), .1); }
+html[data-style=neon] .page-h h1, html[data-style=neon] .hero h1, html[data-style=neon] .brand-txt { text-shadow: 0 0 12px rgba(var(--a1), .75), 0 0 32px rgba(var(--a1), .45); }
+html[data-style=neon] .nav-a.on { box-shadow: inset 3px 0 0 var(--accent), 0 0 16px rgba(var(--a1), .25); }
+html[data-style=neon] .nav-a.on svg, html[data-style=neon] .row .bar i { filter: drop-shadow(0 0 6px var(--accent)); }
+html[data-style=neon] .story-cta { box-shadow: 0 0 24px rgba(var(--a1), .7), 0 0 60px rgba(var(--a1), .35); }
+html[data-style=neon] .chip.on, html[data-style=neon] .seg button.on { box-shadow: 0 0 12px rgba(var(--a1), .55); }
+html[data-style=neon] .sidebar { background: rgba(4,4,8,.8); border-right-color: rgba(var(--a1), .3); }
+html[data-style=neon] #ambient { opacity: .45; }
+
+/* ——— deneysel stil: Retro — terminal: eş genişlikli yazı, kesikli çerçeve, tarama çizgileri ——— */
+html[data-style=retro] { --font: ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace; --display: var(--font);
+  --r: 0px; --r-sm: 0px; --bg: #07090a; --glass: rgba(var(--a1), .04); --glass-2: rgba(var(--a1), .1); --line: rgba(var(--a1), .4); }
+html[data-style=retro] body { font-size: 14px; }
+html[data-style=retro] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 200;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+html[data-style=retro] .card, html[data-style=retro] .sug, html[data-style=retro] .live { border: 1px dashed var(--line); border-radius: 0; }
+html[data-style=retro] .btn, html[data-style=retro] .chip, html[data-style=retro] .seg, html[data-style=retro] .seg button, html[data-style=retro] .icon-btn,
+html[data-style=retro] .nav-a, html[data-style=retro] .story-cta, html[data-style=retro] input, html[data-style=retro] .hero,
+html[data-style=retro] .cover, html[data-style=retro] .tile { border-radius: 0 !important; }
+html[data-style=retro] .page-h h1 { text-transform: uppercase; letter-spacing: 0; color: var(--accent); }
+html[data-style=retro] .page-h h1::before { content: "> "; opacity: .6; }
+html[data-style=retro] .page-h h1::after { content: "_"; animation: retroBlink 1s steps(1) infinite; }
+@keyframes retroBlink { 50% { opacity: 0; } }
+html[data-style=retro] .nav-a.on { background: var(--accent); color: var(--bg); } html[data-style=retro] .nav-a.on svg { color: var(--bg); }
+html[data-style=retro] .story-cta { background: var(--accent); color: var(--bg); box-shadow: none; text-transform: uppercase; }
+html[data-style=retro] .sidebar, html[data-style=retro] .topbar { backdrop-filter: none; background: var(--bg); }
+html[data-style=retro] .cover img, html[data-style=retro] .avatar img, html[data-style=retro] .hero img { filter: grayscale(.4) contrast(1.1); }
+html[data-style=retro] #ambient { display: none; }
+
+/* ——— deneysel stil: Kabarcık — çok yuvarlak, renkli yumuşak kartlar ——— */
+html[data-style=bubble] { --r: 34px; --r-sm: 24px; --line: rgba(255,255,255,.06); }
+html[data-style=bubble] .card { background: linear-gradient(150deg, rgba(var(--a1), .16), rgba(var(--a2), .07) 60%, rgba(255,255,255,.03));
+  border-color: transparent; box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }
+html[data-style=bubble] .card:nth-child(3n+2) { background: linear-gradient(150deg, rgba(var(--a2), .16), rgba(var(--a1), .06) 60%, rgba(255,255,255,.03)); }
+html[data-style=bubble] .sug, html[data-style=bubble] .live { border-radius: 26px; border-color: transparent; background: linear-gradient(150deg, rgba(var(--a1), .14), rgba(255,255,255,.03)); }
+html[data-style=bubble] .nav-a, html[data-style=bubble] .story-cta { border-radius: 999px; }
+html[data-style=bubble] .hero { border-radius: 40px; }
+html[data-style=bubble] .cover { border-radius: 18px !important; }
+html[data-style=bubble] .row .cover { border-radius: 12px !important; }
+html[data-style=bubble] .page-h h1 { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
