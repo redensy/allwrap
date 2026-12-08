@@ -24,14 +24,16 @@ const Builder = (() => {
   function lbl(x, text, X, Y, s, maxW = 9e3) {
     text = text.toLocaleUpperCase(LANG); x.fillStyle = white(.65);
     let f = s; x.font = `700 ${Math.round(f)}px Inter`;
-    while (f > s * .62 && x.measureText(text).width > maxW) { f -= 1; x.font = `700 ${Math.round(f)}px Inter`; }
+    f = Math.max(f, 15); x.font = `700 ${Math.round(f)}px Inter`;
+    while (f > Math.max(15, s * .62) && x.measureText(text).width > maxW) { f -= 1; x.font = `700 ${Math.round(f)}px Inter`; }
     x.fillText(fit(x, text, maxW), X, Y);
   }
   // metni kutuya sığacak en büyük puntoda yaz
   function bigText(x, text, X, Y, maxW, size, weight = 900, fam = 'Unbounded') {
     let s = size; x.font = `${weight} ${s}px ${fam}`;
-    while (s > 14 && x.measureText(text).width > maxW) { s -= 2; x.font = `${weight} ${s}px ${fam}`; }
-    x.fillText(text, X, Y); return s;
+    const min = Math.max(14, size * .45);  // çok küçülmesin: o noktadan sonra kısalt
+    while (s > min && x.measureText(text).width > maxW) { s -= 2; x.font = `${weight} ${s}px ${fam}`; }
+    x.fillText(fit(x, text, maxW), X, Y); return s;
   }
 
   // ——— bloklar: her biri (x, r, d) alır; r = dikdörtgen, d = önceden hesaplanmış veri ———
@@ -45,7 +47,7 @@ const Builder = (() => {
       drawImg(x, img, r.x + (r.w - s) / 2, r.y + pad, s, { circle: useA, round: 32, ytq: !useA && trk.ytq, name: a ? S.A[a.id][0] : '' });
       x.textAlign = 'center';
       const name = useA ? S.A[a.id][0] : S.T[tr.id][0];
-      lbl(x, t(useA ? 'bTopArtist' : 'bTopTrack'), r.x + r.w / 2, r.y + pad + s + r.h * .08, Math.max(18, r.h * .035));
+      lbl(x, t(useA ? 'bTopArtist' : 'bTopTrack'), r.x + r.w / 2, r.y + pad + s + r.h * .08, Math.max(18, Math.min(r.h * .035, 30)), r.w * .92);
       x.fillStyle = '#fff'; bigText(x, name, r.x + r.w / 2, r.y + pad + s + r.h * .17, r.w * .9, Math.round(r.h * .08));
       x.textAlign = 'left';
     },
@@ -61,7 +63,7 @@ const Builder = (() => {
         const y = top + i * rowH + (rowH - sz) / 2;
         const name = kind === 'track' ? S.T[it.id][0] : S.A[it.id][0];
         drawImg(x, imgs[i], r.x + p, y, sz, { circle: kind === 'artist', round: sz * .16, ytq: kind === 'track' && UI.trackImg(it.id, 120).ytq, name });
-        const fs = Math.round(Math.min(sz * (sz > 70 ? .4 : .55), 42));
+        const fs = Math.round(Math.max(16, Math.min(sz * (sz > 70 ? .4 : .55), 42)));
         const tx = r.x + p + sz + fs * .7;
         x.fillStyle = '#fff'; x.font = `800 ${fs}px Unbounded`; x.fillText(String(i + 1), tx, y + sz / 2 + fs * .35);
         const nx = tx + fs * 1.5, maxW = r.x + r.w - p - nx;
@@ -75,31 +77,31 @@ const Builder = (() => {
     async topAlbum(x, r, d) {
       panel(x, r);
       const al = d.c.top('album', 'plays', 1)[0]; if (!al) return;
-      const img = UI.albumImg(al.id, 360), p = r.h * .14, s = r.h - p * 2;
-      drawImg(x, await loadImg(img.src), r.x + p, r.y + p, s, { round: s * .1, ytq: img.ytq, name: S.AL[al.id][0] });
-      const tx = r.x + p * 2 + s, maxW = r.x + r.w - p - tx, fs = Math.min(r.h * .13, 30);
+      const img = UI.albumImg(al.id, 360), p = Math.min(r.h * .14, r.w * .06), s = Math.min(r.h - p * 2, r.w * .36);
+      drawImg(x, await loadImg(img.src), r.x + p, r.y + (r.h - s) / 2, s, { round: s * .1, ytq: img.ytq, name: S.AL[al.id][0] });
+      const tx = r.x + p * 2 + s, maxW = r.x + r.w - p - tx, fs = Math.min(r.h * .13, maxW * .11, 30);
       lbl(x, t('bTopAlbum'), tx, r.y + r.h * .34, fs * .8, maxW);
-      x.fillStyle = '#fff'; bigText(x, fit(x, S.AL[al.id][0], 9e3), tx, r.y + r.h * .58, maxW, Math.round(r.h * .2), 800);
+      x.fillStyle = '#fff'; bigText(x, S.AL[al.id][0], tx, r.y + r.h * .58, maxW, Math.round(Math.min(r.h * .2, maxW * .16)), 800);
       x.fillStyle = white(.6); x.font = `500 ${Math.round(fs)}px Inter`; x.fillText(fit(x, S.A[S.AL[al.id][1]][0], maxW), tx, r.y + r.h * .76);
     },
     stat(x, r, label, value, sub) {
       panel(x, r);
-      const p = Math.min(r.w, r.h) * .14, fs = Math.min(r.h * .14, 30);
+      const p = Math.min(r.w, r.h) * .14, fs = Math.max(16, Math.min(r.h * .14, 30));
       lbl(x, label, r.x + p, r.y + p + fs, fs, r.w - p * 2);
-      x.fillStyle = '#fff'; bigText(x, value, r.x + p, r.y + r.h * .66, r.w - p * 2, Math.round(r.h * .32));
-      if (sub) { x.fillStyle = white(.6); x.font = `500 ${Math.round(fs * .95)}px Inter`; x.fillText(fit(x, sub, r.w - p * 2), r.x + p, r.y + r.h - p * .8); }
+      x.fillStyle = '#fff'; bigText(x, value, r.x + p, r.y + r.h * .66, r.w - p * 2, Math.round(Math.min(r.h * .32, r.w * .2)));
+      if (sub) { x.fillStyle = white(.6); x.font = `500 ${Math.round(Math.max(15, fs * .95))}px Inter`; x.fillText(fit(x, sub, r.w - p * 2), r.x + p, r.y + r.h - p * .8); }
     },
     minutes(x, r, d) { DRAW.stat(x, r, t('minutesC'), UI.num(UI.mins(d.tot.sec)), `${UI.num(Math.round(d.tot.sec / 3600))} ${t('hours')}`); },
     persona(x, r, d) { DRAW.stat(x, r, t('persona'), t('p_' + d.p.top), `${t('bPeak')}: ${String(d.p.peak).padStart(2, '0')}:00`); },
-    streak(x, r, d) { const s = d.c.records().streak; DRAW.stat(x, r, t('bStreak'), `${UI.num(s.len)} ${t('days')}`, s.len ? `${UI.date(s.from)} – ${UI.date(s.to)}` : ''); },
+    streak(x, r, d) { const s = d.c.records().streak; DRAW.stat(x, r, t('bStreak'), `${UI.num(s.len)} ${t('days')}`, s.len ? `${UI.dayDate(s.from)} – ${UI.dayDate(s.to)}` : ''); },
     counts(x, r, d) {
       panel(x, r);
       const cells = [[d.tot.plays, t('playsC')], [d.tot.tracks, t('uniqueTracks')], [d.tot.artists, t('uniqueArtists')]];
       const p = Math.min(r.w, r.h) * .12, cw = (r.w - p * 2) / 3;
       cells.forEach(([v, l], i) => {
         const X = r.x + p + i * cw;
-        x.fillStyle = '#fff'; bigText(x, UI.num(v), X, r.y + r.h * .55, cw - 16, Math.round(r.h * .26));
-        x.fillStyle = white(.6); x.font = `700 ${Math.round(Math.min(r.h * .11, 24))}px Inter`; x.fillText(fit(x, l.toLocaleUpperCase(LANG), cw - 12), X, r.y + r.h * .8);
+        x.fillStyle = '#fff'; bigText(x, UI.num(v), X, r.y + r.h * .55, cw - 16, Math.round(Math.min(r.h * .26, cw * .3)));
+        lbl(x, l, X, r.y + r.h * .8, Math.max(15, Math.min(r.h * .11, 24)), cw - 12);
       });
     },
     clock(x, r, d) {
@@ -113,7 +115,7 @@ const Builder = (() => {
         x.beginPath(); x.arc(cx, cy, len, a, a2); x.arc(cx, cy, r0, a2, a, true); x.closePath();
         x.fillStyle = i === d.p.peak ? UI.theme().b : `rgba(${UI.theme().rgb},${.35 + .65 * h[i] / mx})`; x.fill();
       }
-      x.fillStyle = white(.55); x.font = `600 ${Math.round(R * .12)}px Inter`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = white(.55); x.font = `600 ${Math.round(Math.max(14, R * .12))}px Inter`; x.textAlign = 'center'; x.textBaseline = 'middle';
       [0, 6, 12, 18].forEach(k => { const a = k / 24 * Math.PI * 2 - Math.PI / 2; x.fillText(String(k).padStart(2, '0'), cx + Math.cos(a) * r0 * .7, cy + Math.sin(a) * r0 * .7); });
       x.textAlign = 'left'; x.textBaseline = 'alphabetic';
     },
@@ -127,7 +129,7 @@ const Builder = (() => {
         const bh = Math.max(4, (bot - top) * m.sec / mx), X = r.x + p + i * bw;
         const g = x.createLinearGradient(0, bot - bh, 0, bot); g.addColorStop(0, UI.theme().b); g.addColorStop(1, UI.theme().a);
         x.fillStyle = g; x.beginPath(); x.roundRect(X + bw * .15, bot - bh, bw * .7, bh, Math.min(10, bw * .2)); x.fill();
-        x.fillStyle = white(.55); x.font = `600 ${Math.round(Math.min(fs * .8, bw * .4))}px Inter`; x.textAlign = 'center';
+        x.fillStyle = white(.55); x.font = `600 ${Math.round(Math.max(14, Math.min(fs * .8, bw * .4)))}px Inter`; x.textAlign = 'center';
         x.fillText(new Date(Date.UTC(m.y, m.m)).toLocaleDateString(LANG, { month: 'short', timeZone: 'UTC' }).slice(0, 3), X + bw / 2, bot + fs * 1.1);
         x.textAlign = 'left';
       });
@@ -145,13 +147,16 @@ const Builder = (() => {
       if (wide) { const hw = area.w * .4; out.push(['hero', { x: area.x, y: area.y, w: hw, h: area.h }]); area.x += hw + gap; area.w -= hw + gap; }
       else { const hh = area.h * .36; out.push(['hero', { x: area.x, y: area.y, w: area.w, h: hh }]); area.y += hh + gap; area.h -= hh + gap; }
     }
-    const ncol = st.tpl === 'stack' ? (wide ? 2 : 1) : st.tpl === 'grid' ? (wide ? 3 : 2) : (wide ? 2 : rest.length > 3 ? 2 : 1);
+    const ncol = st.tpl === 'stack' ? (wide ? 2 : rest.length > 4 ? 2 : 1) : st.tpl === 'grid' ? (wide ? (rest.length > 2 ? 3 : 2) : rest.length > 2 ? 2 : 1) : (wide ? 2 : rest.length > 3 ? 2 : 1);
     const cols = Array.from({ length: Math.min(ncol, rest.length) || 1 }, () => ({ w: 0, b: [] }));
     rest.forEach(b => { const c = cols.reduce((m, c) => c.w < m.w ? c : m); c.b.push(b); c.w += BLOCKS[b].w; });
     const cw = (area.w - gap * (cols.length - 1)) / cols.length;
     cols.forEach((c, i) => {
-      let y = area.y; const avail = area.h - gap * (c.b.length - 1);
-      c.b.forEach(b => { const h = avail * BLOCKS[b].w / c.w; out.push([b, { x: area.x + i * (cw + gap), y, w: cw, h }]); y += h + gap; });
+      // kart çok uzamasın (az kart seçilince ince uzun şeritler olmasın): üst sınır, sütun dikeyde ortalanır
+      const avail = area.h - gap * (c.b.length - 1);
+      const hs = c.b.map(b => Math.min(avail * BLOCKS[b].w / c.w, cw * .62 * BLOCKS[b].w));
+      let y = area.y + Math.max(0, (area.h - hs.reduce((a, b) => a + b, 0) - gap * (c.b.length - 1)) / 2);
+      c.b.forEach((b, k) => { out.push([b, { x: area.x + i * (cw + gap), y, w: cw, h: hs[k] }]); y += hs[k] + gap; });
     });
     return out;
   }
@@ -165,7 +170,7 @@ const Builder = (() => {
     x.fillStyle = white(.85); x.font = '700 40px Unbounded'; x.textAlign = 'right';
     x.fillText(UI.periodLabel(c.period), W - 80, 130); x.textAlign = 'left';
     const blocks = ORDER.filter(b => st.blocks.includes(b));
-    for (const [b, r] of layout(W, H, blocks)) { x.save(); await DRAW[b](x, r, d); x.restore(); }
+    for (const [b, r] of layout(W, H, blocks)) { x.save(); x.__blk = { b, r }; await DRAW[b](x, r, d); x.__blk = null; x.restore(); }
     x.fillStyle = white(.45); x.font = '500 26px Inter'; x.fillText('allwrap', 80, H - 50);
     return cv;
   }
@@ -211,5 +216,5 @@ const Builder = (() => {
       redraw();
     } };
   }
-  return { view, draw };
+  return { view, draw, set: o => Object.assign(st, o), BLOCKS: ORDER };  // set: test aracı için
 })();

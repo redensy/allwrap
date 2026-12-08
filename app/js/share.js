@@ -12,8 +12,14 @@ const Share = (() => {
   let active = 0; const queue = [];
   const slot = () => new Promise(r => { if (active < 3) { active++; r(); } else queue.push(r); });
   const release = () => { const n = queue.shift(); if (n) n(); else active--; };
-  async function loadImg(src) {
-    if (!src) return null;
+  // yüklenen görseller bellekte tutulur (kart oluşturucu her değişiklikte aynı görselleri ister)
+  const imgCache = new Map();
+  function loadImg(src) {
+    if (!src) return Promise.resolve(null);
+    if (!imgCache.has(src)) { const pr = loadImgRaw(src); imgCache.set(src, pr); pr.then(i => { if (!i) imgCache.delete(src); }); if (imgCache.size > 300) imgCache.delete(imgCache.keys().next().value); }
+    return imgCache.get(src);
+  }
+  async function loadImgRaw(src) {
     const g = /googleusercontent|ggpht/.test(src);
     const tries = [src];
     if (g) {
@@ -55,7 +61,17 @@ const Share = (() => {
     while (s.length > 1 && x.measureText(s + '…').width > maxW) s = s.slice(0, -1);
     return s + '…';
   }
+  // arka plan (bulanık kapak + gradyan) pahalı: aynı görsel/boyut/tema için bir kez çizilip kopyalanır
+  const bgCache = new Map();
   async function base(bgSrc, W = 1080, H = 1920) {
+    const key = [bgSrc, W, H, UI.themeName()].join('|');
+    if (!bgCache.has(key)) { bgCache.clear(); bgCache.set(key, baseRaw(bgSrc, W, H)); }
+    const src = await bgCache.get(key);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+    return { c, x };
+  }
+  async function baseRaw(bgSrc, W, H) {
     await document.fonts.load('900 80px Unbounded').catch(() => {});
     await document.fonts.load('700 40px Inter').catch(() => {});
     const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -72,7 +88,7 @@ const Share = (() => {
     x.fillStyle = v; x.fillRect(0, 0, W, H);
     // logo
     UI.drawLogo(x, 80, 130, 54);
-    return { c, x };
+    return c;
   }
   function label(x, text, px, py) { x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '700 30px Inter'; x.fillText(text.toLocaleUpperCase(LANG), px, py); }
 
