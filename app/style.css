@@ -1470,3 +1470,4 @@ html[data-style=aero] .card { overflow: clip; overflow-clip-margin: border-box; 
 .sug-cv:has(.sug-spin) { background: none; padding: 8px; }
 .live-sheet .sug { margin: 0 0 10px; }
 .live-sheet .sug-act a.btn { color: #111; }
+html[data-style=retro] .tabbar a { font-size: 9.5px; letter-spacing: -.02em; } .tabbar a span { white-space: nowrap; }
