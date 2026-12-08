@@ -1,6 +1,7 @@
 #!/bin/sh
 # Bilgisayardan sunucuya gönder: gerekli dosyaları kopyalar, ilk seferde kur.sh'ı çalıştırır, servisi yeniden başlatır.
 #   web/deploy/gonder.sh root@193.164.6.174 193-164-6-174.sslip.io
+#   web/deploy/gonder.sh root@193.164.6.174 allwrap.duckdns.org,193-164-6-174.sslip.io   (birden çok adres)
 # SSH anahtarı: ~/.ssh/allwrap_vds (yoksa varsayılan anahtarın kullanılır)
 set -eu
 HOST="${1:?ör. root@193.164.6.174}"; ALAN="${2:?ör. 193-164-6-174.sslip.io}"

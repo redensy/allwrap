@@ -2,7 +2,8 @@
 # Sunucu kurulumu (Ubuntu, root olarak; gonder.sh ilk seferde çalıştırır, tekrar çalıştırmak zararsız).
 # allwrap kullanıcısı + /opt/allwrap + Python ortamı + systemd servisi + Caddy (otomatik HTTPS).
 set -eu
-ALAN="${1:?alan adı gerekli, ör. 193-164-6-174.sslip.io}"
+ALAN="${1:?alan adı gerekli, ör. 193-164-6-174.sslip.io (virgülle birden çok: a.duckdns.org,b.sslip.io)}"
+SITE=$(echo "$ALAN" | sed 's/,/, /g')
 export DEBIAN_FRONTEND=noninteractive
 
 # 80/443'ü başka bir şey kullanıyorsa dur: mevcut siteyi bozma
@@ -49,7 +50,7 @@ WantedBy=multi-user.target
 UNIT
 
 cat > /etc/caddy/Caddyfile <<CADDY
-$ALAN {
+$SITE {
 	encode zstd gzip
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -70,4 +71,4 @@ systemctl enable --now allwrap >/dev/null 2>&1; systemctl restart allwrap
 systemctl enable caddy >/dev/null 2>&1; systemctl reload caddy 2>/dev/null || systemctl restart caddy
 sleep 2
 systemctl is-active allwrap caddy
-echo "Hazır: https://$ALAN"
+echo "Hazır: https://$(echo "$ALAN" | sed 's|,| https://|g')"
