@@ -253,6 +253,7 @@ const Story = (() => {
       pstate = d.info.playerState;
       // ön yükleme: sessizce kısa süre çalıp (tampon dolsun) başa sarıp duraklat
       if (!started && pstate === 1) { cmd('pauseVideo'); cmd('seekTo', [30, true]); }
+      else if (started && (pstate === 1 || pstate === 3)) applyVol();
     } catch { /* başka mesaj */ }
   });
   function mount(vid, autoplay) {
@@ -262,7 +263,7 @@ const Story = (() => {
     // durum bildirimlerini aç (playerState), çalar hazır olunca ses seviyesini gönder
     f.addEventListener('load', () => [100, 600, 1500, 3000].forEach(ms => setTimeout(() => {
       if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'story' }), '*');
-      if (started) sendVol();
+      if (started) applyVol();
       else if (ms === 600) { cmd('mute'); cmd('playVideo'); }  // ön yükleme (sessiz)
     }, ms)));
   }
@@ -289,13 +290,18 @@ const Story = (() => {
         cmd('seekTo', [30, true]); cmd('playVideo');
         // tarayıcı postMessage ile başlatmaya izin vermezse eski yönteme dön (autoplay=1 ile yeniden yükle)
         clearTimeout(fallback);
-        fallback = setTimeout(() => { if (!$('#story').hidden && started && pstate !== 1 && pstate !== 3) mount(musicVid, true); }, 2500);
+        fallback = setTimeout(() => { if (!$('#story').hidden && started && !(muted || vol === 0) && pstate !== 1 && pstate !== 3) mount(musicVid, true); }, 1200);
       }
-      cmd('unMute'); return sendVol();
+      return applyVol();
     }
     started = true; mount(musicVid, true);
   }
   function sendVol() { cmd('setVolume', [vol]); }
+  // o anki tercihi oynatıcıya uygula (hazır olmadan gönderilen komutlar kaybolabildiği için tekrar tekrar çağrılır)
+  function applyVol() {
+    const off = muted || vol === 0;
+    if (off) cmd('mute'); else { cmd('unMute'); sendVol(); }
+  }
   function setPaused(v) { paused = v; $('#storyPause').innerHTML = paused ? ICON.play : ICON.pause; }
 
   // ---- dokunulabilir adlar: hap düğme

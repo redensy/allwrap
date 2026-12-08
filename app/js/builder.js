@@ -185,7 +185,7 @@ const Builder = (() => {
           <h3>${t('bldN')}</h3>${seg('n', [3, 5, 8])}
           <button class="btn primary bld-dl" id="bldDl">${t('downloadCard')}</button>
         </div>
-        <div class="bld-prev r-${st.ratio}"><div class="bld-wait">…</div><canvas id="bldCv"></canvas></div>
+        <div class="bld-prev r-${st.ratio}"><div class="bld-wait" role="status" aria-label="…"></div><canvas id="bldCv"></canvas></div>
       </div>`;
     return { html, after() {
       const root = document.querySelector('.bld');

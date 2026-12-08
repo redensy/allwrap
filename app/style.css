@@ -1011,10 +1011,10 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
   .story-vol::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 100%; border-radius: 999px; background: rgba(12,12,16,.78); backdrop-filter: blur(8px);
     opacity: 0; transition: width .25s var(--ease), opacity .2s; pointer-events: none; z-index: -1; }
   .story-vol:hover::before, .story-vol:focus-within::before { width: calc(100% + 112px); opacity: 1; }
-  #storyVol { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); margin: 0 !important; }
+  #storyVol { position: absolute; right: calc(100% + 4px); top: 50%; transform: translateY(-50%); margin: 0 !important; z-index: 2; }
   .story-vol:hover #storyVol, .story-vol:focus-within #storyVol { width: 96px; }
   /* çubuk ile düğme arasındaki boşlukta fare çıkınca kapanmasın */
-  .story-vol::after { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 0; }
+  .story-vol::after { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 0; z-index: 1; }
   .story-vol:hover::after { width: 112px; }
 }
 @media (hover: none) { #storyVol { width: 64px; opacity: 1; margin: 0 10px 0 2px; } .story-vol { background: rgba(0,0,0,.25); } }
@@ -1146,7 +1146,7 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
 .bld { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 22px; align-items: start; }
 .bld-ctl { display: grid; gap: 10px; position: sticky; top: 16px; }
 .bld-ctl h3 { margin: 6px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--tx-2); }
-.bld-ctl .seg button { flex: 1; }
+.bld-ctl .seg button { flex: 1 1 0; text-align: center; justify-content: center; padding-inline: 6px; }
 .bl-list { display: grid; gap: 2px; }
 .bl-chk { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; cursor: pointer; font-size: 14px; }
 .bl-chk:hover { background: var(--glass); }
@@ -1156,7 +1156,9 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
 .bld-prev canvas { display: block; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45); background: #111; }
 .bld-prev.r-story canvas { height: min(82vh, 900px); width: auto; aspect-ratio: 9/16; }
 .bld-prev.r-wide canvas { width: 100%; height: auto; aspect-ratio: 16/9; }
-.bld-wait { position: absolute; top: 12px; right: 16px; opacity: 0; transition: opacity .2s; font-weight: 700; }
+.bld-wait { position: absolute; top: 50%; left: 50%; z-index: 2; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  border: 4px solid rgba(255,255,255,.18); border-top-color: var(--accent); opacity: 0; pointer-events: none; transition: opacity .2s; animation: bldSpin .8s linear infinite; }
+@keyframes bldSpin { to { transform: rotate(360deg); } }
 .bld.busy .bld-wait { opacity: 1; }
 .bld.busy canvas { opacity: .6; transition: opacity .2s; }
 @media (max-width: 860px) { .bld { grid-template-columns: 1fr; } .bld-ctl { position: static; } .bld-prev.r-story canvas { height: auto; width: 100%; } }
