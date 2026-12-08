@@ -307,7 +307,7 @@ const UI = (() => {
 /* Yatay kart rafları (.shelf, .months): sağ/sol ok düğmeleri. Tekerlek/sürükleme serbest kayar;
    hizalama sadece oklarda: bir sonraki (ya da önceki) sayfanın ilk kartı rafın başına oturur. */
 (() => {
-  const SEL = '.shelf, .months';
+  const SEL = '.shelf, .months, .periods';
   const svg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   function sync(el, w) {
     const max = el.scrollWidth - el.clientWidth;

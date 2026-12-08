@@ -74,6 +74,7 @@ const App = (() => {
     // tohumlar: tüm zamanların ilk 25 şarkısından (YouTube kimliği olanlar), karışık sırada
     const seeds = S.ctx('all', 7).top('track', 'plays', 25).map(x => x.id).filter(id => /^[\w-]{11}$/.test(S.T[id][4] || ''))
       .sort(() => Math.random() - .5);
+    const allSeeds = [...seeds];
     let queue = [], seed = -1, busy = false;
     async function next() {
       if (busy) return; busy = true;
@@ -98,7 +99,8 @@ const App = (() => {
         <div class="sug-act"><a class="btn sm" href="https://music.youtube.com/watch?v=${x.vid}" target="_blank" rel="noopener">${t('sugOpen')}</a>
           <button class="btn sm glass" type="button" id="sugSkip">${t('sugSkip')}</button></div>`;
       box.hidden = false;
-      box.querySelector('#sugSkip').onclick = () => { remember(x.vid); next(); };
+      // geç: aynı gerekçeden (aynı tohum şarkı) bir daha önerme, sıradaki tohuma geç; tohumlar bitince başa sar
+      box.querySelector('#sugSkip').onclick = () => { remember(x.vid); queue = []; if (!seeds.length) seeds.push(...allSeeds.filter(s => s !== seed)); next(); };
       box.querySelector('a').onclick = () => remember(x.vid);  // açtıysan bir daha önerme
     }
     document.addEventListener('allwrap:data', () => { known = null; });
