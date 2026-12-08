@@ -40,7 +40,7 @@ const Con = (() => {
         <label class="con-tg"><input type="checkbox" id="conErr" ${errs ? 'checked' : ''}> ${tx('errorsOnly')}</label>
         <label class="con-tg"><input type="checkbox" id="conFol" ${follow ? 'checked' : ''}> ${tx('follow')}</label>
         <button class="btn sm glass" id="conCopy" type="button">${tx('copy')}</button>
-        <button class="icon-btn" id="conClose" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <button class="icon-btn" id="conClose" aria-label="${t('aClose')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="con-out" id="conOut" tabindex="0"></div><div class="con-foot" id="conCount"></div></div>`;
     sh.hidden = false;
     $('#conClose').onclick = close;
@@ -287,14 +287,14 @@ const Setup = (() => {
       c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${esc(title)}</span>${multi && st.running ? `<em class="jc-ph">${pi}/${st.phases.length}</em>` : ''}</div>`
         + (st.running ? `<div class="jc-step">${esc(stepLabel() || tx('processing'))}</div>
           <div class="jc-bar${pct == null ? ' indet' : ''}"><i style="width:${pct ?? 30}%"></i></div>
-          <div class="jc-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : st.phase === 'full' && S && multi ? tx('previewNote') : '&nbsp;'}</div>` : '')
+          <div class="jc-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · ${UI.P(pct)}` : st.phase === 'full' && S && multi ? tx('previewNote') : '&nbsp;'}</div>` : '')
         + (st.ok === false ? `<button class="jc-btn" type="button" data-con>${tx('showLog')}</button>` : '');
       const b = c.querySelector('[data-con]'); if (b) b.onclick = e => { e.stopPropagation(); Con.open(); };
     }
     // telefon: alttaki küçük gösterge (kenar çubuğu görünmüyor)
     const showPill = st.running && mode !== 'setup' && $('#setupSheet').hidden;
     p.hidden = !showPill;
-    if (showPill) p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${esc(title)}</b><small>${esc(stepLabel())}${pct != null ? ` · %${pct}` : ''}</small></span>`
+    if (showPill) p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${esc(title)}</b><small>${esc(stepLabel())}${pct != null ? ` · ${UI.P(pct)}` : ''}</small></span>`
       + `<span class="jp-bar"><i style="width:${pct ?? 0}%"></i></span>`;
   }
   function upCard(p, c) {
@@ -304,9 +304,9 @@ const Setup = (() => {
     c.hidden = mode === 'setup'; c.className = 'live job-card';
     c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${tx('upTitle')}</span>${uploads.length > 1 ? `<em class="jc-ph">${uploads.filter(u => u.state === 'ok').length + 1}/${uploads.length}</em>` : ''}</div>
       <div class="jc-step">${esc(cur ? cur.name : '')}</div><div class="jc-bar"><i style="width:${pct}%"></i></div>
-      <div class="jc-sub">${mb(got)} / ${mb(tot)} · %${pct}</div>`;
+      <div class="jc-sub">${mb(got)} / ${mb(tot)} · ${UI.P(pct)}</div>`;
     p.hidden = mode === 'setup' || !$('#setupSheet').hidden;
-    p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${tx('upTitle')}</b><small>${esc(cur ? cur.name : '')} · %${pct}</small></span><span class="jp-bar"><i style="width:${pct}%"></i></span>`;
+    p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${tx('upTitle')}</b><small>${esc(cur ? cur.name : '')} · ${UI.P(pct)}</small></span><span class="jp-bar"><i style="width:${pct}%"></i></span>`;
   }
   const phaseName = () => tx({ preview: 'phPreview', covers: 'phCovers', full: 'phFull' }[st.phase] || 'bgTitle');
   const stepLabel = () => {
@@ -324,7 +324,7 @@ const Setup = (() => {
         <h1>${welcome ? tx('welcome') : tx('settings')}</h1>
         ${welcome ? `<p>${tx('welcomeD')}</p>` : ''}
         <button class="btn sm glass con-open" id="conOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/></svg>${tx('console')}</button>
-        ${welcome ? '' : `<button class="icon-btn" id="setupClose" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
+        ${welcome ? '' : `<button class="icon-btn" id="setupClose" aria-label="${t('aClose')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
       </div>
       <div id="setupRemote" class="setup-note" hidden>${tx('remoteOnly')}</div>
       <section class="setup-step"><div class="sn">1</div><div class="sb">
@@ -552,7 +552,7 @@ const Setup = (() => {
     if (st.running) {
       stepEl.textContent = stepLabel() || tx('processing');
       const pct = st.prog ? Math.round(100 * st.prog.done / Math.max(1, st.prog.total)) : null;
-      sub.textContent = st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : (mode === 'setup' ? tx('firstHint') : '');
+      sub.textContent = st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · ${UI.P(pct)}` : (mode === 'setup' ? tx('firstHint') : '');
       bar.hidden = false; bar.classList.toggle('indet', pct == null); bar.querySelector('i').style.width = (pct ?? 30) + '%';
     } else {
       bar.hidden = true;
@@ -686,7 +686,7 @@ const Setup = (() => {
       w.innerHTML = `<div class="wp-top"><span class="jp-spin" aria-hidden="true"></span><b>${esc(stepLabel() || tx('starting'))}</b>
           ${multi ? `<em>${phaseName()} · ${st.phases.indexOf(st.phase) + 1}/${st.phases.length}</em>` : ''}</div>
         <div class="run-bar${pct == null ? ' indet' : ''}"><i style="width:${pct ?? 30}%"></i></div>
-        <div class="wp-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · %${pct}` : '&nbsp;'}</div>
+        <div class="wp-sub">${st.prog ? `${st.prog.done.toLocaleString()} / ${st.prog.total.toLocaleString()} · ${UI.P(pct)}` : '&nbsp;'}</div>
         <pre class="wp-log">${esc(st.log.slice(-3).join('\n'))}</pre>`;
     } else if (st.ok === false || (st.ok && !st.hasData)) {
       w.innerHTML = `<p class="wp-err">${st.ok === false ? tx('failD') : tx('noListens')}</p>

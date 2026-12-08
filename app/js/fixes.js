@@ -105,7 +105,7 @@ const Fixes = (() => {
     sh.hidden = false;
     sh.innerHTML = `<div class="fix-box" role="document">
       <div class="fix-head"><div><h2>${tx('title')}</h2><p>${tx('sub')}</p></div>
-        <button class="icon-btn" id="fixClose" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <button class="icon-btn" id="fixClose" aria-label="${t('aClose')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="setup-note" id="fixRemote" hidden>${tx('remoteOnly')}</div>
       <form class="fix-form card" id="fixForm" autocomplete="off"></form>
       <div class="fix-list" id="fixList"></div>

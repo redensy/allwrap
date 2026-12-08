@@ -41,7 +41,7 @@ const Views = (() => {
       <div class="pc-body"><div class="pc-text">
       <div class="persona"><div class="emoji">${emoji}</div><div><h4>${t('p_' + p.top)}</h4><div class="muted">${t('pd_' + p.top)}</div>
       <div class="dim" style="margin-top:6px">${t('peakHour', { h: String(p.peak).padStart(2, '0') + ':00' })}</div></div></div>
-      <div class="legend p-parts">${['morning', 'afternoon', 'evening', 'night'].map(k => `<span class="${k === p.top ? 'on' : ''}">${t(k)} <b>%${pct(p.buckets[k])}</b></span>`).join('')}</div></div>
+      <div class="legend p-parts">${['morning', 'afternoon', 'evening', 'night'].map(k => `<span class="${k === p.top ? 'on' : ''}">${t(k)} <b>${UI.P(pct(p.buckets[k]))}</b></span>`).join('')}</div></div>
       <div id="${clockId}" class="pc-clock"></div></div></div>`;
   }
 
@@ -75,7 +75,7 @@ const Views = (() => {
         ${kpi(t('newArtists'), num(disc.artists.length))}
         ${kpi(t('activeDays') + UI.info('activeDays'), `${num(tot.days)}<small class="dim" style="font-size:15px"> / ${num(tot.spanDays)}</small>`)}
         ${kpi(t('avgDay') + UI.info('avgDay'), `${num(mins(tot.sec) / Math.max(1, tot.spanDays))} ${t('minShort')}`)}
-        ${kpi(t('skipRate') + UI.info('skipRate'), '%' + pct(tot.skipRate))}
+        ${kpi(t('skipRate') + UI.info('skipRate'), UI.P(pct(tot.skipRate)))}
       </div>
       <section class="sec">${secH(t('topArtists'), '', `<a class="link" href="#/artists">${t('seeAll')}</a>`)}
         <div class="shelf">${topA.map((x, i) => tile({ kind: 'artist', id: x.id, rank: i + 1, sub: playsSub(x) })).join('')}</div></section>
@@ -194,14 +194,14 @@ const Views = (() => {
       </section>
       <section class="sec grid g2">
         <div class="card"><h3>${t('weekend')}${UI.info('weekend')}</h3><div id="hWd" class="chart"></div>
-          <div class="note">${t('weekend')}: %${pct(weekendShare)} / %${pct(1 - weekendShare)}</div></div>
+          <div class="note">${t('weekend')}: ${UI.P(pct(weekendShare))} / ${UI.P(pct(1 - weekendShare))}</div></div>
         <div class="card"><h3>${t('sources')}${UI.info('sources')}</h3>${Charts.splitBar(split.sec, srcLabels)}
           ${showSrc ? `<div id="hSrc" class="chart" style="margin-top:14px"></div>` : ''}</div>
       </section>
       <section class="sec facts">
-        ${fact({ icon: '🎯', k: t('concentration') + UI.info('concentration'), val: '%' + pct(c.concentration()), ctx: t('concentrationD', { p: pct(c.concentration()) }) })}
-        ${fact({ icon: '🔁', k: t('repeat') + UI.info('repeat'), val: '%' + pct(c.repeatShare()), ctx: t('repeatD', { p: pct(c.repeatShare()) }) })}
-        ${fact({ icon: '⏭️', k: t('skipRate') + UI.info('skipRate'), val: '%' + pct(tot.skipRate), ctx: `${num(tot.skips)} ${t('plays')}` })}
+        ${fact({ icon: '🎯', k: t('concentration') + UI.info('concentration'), val: UI.P(pct(c.concentration())), ctx: t('concentrationD', { p: pct(c.concentration()) }) })}
+        ${fact({ icon: '🔁', k: t('repeat') + UI.info('repeat'), val: UI.P(pct(c.repeatShare())), ctx: t('repeatD', { p: pct(c.repeatShare()) }) })}
+        ${fact({ icon: '⏭️', k: t('skipRate') + UI.info('skipRate'), val: UI.P(pct(tot.skipRate)), ctx: `${num(tot.skips)} ${t('plays')}` })}
         ${fact({ icon: '⏱️', k: t('avgSession') + UI.info('avgSession'), val: UI.dur(r.avgSession), ctx: t('sessionsN', { n: num(r.sessions) }) })}
         ${r.longest ? fact({ icon: '🎧', k: t('session') + UI.info('session'), val: UI.dur(r.longest.sec), ctx: date(r.longest.from) }) : ''}
         ${fact({ icon: '📅', k: t('streak') + UI.info('streak'), val: t('streakV', { n: r.streak.len }), ctx: r.streak.len ? `${dayDate(r.streak.from)} – ${dayDate(r.streak.to)}` : '' })}
@@ -255,7 +255,7 @@ const Views = (() => {
   }
   function loyaltyHtml(c) {
     const sk = c.skipStats(), mar = c.marathons();
-    const pctOf = x => `%${pct(x.rate)}<small>${num(x.skipped)}/${num(x.started)}</small>`;
+    const pctOf = x => `${UI.P(pct(x.rate))}<small>${num(x.skipped)}/${num(x.started)}</small>`;
     return `<section class="sec">${secH(t('skipLoyal'))}
       <div class="grid g2" style="margin:0">
         ${listCard(t('mostSkippedT') + UI.info('mostSkippedT'), t('mostSkippedD'), sk.tracks.map((x, i) => row({ kind: 'track', id: x.id, rank: i + 1, value: pctOf(x), compact: true })).join(''))}
@@ -271,8 +271,8 @@ const Views = (() => {
     return `<section class="sec">${secH(t('lifespan'))}
       <div class="facts" style="margin-bottom:16px">
         ${fact({ icon: '⏳', k: t('medianLife') + UI.info('medianLife'), val: t('daysN', { n: num(L.median) }), ctx: t('medianLifeD', { n: num(L.n) }) })}
-        ${fact({ icon: '💿', k: t('albumListener') + UI.info('albumListener'), val: '%' + pct(ar.share), ctx: t('albumListenerD', { n: num(ar.sessions) }) })}
-        ${sh && sh.total ? fact({ icon: '🔎', k: t('searchHit'), val: '%' + pct(sh.hits / sh.total), ctx: t('searchHitD', { n: num(sh.hits), m: num(sh.total) }) }) : ''}
+        ${fact({ icon: '💿', k: t('albumListener') + UI.info('albumListener'), val: UI.P(pct(ar.share)), ctx: t('albumListenerD', { n: num(ar.sessions) }) })}
+        ${sh && sh.total ? fact({ icon: '🔎', k: t('searchHit'), val: UI.P(pct(sh.hits / sh.total)), ctx: t('searchHitD', { n: num(sh.hits), m: num(sh.total) }) }) : ''}
       </div>
       <div class="grid g2" style="margin:0">
         ${listCard(t('evergreen') + UI.info('evergreen'), t('evergreenD'), L.evergreen.map((x, i) => row({ kind: 'track', id: x.id, rank: i + 1, compact: true,
@@ -327,8 +327,8 @@ const Views = (() => {
         const dr = c.discoveryRate();
         Charts.bars(document.getElementById('dRate'), ms.map(m => { const x = dr.get(m.k) || { rate: 0, fresh: 0, total: 0 }; return {
           label: S.multiYear(c.period) ? monthLabel(m) : monthName(m.m), value: Math.round(x.rate * 100),
-          tip: Charts.tipHtml(`${monthName(m.m, true)} ${m.y}`, [`%${Math.round(x.rate * 100)} · ${num(x.fresh)} / ${num(x.total)} ${t('artistS')}`]) }; }),
-          { height: 200, fmt: v => `%${v}` });
+          tip: Charts.tipHtml(`${monthName(m.m, true)} ${m.y}`, [`${UI.P(Math.round(x.rate * 100))} · ${num(x.fresh)} / ${num(x.total)} ${t('artistS')}`]) }; }),
+          { height: 200, fmt: v => `${UI.P(v)}` });
         Charts.bars(document.getElementById('dMonth'), ms.map(m => ({ label: S.multiYear(c.period) ? monthLabel(m) : monthName(m.m), value: d.byMonth.get(m.k) || 0,
           tip: Charts.tipHtml(`${monthName(m.m, true)} ${m.y}`, [`${num(d.byMonth.get(m.k) || 0)} ${t('newArtists').toLowerCase()}`]) })), { height: 220 });
         if (ry.known) {

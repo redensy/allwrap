@@ -25,7 +25,7 @@ const Details = (() => {
       ${rank ? kpi(t('rank'), '#' + num(rank)) : ''}
       ${kpi(t('playsC'), num(st.plays))}
       ${kpi(t('minutesC'), num(mins(st.sec)))}
-      ${kpi(t('shareLbl'), '%' + pct(st.plays / Math.max(1, tot.plays), 1))}
+      ${kpi(t('shareLbl'), UI.P(pct(st.plays / Math.max(1, tot.plays), 1)))}
       ${st.first ? kpi(t('firstListen'), `<span style="font-size:19px">${date(st.first, { day: 'numeric', month: 'short', year: 'numeric' })}</span>`) : ''}
       ${st.last ? kpi(t('lastListen'), `<span style="font-size:19px">${date(st.last, { day: 'numeric', month: 'short', year: 'numeric' })}</span>`) : ''}
       ${st.peakDay ? kpi(t('peakDay'), `<span style="font-size:19px">${num(st.peakDay.count)}×</span>`, null) : ''}

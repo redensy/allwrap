@@ -10,6 +10,7 @@ const UI = (() => {
   const mins = sec => Math.round(sec / 60);
   const hrs = sec => sec / 3600;
   const pct = (v, d = 0) => num(v * 100, d);
+  const P = v => LANG === 'tr' ? '%' + v : v + '%';  // yüzde işareti: TR önde, EN sonda
   // Tek ikon seti: yan panel, satırlar, ipuçları, hikaye — şarkı/sanatçı/albüm her yerde aynı sembol
   // ——— renk teması: CSS değişkenlerinden okunur (canvas/SVG çizimleri için) ———
   const THEMES = ['sunset', 'ocean', 'forest', 'violet', 'amber', 'mono'];
@@ -223,7 +224,7 @@ const UI = (() => {
     let d = '';
     if (delta != null && isFinite(delta)) {
       const up = delta >= 0;
-      d = `<span class="d ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} %${num(Math.abs(delta) * 100)}<span class="vs"> · ${t('vsPrev')}</span></span>`;
+      d = `<span class="d ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${UI.P(num(Math.abs(delta) * 100))}<span class="vs"> · ${t('vsPrev')}</span></span>`;
     }
     return `<div class="card kpi ${cls}"><span class="l">${label}</span><span class="v">${value}</span>${d}</div>`;
   }
@@ -306,7 +307,7 @@ const UI = (() => {
     clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 2600);
   }
 
-  return { THEMES, theme, themeName, setTheme, STYLES, styleName, setStyle, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
+  return { P, THEMES, theme, themeName, setTheme, STYLES, styleName, setStyle, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
     imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
     play, stopPlayer, toast, hashColor, initials, boost, ph };
 })();

@@ -205,7 +205,7 @@ const Charts = (() => {
     const tot = hours.reduce((a, b) => a + b, 0) || 1;
     el.querySelectorAll('path').forEach(p => {
       const h = +p.dataset.h;
-      p.addEventListener('mousemove', e => UI.showTip(tipHtml(`${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`, [`%${UI.num(hours[h] / tot * 100, 1)}`]), e.clientX, e.clientY));
+      p.addEventListener('mousemove', e => UI.showTip(tipHtml(`${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`, [`${UI.P(UI.num(hours[h] / tot * 100, 1))}`]), e.clientX, e.clientY));
       p.addEventListener('mouseleave', UI.hideTip);
     });
   }
@@ -214,7 +214,7 @@ const Charts = (() => {
   function splitBar(values, labels) {
     const tot = values.reduce((a, b) => a + b, 0) || 1;
     const cols = SRC_COLORS();
-    return `<div class="legend">${values.map((v, i) => v ? `<span><i style="background:${cols[i]}"></i>${labels[i]} · %${UI.num(v / tot * 100, 1)}</span>` : '').join('')}</div>
+    return `<div class="legend">${values.map((v, i) => v ? `<span><i style="background:${cols[i]}"></i>${labels[i]} · ${UI.P(UI.num(v / tot * 100, 1))}</span>` : '').join('')}</div>
       <div class="split-bar">${values.map((v, i) => v ? `<i style="width:${v / tot * 100}%;background:${cols[i]}"></i>` : '').join('')}</div>`;
   }
 
