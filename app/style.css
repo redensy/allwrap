@@ -1074,3 +1074,6 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
   background: #fff; color: #111; font: 700 14px var(--font); box-shadow: 0 10px 30px rgba(0,0,0,.45); white-space: nowrap; animation: sGoIn .16s var(--ease); }
 .s-go:hover { transform: scale(1.04); }
 @keyframes sGoIn { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
+/* hikâye: dinleyici profili rastgele bilgi */
+.s-fact { margin-top: 14px; align-self: center; max-width: 92%; text-align: center; padding: 10px 16px; border-radius: 16px; background: rgba(255,255,255,.1);
+  font-size: clamp(13px, 2.1cqh, 17px); line-height: 1.4; color: rgba(255,255,255,.92); }

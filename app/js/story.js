@@ -21,6 +21,35 @@ const Story = (() => {
   const LA = id => `<span class="s-link" data-go="#/artist/${id}" data-k="artist">${esc(S.A[id][0])}</span>`;
   const LC = (href, html) => `<span class="s-link" data-go="${href}" data-k="card">${html}</span>`;
 
+  // Dinleyici profili için rastgele bilgi: verinden kurulan cümleler (2 kat ağırlıklı) + gün dilimine göre elle yazılmış
+  // cümleler. Her açılışta farklı. (Yapay zeka yok; bkz. liste maddesi 6b ertelendi.)
+  function personaFact(c, p) {
+    const PI = { morning: 0, afternoon: 1, evening: 2, night: 3 }[p.top];
+    const sp = c.timeSplits(), part = t('part_' + p.top), out = [];
+    const cap = x => x.charAt(0).toLocaleUpperCase(LANG) + x.slice(1);
+    const q = x => esc(x);
+    const pt = sp.parts[PI];
+    if (pt.topT[0]) out.push(t('pfd_partTop', { part, track: q(S.T[pt.topT[0].id][0]), n: num(pt.topT[0].plays) }));
+    if (pt.topA[0]) out.push(t('pfd_partArtist', { part, artist: q(S.A[pt.topA[0].id][0]) }));
+    out.push(t('pfd_share', { part, p: num(Math.round(p.buckets[p.top] * 100)) }));
+    if (pt.sec > 600) out.push(t('pfd_minutes', { part, m: num(mins(pt.sec)) }));
+    const hp = sp.hours[p.peak];
+    if (hp && hp.topT[0]) out.push(t('pfd_peakTrack', { h: String(p.peak).padStart(2, '0'), track: q(S.T[hp.topT[0].id][0]) }));
+    // en geç (gece 0–5 arası en ileri saat) ve en erken (5–8 arası en erken) dinleme
+    let late = -1, lateI = -1, early = 1e9, earlyI = -1;
+    for (const i of c.idx) {
+      if (S.skip[i]) continue;
+      const d = S.dateOf(S.evTs[i]), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+      if (m < 300 && m > late) { late = m; lateI = i; }
+      if (m >= 300 && m < 480 && m < early) { early = m; earlyI = i; }
+    }
+    const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    if (p.top === 'night' && lateI >= 0) out.push(t('pfd_latest', { track: q(S.T[S.evT[lateI]][0]), time: hm(late) }));
+    if (p.top === 'morning' && earlyI >= 0) out.push(t('pfd_earliest', { track: q(S.T[S.evT[earlyI]][0]), time: hm(early) }));
+    const pool = [...out, ...out, ...(t('pf_' + p.top) || []).map(q)];
+    return pool.length ? cap(pool[Math.floor(Math.random() * pool.length)]) : '';
+  }
+
   function build(c) {
     const tot = c.totals(), pv = c.prev(), r = c.records(), p = c.persona(), d = c.discoveries();
     const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5);
@@ -58,7 +87,8 @@ const Story = (() => {
       <div class="big anim d2" style="font-size:clamp(34px,7cqh,64px)">${LC('#/habits', t('p_' + p.top))}</div>
       <div class="lead anim d3" style="margin-top:12px">${t('pd_' + p.top)}</div>
       <div class="clock24 anim d4" data-clock="1"></div>
-      <div class="lead anim d5" style="text-align:center">${t('peakHour', { h: String(p.peak).padStart(2, '0') + ':00' })}</div>` });
+      <div class="lead anim d5" style="text-align:center">${t('peakHour', { h: String(p.peak).padStart(2, '0') + ':00' })}</div>
+      ${(f => f ? `<div class="s-fact anim d5">💡 ${f}</div>` : '')(personaFact(c, p))}` });
 
     if (d.artists.length && !isAll) {
       const na = d.artists[0];
