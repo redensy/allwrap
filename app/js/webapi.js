@@ -130,6 +130,8 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     log('allwrap (web) hazır · ' + (yts ? `${(yts.ev.length / 4).toLocaleString()} dinleme` : 'veri yok'));
     setInterval(lbTick, 20 * 60 * 1000);
     if (yts && settings.lbUser) setTimeout(lbTick, 4000);
+    // işaretten önce kaydedilmiş eski yarım veri: çok sanatçı var ama hiçbirinin fotoğrafı yok → yarım say
+    if (yts && meta.partial === undefined && !sample && inputs.length && (yts.artists || []).length >= 20 && !yts.artists.some(a => a && a[1])) meta.partial = true;
     if (yts && EDrive.enabled() && !meta.partial) setTimeout(() => pullDrive(false), 1500);
     if (meta.partial && inputs.length) { log('  Önceki işleme yarım kalmış (sanatçı fotoğrafları eksik): kaldığı yerden sürüyor'); setTimeout(build, 1200); }
   }
