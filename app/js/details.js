@@ -54,7 +54,7 @@ const Details = (() => {
           <span>${t('ownTracks', { n: num(st.primary), f: num(st.plays - st.primary) })}</span></div>
           <div class="hero-actions">
             ${st.tracks[0] && S.T[st.tracks[0].id][4] ? `<button class="btn" onclick="UI.play(${st.tracks[0].id})"><svg viewBox="0 0 24 24"><path class="fill" d="M7 4v16l13-8z"/></svg>${t('play')}</button>` : ''}
-            <button class="btn glass" onclick="Share.entity('artist', ${id})">${t('share')}</button>
+            <button class="btn glass" onclick="Builder.open('artist', ${id})">${t('share')}</button>
             ${a[2] ? `<a class="btn glass" href="https://music.youtube.com/channel/${a[2]}" target="_blank" rel="noopener">YouTube Music ↗</a>` : ''}
             ${/^https?:/.test(location.protocol) && window.Fixes ? `<button class="btn glass" onclick="Fixes.open(S.A[${id}][0])"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('fix')}</button>` : ''}
           </div></div>
@@ -89,7 +89,7 @@ const Details = (() => {
           <div class="hero-sub"><span>${UI.artistLinks(tr[1], 6)}</span><span class="muted">${meta}</span></div>
           <div class="hero-actions">
             ${tr[4] ? `<button class="btn" onclick="UI.play(${id})"><svg viewBox="0 0 24 24"><path class="fill" d="M7 4v16l13-8z"/></svg>${t('play')}</button>` : ''}
-            <button class="btn glass" onclick="Share.entity('track', ${id})">${t('share')}</button>
+            <button class="btn glass" onclick="Builder.open('track', ${id})">${t('share')}</button>
             ${tr[4] ? `<a class="btn glass" href="https://music.youtube.com/watch?v=${tr[4]}" target="_blank" rel="noopener">YouTube Music ↗</a>` : ''}
           </div></div>
       </section>
@@ -114,7 +114,7 @@ const Details = (() => {
         <div><span class="eyebrow">${t('album')} · ${periodLabel(c.period)}</span>
           <h1>${esc(al[0])}</h1>
           <div class="hero-sub"><span>${UI.artistLinks([al[1]])}</span>${al[3] ? `<span>${al[3]}</span>` : ''}<span>${num(st.plays)} ${t('plays')}</span></div>
-          <div class="hero-actions"><button class="btn glass" onclick="Share.entity('album', ${id})">${t('share')}</button></div></div>
+          <div class="hero-actions"><button class="btn glass" onclick="Builder.open('album', ${id})">${t('share')}</button></div></div>
       </section>
       ${st.plays ? statsBlock(c, 'album', id, st) : `<div class="empty">${t('noData')}</div>`}
       <section class="sec grid g2">

@@ -1536,3 +1536,18 @@ html[data-style=aero] #view .card > h3:first-child { text-shadow: 0 0 10px #fff,
 html[data-style=xp] #view .input { background: #fff; color: #000; border: 1px solid #7f9db9; border-radius: 2px; }
 html[data-style=xp] #view .input::placeholder { color: #6d6d6d; }
 html[data-style=aero] #view .input, html[data-bg] #view .input { background: rgba(10,12,20,.72); color: #fff; }
+
+/* kart oluşturucu: konu seçici */
+.bld-pick { display: flex; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; background: var(--glass); }
+.bld-pick .avatar, .bld-pick .cover { width: 52px; height: 52px; flex: none; }
+.bld-pick div:last-child { display: grid; min-width: 0; }
+.bld-pick b, .bld-pick small, .bld-res b, .bld-res small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bld-pick small, .bld-res small { color: var(--tx-2); font-size: 12.5px; }
+.bld-q { width: 100%; }
+.bld-res { display: grid; gap: 2px; }
+.bld-res:empty { display: none; }
+.bld-res button { display: flex; gap: 10px; align-items: center; padding: 6px; border: 0; border-radius: 10px; background: none; color: var(--tx); font: inherit; text-align: left; cursor: pointer; }
+.bld-res button:hover, .bld-res button:focus-visible { background: var(--glass-2); }
+.bld-res .avatar, .bld-res .cover { width: 36px; height: 36px; flex: none; }
+.bld-res span { display: grid; min-width: 0; font-size: 14px; }
+.bld-ctl .seg[data-k=subj] { flex-wrap: wrap; }

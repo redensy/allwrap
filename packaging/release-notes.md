@@ -1,3 +1,11 @@
+## Sonraki sürümde yeni
+
+- **Paylaş sayfasında sanatçı, albüm ve şarkı kartları:** "Konu"dan birini seç (ya da ara), dinleme/dakika/sıra, ilk dinleme,
+  zirve gün, en çok dinlediğin şarkıları, ay ay ve saat saat dinlemeyi kartta göster. Detay sayfalarındaki **Paylaş** artık
+  oluşturucuyu o konu seçili açar.
+- Eksik sanatçı fotoğrafları büyük ölçüde tamamlandı; fotoğrafı hiç olmayan sanatçıda en çok dinlediğin şarkının kapağı görünür.
+- XP, Aero ve kendi arka plan görselinde kart dışındaki yazılar her zeminde okunur.
+
 ## 1.3.0'da yeni
 
 - **Paylaş sayfası:** istediğin kartları seç (en çok dinlenenler, günün saatleri, seri, son 12 ay…), 9:16 hikâye ya da
