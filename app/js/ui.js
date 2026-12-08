@@ -28,7 +28,7 @@ const UI = (() => {
     document.dispatchEvent(new CustomEvent('allwrap:theme'));
   }
   // deneysel tam temalar (stil): renkten bağımsız, html[data-style]
-  const STYLES = ['default', 'sharp', 'neon', 'retro', 'bubble', 'minimal'];
+  const STYLES = ['default', 'sharp', 'neon', 'retro', 'bubble', 'editorial', 'chrome', 'minimal'];
   const styleName = () => document.documentElement.dataset.style || 'default';
   function setStyle(k) {
     if (k === 'default') delete document.documentElement.dataset.style; else document.documentElement.dataset.style = k;

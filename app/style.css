@@ -1270,3 +1270,36 @@ html[data-style=bubble] .hero { border-radius: 40px; }
 html[data-style=bubble] .cover { border-radius: 18px !important; }
 html[data-style=bubble] .row .cover { border-radius: 12px !important; }
 html[data-style=bubble] .page-h h1 { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.style-pick i[data-st=editorial] { border-radius: 0; background: none; border: 0; border-top: 3px solid var(--tx); border-bottom: 1px solid var(--tx-3); font: italic 700 15px Georgia, serif; color: var(--tx); }
+.style-pick i[data-st=editorial]::before { content: "Aa"; display: block; padding-top: 2px; font-style: italic; }
+.style-pick i[data-st=chrome] { border-radius: 999px; border: 2px solid transparent;
+  background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, linear-gradient(135deg, #fff, #8a8a99 40%, #fff 55%, #5a5a66) border-box; box-shadow: inset 0 6px 8px rgba(255,255,255,.18); }
+
+/* ——— deneysel stil: Dergi — tırnaklı başlıklar, kutusuz kartlar, ince çizgiler ——— */
+html[data-style=editorial] { --display: 'Georgia', 'Times New Roman', 'DejaVu Serif', serif; --r: 0px; --r-sm: 0px; --glass: transparent; --glass-2: rgba(255,255,255,.04); --line: rgba(255,255,255,.18); }
+html[data-style=editorial] .card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding-inline: 2px; }
+html[data-style=editorial] .card h3 { font: 700 11px var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--tx-2); }
+html[data-style=editorial] .page-h { border-bottom: 3px double var(--line); padding-bottom: 14px; margin-bottom: 8px; }
+html[data-style=editorial] .page-h h1 { font: italic 700 clamp(38px, 5.4vw, 64px)/1 var(--display); letter-spacing: -.02em; }
+html[data-style=editorial] .hero { border-radius: 0; }
+html[data-style=editorial] .hero h1, html[data-style=editorial] .kpi .v, html[data-style=editorial] .fact .val { font-family: var(--display); font-style: italic; }
+html[data-style=editorial] .btn, html[data-style=editorial] .chip, html[data-style=editorial] .seg, html[data-style=editorial] .seg button,
+html[data-style=editorial] .nav-a, html[data-style=editorial] .icon-btn, html[data-style=editorial] input, html[data-style=editorial] .cover { border-radius: 0 !important; }
+html[data-style=editorial] .story-cta { border-radius: 0; background: var(--tx); color: var(--bg); box-shadow: none; font-family: var(--display); font-style: italic; font-size: 17px; }
+html[data-style=editorial] .nav-a.on { background: none; box-shadow: inset 0 -2px 0 var(--tx); color: var(--tx); }
+html[data-style=editorial] .sidebar, html[data-style=editorial] .topbar { backdrop-filter: none; background: var(--bg); }
+html[data-style=editorial] .sug, html[data-style=editorial] .live { border-radius: 0; background: none; border-width: 1px 0 0; }
+html[data-style=editorial] #ambient { display: none; }
+
+/* ——— deneysel stil: Krom — Y2K: metalik çerçeveler, parlak hap düğmeler ——— */
+html[data-style=chrome] { --r: 26px; --r-sm: 18px; --chrome: linear-gradient(135deg, #ffffff, #8a8a99 35%, #f4f4f8 52%, #5a5a66 75%, #c9c9d6); }
+html[data-style=chrome] .card, html[data-style=chrome] .sug, html[data-style=chrome] .live { border: 1.5px solid transparent;
+  background: linear-gradient(160deg, rgba(30,30,40,.92), rgba(12,12,18,.92)) padding-box, var(--chrome) border-box;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 30px rgba(0,0,0,.4); }
+html[data-style=chrome] .btn, html[data-style=chrome] .chip, html[data-style=chrome] .story-cta {
+  border-radius: 999px !important; box-shadow: inset 0 10px 14px -8px rgba(255,255,255,.55), inset 0 -6px 10px -6px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35); }
+html[data-style=chrome] .story-cta { background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 50%), linear-gradient(135deg, var(--accent), var(--a3)); }
+html[data-style=chrome] .page-h h1, html[data-style=chrome] .brand-txt { background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+html[data-style=chrome] .nav-a.on { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.03)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); border-radius: 999px; }
+html[data-style=chrome] .row .bar i { background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0) 60%), linear-gradient(90deg, var(--accent), var(--accent-2)); }
