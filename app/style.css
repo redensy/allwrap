@@ -750,6 +750,28 @@ body.setup-full #view { max-width: 680px; margin: 0 auto; padding: clamp(28px, 7
 .busy-bar { width: 100%; height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
 .busy-bar[hidden] { display: none; }
 .busy-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .25s; }
+.wiz [data-wz][hidden], .wiz [hidden].imp-yt, .wiz [hidden].imp-sp, .wiz .plat[hidden], .setup-head [hidden] { display: none !important; }
+.wiz .setup-step .sn { display: none; }
+.wiz .setup-step { grid-template-columns: 1fr; }
+.wiz .plat-sec .sb > h3, .wiz .plat-sec .sb > p.sd, .wiz .plat-rows, .wiz .plat-soon { display: none; }
+.wiz .plat-sec { border-top: 0; padding-top: 4px; }
+.wz-bk { background: none !important; border: 0 !important; padding: 0 !important; margin: 14px 0 0; }
+.wz-q, .wz-end { padding: 8px 0 4px; }
+.wz-q h3, .wz-end h3, .wiz .imp-sec h3 { font: 800 clamp(20px, 3.4vw, 26px)/1.2 var(--display); letter-spacing: -.02em; margin: 0 0 6px; }
+.wz-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.wz-chip { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--glass);
+  color: var(--tx); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s; }
+.wz-chip:hover:not(:disabled) { border-color: rgba(var(--a1), .5); }
+.wz-chip.on { border-color: var(--accent); background: rgba(var(--a1), .16); }
+.wz-chip.on::before { content: "✓"; color: var(--accent); }
+.wz-chip:disabled { opacity: .5; cursor: not-allowed; }
+.wz-nav { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px;
+  padding: 14px 0 max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg, #0b0b10) 35%); }
+.wz-dots { display: flex; gap: 7px; }
+.wz-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.18); transition: all .2s; }
+.wz-dots i.done { background: rgba(var(--a1), .55); }
+.wz-dots i.on { width: 22px; border-radius: 99px; background: var(--accent); }
+.wiz .imp-yt + .imp-sp:not([hidden]) { margin-top: 18px; }
 .setup-wait { margin: 14px 0 10px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--a1), .1); border: 1px solid rgba(var(--a1), .25); color: var(--tx-2); font-size: 13.5px; line-height: 1.55; }
 .setup-wait b { color: var(--tx); }
 .up-h { margin: 22px 0 4px; font-size: 15px; }

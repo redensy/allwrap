@@ -90,19 +90,19 @@ const Setup = (() => {
       resetS: 'Ayarları ve tercihleri de sil (API anahtarı, ListenBrainz adı, düzeltmeler)', resetType: 'Onaylamak için <b>SİL</b> yaz', resetGo: 'Kalıcı olarak sil', cancel: 'Vazgeç',
       resetDone: 'Veriler silindi',
       settings: 'Ayarlar ve veri', s1: 'Takeout dosyalarını yükle', s1d: 'Google\'ın e-postasındaki linkten indirdiğin .zip dosyalarını açmadan, olduğu gibi buraya bırak. Spotify\'dan gelen .zip de olur.',
-      t1: 'Dinleme geçmişini al ve yükle', t1d: 'İstatistiklerin YouTube Music ve YouTube dinleme geçmişinden çıkar. Google bu geçmişi <b>Google Takeout</b> adlı kendi veri indirme sayfasından verir: aşağıdaki düğme o sayfayı YouTube seçili hâlde yeni sekmede açar, sen birkaç seçim yapıp istersin.', t1b: 'Google Takeout\'u aç',
-      t1wait: '<b>Google dosyayı hazırlarken siteyi açık tutman gerekmez.</b> Bu tarayıcıda yaptığın seçimler (tema, bağlantılar) kalır. E-posta gelince bu sayfaya geri dön ve dosyayı aşağıya yükle.',
-      t1sp: 'Spotify da kullanıyorsan (isteğe bağlı)', t1up: 'E-posta geldiyse: dosyayı buraya yükle', optional: 'İsteğe bağlı', soon: 'Yakında', amSoon: 'Henüz desteklenmiyor ama planda var: Apple\'ın veri indirme sayfasındaki dinleme geçmişini yükleyebileceksin.',
-      g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın (videolar gereksiz ve çok büyük).',
-      g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b> → sıklık: <b>12 ay boyunca her 2 ayda bir</b> seçersen yeni Takeout\'lar kendiliğinden gelir.',
-      g4: '<b>Dışa aktarma oluştur</b>\'a bas. Google dosyayı hazırlayınca e-postayla indirme linki gönderir: bu <b>birkaç saat, bazen 1–2 gün</b> sürer.',
-      g5: 'E-postadaki linkten .zip dosyasını indir ve hemen aşağıdaki alana bırak.',
+      t1: 'Dinleme geçmişini al ve yükle', t1d: 'Google, YouTube geçmişini <b>Takeout</b> adlı veri indirme sayfasından verir.', t1b: 'Google Takeout\'u aç',
+      t1wait: '<b>Beklerken siteyi kapatabilirsin.</b> Seçimlerin bu tarayıcıda kalır; geri gelince buradan devam edersin.',
+      t1sp: 'Spotify da kullanıyorsan (isteğe bağlı)', t1up: 'E-posta geldiyse: dosyayı buraya yükle', optional: 'İsteğe bağlı', wzBk: 'Yedeğin var mı?', wzQ1T: 'Dinleme geçmişini içe aktaralım mı?', wzQ1D: 'Nerede müzik dinliyorsun? Birden fazla seçebilirsin.', wzSkip: 'Şimdilik geç', wzNext: 'Devam', wzBack: 'Geri', wz2T: 'Geçmişini iste ve yükle', wz2D: 'Geçmişin birkaç saat ile birkaç gün içinde e-postayla gelir. Şimdi iste, gelince aşağıya yükle.', wzYtH: 'YouTube Music ve YouTube', wzQ2T: 'Yeni dinlediklerin kendiliğinden eklensin mi?', wzQ2D: 'İsteğe bağlı. Ücretsiz bir ListenBrainz hesabıyla dinlediğin şarkılar dakikalar içinde gelir. Kurmazsan ara sıra yeni geçmiş yüklersin.', wzYes: 'Evet, kuralım', wzNo: 'Şimdilik hayır', wzEndT: 'Son adım', wzEndOk: 'Dosyaların hazır. “Verileri işle”ye bas, istatistiklerin birkaç dakikada açılır.', wzEndWait: 'Dosyan henüz yüklenmedi. E-posta gelince bu sayfayı aç, kaldığın yerden devam edersin.', wzEndNone: 'Geçmiş seçmedin. Örnek veriyle gezebilir ya da istediğin zaman geri dönebilirsin.',  soon: 'Yakında', amSoon: 'Planda var, henüz desteklenmiyor.',
+      g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın.',
+      g2: '<b>Birden çok biçim</b>\'e tıkla, <b>geçmiş</b>i <b>JSON</b> yap.', g3: '<b>Sonraki adım</b>\'a geç. İstersen sıklığı <b>12 ay boyunca her 2 ayda bir</b> yap: yeni geçmiş kendiliğinden gelir.',
+      g4: '<b>Dışa aktarma oluştur</b>\'a bas. E-posta <b>birkaç saat, bazen 1–2 gün</b> içinde gelir.',
+      g5: 'E-postadaki .zip\'i indirip aşağıya bırak.',
       inst: 'Uygulama olarak yükle', instD: 'Başlat menüsüne ve masaüstüne allwrap kısayolu eklenir, kendi penceresinde açılır. allwrap kapalıyken bile son raporun görünür.', instB: 'Yükle',
       adv: 'Gelişmiş', advNoKey: 'API anahtarı yok, anahtarsız çalışıyor', advKey: 'API anahtarı kayıtlı (••••{k})',
       drop: 'Dosyaları buraya sürükle', browse: 'ya da <u>göz at</u>', dropHere: 'Bırak, yükleyelim',
       s2: 'YouTube API anahtarı', s2d: 'Gerekli değil: anahtarsız da çalışır. Anahtar ilk işlemeyi çok hızlandırır (video bilgileri 50\'şer alınır). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Kimlik bilgileri → API anahtarı.',
-      plH: 'Bağlı platformlar', plD: '<b>Zorunlu değil, atlayabilirsin.</b> Atlarsan istatistiklerin yüklediğin Takeout\'un tarihine kadar olan dinlemelerini gösterir; güncellemek için ara sıra yeni Takeout yüklersin. Kurarsan dinlediğin her şarkı birkaç dakika içinde kendiliğinden eklenir ve “şu an çalıyor” kartı çalışır. Bunun için ücretsiz bir ListenBrainz hesabı açıp müzik uygulamanı ona bağlarsın (aşağıda adım adım). Sonra da Ayarlar → Platformlar\'dan yapabilirsin.',
-      lbAccH: 'ListenBrainz hesabı', lbAccD: 'ListenBrainz, dinlediğin şarkıların kaydını tutan ücretsiz bir site. Müzik uygulaman her çaldığı şarkıyı oraya bildirir, allwrap da oradan okur. Hesabın yoksa aşağıdaki rehberden aç, sonra kullanıcı adını buraya yaz.',
+      plH: 'Bağlı platformlar', plD: 'İsteğe bağlı. Kurarsan yeni dinlediklerin dakikalar içinde eklenir ve “şu an çalıyor” görünür; kurmazsan ara sıra yeni geçmiş yüklersin.',
+      lbAccH: 'ListenBrainz hesabı', lbAccD: 'Dinlediklerini kaydeden ücretsiz bir site: müzik uygulaman ona bildirir, allwrap oradan okur.',
       plHow: 'Nasıl bağlanır?', plTakeout: 'Takeout: {n} dosya yüklü', plNoTakeout: 'Geçmiş henüz yüklenmedi (1. adım)',
       needRestart: 'Bu özellik için allwrap\'i kapatıp yeniden aç (sunucu eski sürüm).',
       plLiveLb: 'Canlı takip (ListenBrainz)', plLbN: '{n} dinleme geldi · cihaz ayrıntısı için allwrap\'i yeniden başlat',
@@ -124,7 +124,7 @@ const Setup = (() => {
         ['🟢 Spotify (tüm cihazlar)', ['ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Ayarlar › Müzik servisleri</a> → <b>Spotify</b> → bağla ve izin ver.', 'Bu kadar: telefon, bilgisayar, hoparlör fark etmez, Spotify\'da çaldığın her şey ListenBrainz\'e kendiliğinden gelir.', 'Geçmişteki Spotify dinlemelerini de istiyorsan aşağıdaki 4. adımdaki “Spotify geçmişini nasıl alırım?” rehberine bak.']],
       ],
       spHow: 'Spotify geçmişini nasıl alırım?',
-      spHowS: ['<a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a>\'ya gir.', '<b>Verilerini indir</b> bölümünde <b>Genişletilmiş dinleme geçmişi</b> (Extended streaming history) kutusunu işaretle → <b>Veri iste</b>. Sadece “Hesap verileri” son 1 yılı içerir; genişletilmişi hesabın açıldığı günden beri tüm geçmişi.', 'Spotify bir onay e-postası gönderir: içindeki bağlantıya tıklamadan istek başlamaz.', 'Spotify “30 güne kadar” diyor; çoğu zaman birkaç gün içinde gelir. Gelen indirme bağlantısı yaklaşık 2 hafta sonra geçersiz olur, beklemeden indir.', 'İnen .zip\'i olduğu gibi buraya bırak (içindeki <code>Streaming_History_Audio_*.json</code> dosyaları okunur).'],
+      spHowS: ['<a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a>\'ya gir.', '<b>Genişletilmiş dinleme geçmişi</b>\'ni işaretle → <b>Veri iste</b>.', 'Gelen onay e-postasındaki bağlantıya tıkla.', 'Birkaç gün içinde (en geç 30) indirme linki gelir: .zip\'i buraya bırak.'],
       lbHow: 'Nasıl yapılır?', lbH1: '<a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a>\'da ücretsiz bir <b>MetaBrainz hesabı</b> aç ve giriş yap.',
       lbH2: '<b>Spotify</b> kullanıyorsan: ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Ayarlar › Müzik servisleri</a> → Spotify\'ı bağla. Dinlemeler kendiliğinden gelir.',
       lbH3: '<b>YouTube Music (telefon)</b>: Android\'de <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> uygulamasını kur, ListenBrainz\'i seç ve <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">kullanıcı token</a>\'ını yapıştır.',
@@ -144,7 +144,7 @@ const Setup = (() => {
       phPreview: 'Ön izleme hazırlanıyor', phCovers: 'Kapaklar ve görseller', phFull: 'YouTube videoları ve ayrıntılar', jobDone: 'Veriler güncel', jobFail: 'İşleme yarıda kaldı',
       s4: 'Telefondan erişim', s4d: 'Açıkken aynı Wi-Fi\'deki telefon ve tabletlerden de girebilirsin. Ayarlar yine sadece bu bilgisayardan değişir.',
       lanOn: 'Telefondan şu adresi aç:', lanOff: 'Kapalı: sadece bu bilgisayar.', lanBusy: 'Uygulanıyor…', copyUrl: 'Adresi kopyala',
-      needFirst: 'Önce dinleme geçmişini yükle (1. adım).', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
+      needFirst: 'Önce dinleme geçmişini yükle.', waitUpload: 'Yükleme bitince işleyebilirsin.', upDone: 'Yüklendi. Hazır olunca "Verileri işle"ye bas.',
       starting: 'Başlatılıyor…', noListens: 'İşleme bitti ama dosyalarda dinleme bulunamadı. Doğru Takeout\'u mu yükledin? (YouTube ve YouTube Music, biçim JSON)',
       failD: 'İşleme hata verdi. Ayrıntılar konsolda.', backSetup: 'Ayarlara dön', keyFirst: 'Anahtar doğrulanamadı. Düzelt ya da alanı boşalt.',
       upTitle: 'Dosyalar yükleniyor', waitT: 'Müziğin hazırlanıyor', waitD: 'Takeout\'un işleniyor. İlk sonuçlar birkaç saniye içinde burada belirecek; kapaklar ve ayrıntılar arkadan gelir. İlerlemeyi soldaki karttan takip edebilirsin.',
@@ -167,19 +167,19 @@ const Setup = (() => {
       resetS: 'Also delete settings and preferences (API key, ListenBrainz name, fixes)', resetType: 'Type <b>SİL</b> to confirm', resetGo: 'Delete permanently', cancel: 'Cancel',
       resetDone: 'Data deleted',
       settings: 'Settings & data', s1: 'Upload your Takeout', s1d: 'Drop the .zip files from Google\'s email link here as they are, no need to unzip. The .zip from Spotify works too.',
-      t1: 'Get and upload your listening history', t1d: 'Your stats come from your YouTube Music and YouTube history. Google hands it out on its own data download page, <b>Google Takeout</b>: the button below opens it in a new tab with YouTube selected, you make a few choices and request it.', t1b: 'Open Google Takeout',
-      t1wait: '<b>You don\'t need to keep this site open while Google prepares the file.</b> Your choices in this browser (theme, connections) are kept. When the email arrives, come back to this page and upload the file below.',
-      t1sp: 'If you also use Spotify (optional)', t1up: 'Got the email? Upload the file here', optional: 'Optional', soon: 'Coming soon', amSoon: 'Not supported yet, but it is planned: you will be able to upload the listening history from Apple\'s data download page.',
-      g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
-      g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: '<b>Next step</b> → frequency: pick <b>every 2 months for 1 year</b> and new Takeouts arrive on their own.',
-      g4: 'Click <b>Create export</b>. Google emails you a download link once the file is ready: this takes <b>a few hours, sometimes 1–2 days</b>.',
-      g5: 'Download the .zip from the email link and drop it right below.',
+      t1: 'Get and upload your listening history', t1d: 'Google hands out your YouTube history on its data download page, <b>Takeout</b>.', t1b: 'Open Google Takeout',
+      t1wait: '<b>You can close the site while you wait.</b> Your choices stay in this browser; come back and continue here.',
+      t1sp: 'If you also use Spotify (optional)', t1up: 'Got the email? Upload the file here', optional: 'Optional', wzBk: 'Have a backup?', wzQ1T: 'Shall we import your listening history?', wzQ1D: 'Where do you listen to music? Pick as many as you like.', wzSkip: 'Skip for now', wzNext: 'Continue', wzBack: 'Back', wz2T: 'Request and upload your history', wz2D: 'Your history arrives by email within a few hours to a few days. Request it now, upload it below when it comes.', wzYtH: 'YouTube Music and YouTube', wzQ2T: 'Add new listens automatically?', wzQ2D: 'Optional. With a free ListenBrainz account, songs you play show up within minutes. Without it, you upload a fresh history now and then.', wzYes: 'Yes, set it up', wzNo: 'Not now', wzEndT: 'Last step', wzEndOk: 'Your files are ready. Press “Process data” and your stats open in a few minutes.', wzEndWait: 'Your file isn\'t uploaded yet. Open this page when the email arrives and pick up where you left off.', wzEndNone: 'You didn\'t pick any history. Explore with sample data, or come back any time.',  soon: 'Coming soon', amSoon: 'Planned, not supported yet.',
+      g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b>.',
+      g2: 'Click <b>Multiple formats</b> and set <b>history</b> to <b>JSON</b>.', g3: 'Go to <b>Next step</b>. Optionally set frequency to <b>every 2 months for 1 year</b> so new history arrives on its own.',
+      g4: 'Click <b>Create export</b>. The email arrives in <b>a few hours, sometimes 1–2 days</b>.',
+      g5: 'Download the .zip from the email and drop it below.',
       inst: 'Install as an app', instD: 'Adds an allwrap shortcut to the Start menu and desktop; it opens in its own window. Your last report shows even when allwrap is closed.', instB: 'Install',
       adv: 'Advanced', advNoKey: 'No API key, running keyless', advKey: 'API key saved (••••{k})',
       drop: 'Drop files here', browse: 'or <u>browse</u>', dropHere: 'Drop to upload',
       s2: 'YouTube API key', s2d: 'Not required: it works without one. A key makes the first run much faster (video info in batches of 50). <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> → YouTube Data API v3 → Credentials → API key.',
-      plH: 'Connected platforms', plD: '<b>Not required, you can skip it.</b> If you skip it, your stats show what you played up to the date of your Takeout; to update, upload a new Takeout now and then. If you set it up, every song you play is added on its own within minutes and the “now playing” card works. For that you open a free ListenBrainz account and connect your music app to it (step by step below). You can also do it later in Settings → Platforms.',
-      lbAccH: 'ListenBrainz account', lbAccD: 'ListenBrainz is a free site that keeps a log of the songs you play. Your music app reports each song to it, and allwrap reads it from there. No account yet? Open one with the guide below, then enter your username here.',
+      plH: 'Connected platforms', plD: 'Optional. Set it up and new listens are added within minutes, with “now playing”; skip it and you upload a fresh history now and then.',
+      lbAccH: 'ListenBrainz account', lbAccD: 'A free site that logs what you play: your music app reports to it, allwrap reads from it.',
       plHow: 'How to connect', plTakeout: 'Takeout: {n} file(s) uploaded', plNoTakeout: 'History not uploaded yet (step 1)',
       needRestart: 'Restart allwrap to use this (the server is an older version).',
       plLiveLb: 'Live tracking (ListenBrainz)', plLbN: '{n} plays received · restart allwrap for per-device details',
@@ -201,7 +201,7 @@ const Setup = (() => {
         ['🟢 Spotify (all devices)', ['ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Settings › Music services</a> → <b>Spotify</b> → connect and allow.', 'That\'s it: phone, computer or speaker, everything you play on Spotify reaches ListenBrainz on its own.', 'Want your past Spotify listening too? See “How do I get my Spotify history?” in step 4 below.']],
       ],
       spHow: 'How do I get my Spotify history?',
-      spHowS: ['Go to <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a>.', 'Under <b>Download your data</b>, tick <b>Extended streaming history</b> → <b>Request data</b>. Plain “Account data” only covers the last year; the extended one covers your whole history since the account was created.', 'Spotify emails you a confirmation: the request doesn\'t start until you click its link.', 'Spotify says “up to 30 days”; it usually arrives within a few days. The download link expires after about 2 weeks, so grab it soon.', 'Drop the downloaded .zip here as is (the <code>Streaming_History_Audio_*.json</code> files inside are read).'],
+      spHowS: ['Go to <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">spotify.com/account/privacy</a>.', 'Tick <b>Extended streaming history</b> → <b>Request data</b>.', 'Click the link in the confirmation email.', 'A download link arrives within a few days (30 at most): drop the .zip here.'],
       lbHow: 'How to?', lbH1: 'Create a free <b>MetaBrainz account</b> at <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a> and sign in.',
       lbH2: 'Using <b>Spotify</b>? ListenBrainz → <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">Settings › Music services</a> → connect Spotify. Listens arrive automatically.',
       lbH3: '<b>YouTube Music (phone)</b>: install <a href="https://github.com/kawaiiDango/pano-scrobbler" target="_blank" rel="noopener">Pano Scrobbler</a> on Android, choose ListenBrainz and paste your <a href="https://listenbrainz.org/settings/" target="_blank" rel="noopener">user token</a>.',
@@ -221,7 +221,7 @@ const Setup = (() => {
       phPreview: 'Building a preview', phCovers: 'Covers and artist images', phFull: 'YouTube videos and details', jobDone: 'Data is up to date', jobFail: 'Processing stopped',
       s4: 'Access from phone', s4d: 'When on, phones and tablets on the same Wi-Fi can open it too. Settings still only change from this computer.',
       lanOn: 'Open this address on your phone:', lanOff: 'Off: this computer only.', lanBusy: 'Applying…', copyUrl: 'Copy address',
-      needFirst: 'Upload your listening history first (step 1).', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
+      needFirst: 'Upload your listening history first.', waitUpload: 'You can process once the upload finishes.', upDone: 'Uploaded. Press "Process data" when you\'re ready.',
       starting: 'Starting…', noListens: 'Processing finished but no listens were found. Is it the right Takeout? (YouTube and YouTube Music, JSON format)',
       failD: 'Processing failed. Details are in the console.', backSetup: 'Back to settings', keyFirst: 'Couldn\'t verify the key. Fix it or clear the field.',
       upTitle: 'Uploading files', waitT: 'Getting your music ready', waitD: 'Your Takeout is being processed. First results show up here in a few seconds; covers and details follow. Track progress in the card on the left.',
@@ -323,6 +323,55 @@ const Setup = (() => {
     return (st.step || '').replace(/^\[[^\]]*\]\s*/, '').replace(/\.\.\.$|…$/, '');
   };
 
+  // ------------------------------------------------------------ ilk kurulum sihirbazı (soru-cevap)
+  // 1 içe aktarma sorusu → 2 seçilenlere göre rehber + yükleme → 3 canlı takip sorusu (+ListenBrainz) → 4 işle.
+  // Seçimler ve sayfa localStorage'da: Takeout'u bekleyip geri gelen kaldığı yerden devam eder.
+  const PLATS = [['ytm', 'YouTube Music'], ['yt', 'YouTube'], ['sp', 'Spotify'], ['am', 'Apple Music']];
+  const wzQ1 = () => `<section class="wz-q" id="wzQ1"><h3>${tx('wzQ1T')}</h3><p class="sd">${tx('wzQ1D')}</p>
+    <div class="wz-chips">${PLATS.map(([k, name]) => k === 'am'
+      ? `<button type="button" class="wz-chip" disabled>${name}<span class="exp-tag">${tx('soon')}</span></button>`
+      : `<button type="button" class="wz-chip" data-p="${k}" aria-pressed="false">${name}</button>`).join('')}</div></section>`;
+  const wzQ2 = () => `<section class="wz-q" id="wzQ2"><h3>${tx('wzQ2T')}</h3><p class="sd">${tx('wzQ2D')}</p>
+    <div class="wz-chips"><button type="button" class="wz-chip" data-live="yes">${tx('wzYes')}</button><button type="button" class="wz-chip" data-live="no">${tx('wzNo')}</button></div></section>`;
+  let wzShow = null;
+  function wizard(box) {
+    const w = Object.assign({ step: 1, plats: [], live: null }, JSON.parse(localStorage.getItem('wizard') || '{}'));
+    const page = el => el.id === 'wzQ1' || el.matches('.web-priv') || (el.matches('.data-sec') && el.querySelector('#bkUp')) ? 1
+      : el.matches('.imp-sec') ? 2 : el.id === 'wzQ2' || el.matches('.plat-sec') ? 3
+      : el.id === 'wzEnd' || el.id === 'run' || el.matches('.data-sec') ? 4 : 0;
+    [...box.children].forEach(el => { if (!el.matches('.setup-head, #setupRemote, .wz-nav')) el.dataset.wz = page(el); });
+    box.classList.add('wiz');
+    const yt = () => w.plats.includes('ytm') || w.plats.includes('yt'), sp = () => w.plats.includes('sp');
+    function show() {
+      if (w.step === 2 && !w.plats.length) w.step = 3;
+      box.querySelectorAll('[data-wz]').forEach(el => { el.hidden = +el.dataset.wz !== w.step || (el.matches('.plat-sec') && w.live !== 'yes'); });
+      box.querySelector('.setup-head .web-hero, .setup-head > p')?.toggleAttribute('hidden', w.step !== 1);
+      box.querySelector('.imp-yt').hidden = !yt(); box.querySelector('.imp-sp').hidden = !sp();
+      const any = !w.plats.length;
+      box.querySelector('.plat-yt').hidden = !(any || yt()); box.querySelector('.plat-sp').hidden = !(any || sp());
+      box.querySelectorAll('[data-p]').forEach(b => { const on = w.plats.includes(b.dataset.p); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      box.querySelectorAll('[data-live]').forEach(b => b.classList.toggle('on', w.live === b.dataset.live));
+      const files = (st?.files?.length || 0) + uploads.filter(u => u.state !== 'ok').length;
+      box.querySelector('#wzEndD').textContent = files ? tx('wzEndOk') : w.plats.length ? tx('wzEndWait') : tx('wzEndNone');
+      box.querySelector('#wzBack').style.visibility = w.step === 1 ? 'hidden' : '';
+      const nx = box.querySelector('#wzNext');
+      nx.hidden = w.step === 4;
+      nx.textContent = w.step === 1 && !w.plats.length ? tx('wzSkip') : w.step === 3 && !w.live ? tx('wzSkip') : tx('wzNext');
+      nx.classList.toggle('glass', nx.textContent === tx('wzSkip'));
+      box.querySelector('#wzDots').innerHTML = [1, 2, 3, 4].map(i => `<i class="${i === w.step ? 'on' : i < w.step ? 'done' : ''}"></i>`).join('');
+      localStorage.setItem('wizard', JSON.stringify(w));
+    }
+    const go = step => { w.step = step; show(); (box.closest('.sheet') || window).scrollTo(0, 0); };
+    box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+      const k = b.dataset.p; w.plats = w.plats.includes(k) ? w.plats.filter(x => x !== k) : [...w.plats, k]; show();
+    });
+    box.querySelectorAll('[data-live]').forEach(b => b.onclick = () => { w.live = b.dataset.live; show(); if (w.live === 'no') go(4); });
+    box.querySelector('#wzNext').onclick = () => go(w.step === 1 && !w.plats.length ? 3 : w.step + 1);
+    box.querySelector('#wzBack').onclick = () => go(w.step === 3 && !w.plats.length ? 1 : w.step - 1);
+    show();
+    return show;
+  }
+
   // ------------------------------------------------------------ panel
   // açılır rehber: başlık + numaralı adımlar (bilen geçer, bilmeyen açıp okur)
   const guideBlock = (title, steps, open) => `<details class="guide-blk"${open ? ' open' : ''}><summary>${title}</summary>
@@ -337,20 +386,22 @@ const Setup = (() => {
         ${welcome ? '' : `<button class="icon-btn" id="setupClose" aria-label="${t('aClose')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
       </div>
       <div id="setupRemote" class="setup-note" hidden>${tx('remoteOnly')}</div>
-      <section class="setup-step"><div class="sn">${n()}</div><div class="sb">
-        <h3>${tx('t1')}</h3><p class="sd">${tx('t1d')}</p>
+      ${welcome ? wzQ1() : ''}
+      <section class="setup-step imp-sec"><div class="sn">${n()}</div><div class="sb">
+        <h3>${welcome ? tx('wz2T') : tx('t1')}</h3>${welcome ? `<p class="sd">${tx('wz2D')}</p>` : ''}
+        <div class="imp-yt">${welcome ? `<h4 class="up-h">${tx('wzYtH')}</h4>` : ''}<p class="sd">${tx('t1d')}</p>
         <a class="btn sm takeout-btn" href="https://takeout.google.com/settings/takeout/custom/youtube" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>${tx('t1b')}</a>
-        <ol class="guide">${['g1', 'g2', 'g3', 'g4', 'g5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol>
+        <ol class="guide">${['g1', 'g2', 'g3', 'g4', 'g5'].map(k => `<li><span>${tx(k)}</span></li>`).join('')}</ol></div>
+        <div class="imp-sp">${welcome ? `<h4 class="up-h">Spotify</h4><ol class="guide">${tx('spHowS').map(x => `<li><span>${x}</span></li>`).join('')}</ol>` : guideBlock(tx('t1sp'), tx('spHowS'))}</div>
         <p class="setup-wait">${tx('t1wait')}</p>
-        ${guideBlock(tx('t1sp'), tx('spHowS'))}
         <h4 class="up-h">${tx('t1up')}</h4><p class="sd">${tx('s1d')}</p>
         <label class="drop" id="drop"><input type="file" id="fileIn" multiple accept=".zip,.json,.csv" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           <b id="dropT">${tx('drop')}</b><span>${tx('browse')} · .zip .json .csv</span></label>
         <div class="files" id="files"></div>
-        ${welcome ? `<p class="sd start-hint">${tx('startHint')}</p>` : ''}
       </div></section>
+      ${welcome ? `<section class="wz-end" id="wzEnd"><h3>${tx('wzEndT')}</h3><p class="sd" id="wzEndD"></p></section>` : ''}
       <section class="setup-run" id="run">
         <div class="run-top"><button class="btn" id="runBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4v16l13-8z"/></svg><span></span></button>
           <div class="run-st"><b id="runStep"></b><small id="runSub"></small></div></div>
@@ -367,7 +418,8 @@ const Setup = (() => {
           <button class="btn sm glass" type="button" id="fixOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${Fixes.tx('edit')}</button></div>
       </div></section>` : ''}
       ${WEB && !welcome ? `<section class="setup-step web-acc-sec"><div class="sn">${n()}</div><div class="sb"><h3>${WebApi.tx('gH')}</h3><div id="webAcc">${WebApi.accountHtml()}</div></div></section>` : ''}
-      <section class="setup-step"><div class="sn">${n()}</div><div class="sb">
+      ${welcome ? wzQ2() : ''}
+      <section class="setup-step plat-sec"><div class="sn">${n()}</div><div class="sb">
         <h3>${tx('plH')} <span class="exp-tag">${tx('optional')}</span></h3><p class="sd">${tx('plD')}</p>
         <div class="plat lb-acc"><div class="plat-h"><b>🎧 ${tx('lbAccH')}</b><span class="plat-st" id="lbSt"></span></div>
           <p class="sd">${tx('lbAccD')}</p>
@@ -375,11 +427,11 @@ const Setup = (() => {
             <button class="btn sm" type="submit">${tx('save')}</button></form>
           <div class="fmsg" id="lbMsg"></div>
           ${guideBlock(tx('lbAcc'), [...tx('lbAccS'), tx('lbH5')])}</div>
-        <div class="plat"><div class="plat-h"><b>▶️ YouTube Music</b></div><div class="plat-rows" id="plYT"></div>
+        <div class="plat plat-yt"><div class="plat-h"><b>▶️ YouTube Music</b></div><div class="plat-rows" id="plYT"></div>
           <details class="guide-blk plat-how"><summary>${tx('plHow')}</summary><div class="plat-in">
             ${[0, 1, 2].map(i => guideBlock(tx('lbPlat')[i][0], tx('lbPlat')[i][1])).join('')}
             ${guideBlock(tx('lbPlat')[3][0], [tx('lbPlat')[3][1][1]])}</div></details></div>
-        <div class="plat"><div class="plat-h"><b>🟢 Spotify</b></div><div class="plat-rows" id="plSP"></div>
+        <div class="plat plat-sp"><div class="plat-h"><b>🟢 Spotify</b></div><div class="plat-rows" id="plSP"></div>
           <details class="guide-blk plat-how"><summary>${tx('plHow')}</summary><div class="plat-in">
             ${guideBlock(tx('spLiveT'), tx('lbPlat')[4][1].slice(0, 2))}
             ${guideBlock(tx('spHistT'), tx('spHowS'))}</div></details></div>
@@ -398,21 +450,22 @@ const Setup = (() => {
       </details>
       <section class="data-sec"><h3>${tx('themeH')}</h3><p class="sd">${tx(welcome ? 'themeDW' : 'themeD')}</p>
         <div class="theme-pick">${UI.THEMES.map(k => `<button type="button" class="${UI.themeName() === k ? 'on' : ''}" onclick="UI.setTheme('${k}'); this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === this))"><i data-th="${k}"></i>${tx('th_' + k)}</button>`).join('')}</div>
-        <h3 class="exp-h">${tx('styleH')} <span class="exp-tag">${tx('experimental')}</span></h3><p class="sd">${tx('styleD')}</p>
+        ${welcome ? '' : `        <h3 class="exp-h">${tx('styleH')} <span class="exp-tag">${tx('experimental')}</span></h3><p class="sd">${tx('styleD')}</p>
         <div class="theme-pick style-pick">${UI.STYLES.map(k => `<button type="button" class="${UI.styleName() === k ? 'on' : ''}" onclick="UI.setStyle('${k}'); this.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === this))"><i data-st="${k}"></i>${tx('st_' + k)}</button>`).join('')}</div>
         <h3 class="exp-h">${tx('bgH')}</h3><p class="sd">${tx('bgD')}</p>
         <div class="data-btns"><label class="btn sm glass"><input type="file" accept="image/*" hidden onchange="this.files[0] && UI.bgFromFile(this.files[0]).catch(() => UI.toast(Setup.tx('bgErr')))">${tx('bgPick')}</label>
-          <button class="btn sm glass" type="button" onclick="UI.setBg(null)">${tx('bgClear')}</button></div></section>
-      <section class="data-sec"><h3>${tx('dataH')}</h3><p class="sd">${tx(welcome ? 'dataDW' : 'dataD')}</p>
+          <button class="btn sm glass" type="button" onclick="UI.setBg(null)">${tx('bgClear')}</button></div>`}</section>
+      ${welcome ? `<section class="data-sec wz-bk"><p class="sd">${tx('wzBk')} <label class="linkbtn"><input type="file" id="bkUp" accept=".zip" hidden>${tx('bkUp')}</label></p><div class="fmsg" id="bkMsg"></div></section>` : `      <section class="data-sec"><h3>${tx('dataH')}</h3><p class="sd">${tx(welcome ? 'dataDW' : 'dataD')}</p>
         ${welcome ? '' : `<label class="chk"><input type="checkbox" id="bkInputs"> ${tx('bkInputs')}</label>
         <label class="chk"><input type="checkbox" id="bkSettings"> ${tx('bkSettings')}</label>`}
         <div class="data-btns">${welcome ? '' : `<button class="btn sm" type="button" id="bkDl">${tx('bkDl')}</button>`}
           <label class="btn sm glass" id="bkUpL"><input type="file" id="bkUp" accept=".zip" hidden>${tx('bkUp')}</label></div>
         <div class="fmsg" id="bkMsg"></div>
-      </section>
+      </section>`}
       ${welcome && WEB ? WebApi.privacy() : ''}
       ${welcome ? '' : `<section class="danger"><h3>${tx('dangerH')}</h3><div class="lan-row"><p class="sd">${tx('resetD')}</p>
-        <button class="btn sm danger-btn" type="button" id="resetBtn">${tx('resetB')}</button></div></section>`}`;
+        <button class="btn sm danger-btn" type="button" id="resetBtn">${tx('resetB')}</button></div></section>`}
+      ${welcome ? `<nav class="wz-nav"><button class="btn sm glass" type="button" id="wzBack">${tx('wzBack')}</button><span class="wz-dots" id="wzDots"></span><button class="btn" type="button" id="wzNext">${tx('wzNext')}</button></nav>` : ''}`;
   }
 
   // Ayarlar (hoş geldin ekranı değil): önce kategori menüsü, tıklanınca yalnız o bölüm. Bölümler DOM'da kalır
@@ -451,7 +504,7 @@ const Setup = (() => {
   function mount(box, welcome) {
     box.innerHTML = shell(welcome);
     mounted = box;
-    if (!welcome) tabsOf(box); else { box.classList.remove('tabbed'); }
+    if (!welcome) { tabsOf(box); wzShow = null; } else { box.classList.remove('tabbed'); wzShow = wizard(box); }
     const drop = box.querySelector('#drop'), fileIn = box.querySelector('#fileIn');
     fileIn.onchange = () => { addFiles(fileIn.files); fileIn.value = ''; };
     let depth = 0;
@@ -567,6 +620,7 @@ const Setup = (() => {
   let filledLb = false;
   function render() {
     const b = mounted; if (!b || !st) return;
+    wzShow?.();
     b.querySelector('#setupRemote').hidden = st.local;
     // uzaktan (telefon): sunucuyu değiştiren her şey kilitli; Görünüm bu tarayıcıda saklandığı için açık kalır
     b.querySelectorAll('input, button:not(#setupClose), .drop').forEach(el => el.classList.toggle('locked', !st.local && !el.closest('[data-tab=look], .set-menu, .set-back, .setup-head')));

@@ -518,7 +518,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       }
       EDrive.signOut();
       await reset(true);
-      for (const k of ['state', 'sugSkip', 'miniCards']) localStorage.removeItem(k);
+      for (const k of ['state', 'sugSkip', 'miniCards', 'wizard']) localStorage.removeItem(k);
       location.hash = ''; location.reload();
     };
   }
