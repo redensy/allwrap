@@ -76,6 +76,16 @@ const Setup = (() => {
   const L = {
     tr: {
       welcome: 'Hoş geldin', welcomeD: 'Dinleme geçmişini yükle, gerisini allwrap halletsin. Her şey bu bilgisayarda kalır.',
+      dataDW: 'Daha önce aldığın bir allwrap yedeğin varsa buradan yükle: veriler yeniden işlenmeden hemen geri gelir.',
+      dataH: 'Verilerin', dataD: 'İşlenmiş verinin yedeğini al ya da eski bir yedeğe dön. Geri yükleme yeniden işleme beklemeden hemen uygulanır; önce mevcut hâl otomatik olarak <code>yedekler/</code> klasörüne kaydedilir.',
+      bkInputs: 'Takeout dosyalarını da ekle (büyük olabilir)', bkSettings: 'Ayarları da ekle (API anahtarı, ListenBrainz adı, düzeltmeler)',
+      bkDl: 'Yedek indir', bkUp: 'Yedekten geri yükle', bkMaking: 'Yedek hazırlanıyor…', bkDone: 'Yedek indirildi', bkRestoring: 'Yedek yükleniyor…',
+      bkRestored: 'Yedek geri yüklendi, uygulama yenileniyor…', bkSaved: 'Önceki hâl kaydedildi: yedekler/{f}',
+      dangerH: 'Tehlikeli bölge', resetD: 'Uygulamayı ilk kurulduğu hâle döndürür: işlenmiş veri, önbellekler ve yüklenen Takeout dosyaları silinir.',
+      resetB: 'Kullanıcı verilerini sil', resetT: 'Tüm verilerin silinsin mi?',
+      resetW: 'İşlenmiş veri, önbellekler (kapaklar, eşleştirmeler) ve yüklenen Takeout dosyaları silinecek. Tekrar kullanmak için Takeout\'u yeniden yükleyip işlemen gerekir. Silmeden önce otomatik yedek alınır (<code>yedekler/</code>).',
+      resetS: 'Ayarları ve tercihleri de sil (API anahtarı, ListenBrainz adı, düzeltmeler)', resetType: 'Onaylamak için <b>SİL</b> yaz', resetGo: 'Kalıcı olarak sil', cancel: 'Vazgeç',
+      resetDone: 'Veriler silindi',
       settings: 'Ayarlar ve veri', s1: 'Takeout dosyalarını yükle', s1d: 'Google\'ın e-postasındaki linkten indirdiğin .zip dosyalarını olduğu gibi buraya bırak. Spotify geçmişi (.json) de olur.',
       t1: 'Takeout\'unu iste', t1d: 'Dinleme geçmişin Google Takeout\'tan gelir. Düğme, YouTube seçili hâlde Takeout\'u yeni sekmede açar.', t1b: 'Google Takeout\'u aç',
       g1: '<b>Tüm YouTube verileri dahil</b>\'e tıkla; sadece <b>geçmiş</b>, <b>müzik</b> ve <b>oynatma listeleri</b> kalsın (videolar gereksiz ve çok büyük).',
@@ -115,6 +125,16 @@ const Setup = (() => {
     },
     en: {
       welcome: 'Welcome', welcomeD: 'Upload your listening history and allwrap does the rest. Everything stays on this computer.',
+      dataDW: 'Have an allwrap backup? Restore it here: your data comes back instantly, no reprocessing.',
+      dataH: 'Your data', dataD: 'Back up your processed data or go back to an older backup. Restoring applies instantly without reprocessing; the current state is saved to <code>yedekler/</code> first.',
+      bkInputs: 'Include Takeout files (can be large)', bkSettings: 'Include settings (API key, ListenBrainz name, fixes)',
+      bkDl: 'Download backup', bkUp: 'Restore from backup', bkMaking: 'Preparing backup…', bkDone: 'Backup downloaded', bkRestoring: 'Uploading backup…',
+      bkRestored: 'Backup restored, reloading…', bkSaved: 'Previous state saved: yedekler/{f}',
+      dangerH: 'Danger zone', resetD: 'Returns the app to a fresh install: processed data, caches and uploaded Takeout files are deleted.',
+      resetB: 'Delete user data', resetT: 'Delete all your data?',
+      resetW: 'Processed data, caches (covers, matches) and uploaded Takeout files will be deleted. To use the app again you need to upload and process your Takeout again. A backup is saved automatically first (<code>yedekler/</code>).',
+      resetS: 'Also delete settings and preferences (API key, ListenBrainz name, fixes)', resetType: 'Type <b>SİL</b> to confirm', resetGo: 'Delete permanently', cancel: 'Cancel',
+      resetDone: 'Data deleted',
       settings: 'Settings & data', s1: 'Upload your Takeout', s1d: 'Drop the .zip files from Google\'s email link here as they are. Spotify history (.json) works too.',
       t1: 'Request your Takeout', t1d: 'Your listening history comes from Google Takeout. The button opens Takeout in a new tab with YouTube already selected.', t1b: 'Open Google Takeout',
       g1: 'Click <b>All YouTube data included</b>; keep only <b>history</b>, <b>music</b> and <b>playlists</b> (videos are huge and not needed).',
@@ -300,7 +320,16 @@ const Setup = (() => {
         <form class="field" id="keyForm" autocomplete="off"><input id="keyIn" type="password" spellcheck="false" placeholder="${tx('keyPh')}">
           <button class="btn sm" type="submit">${tx('save')}</button><button class="btn sm glass" type="button" id="keyRm" hidden>${tx('remove')}</button></form>
         <div class="fmsg" id="keyMsg"></div></div>
-      </details>`;
+      </details>
+      <section class="data-sec"><h3>${tx('dataH')}</h3><p class="sd">${tx(welcome ? 'dataDW' : 'dataD')}</p>
+        ${welcome ? '' : `<label class="chk"><input type="checkbox" id="bkInputs"> ${tx('bkInputs')}</label>
+        <label class="chk"><input type="checkbox" id="bkSettings"> ${tx('bkSettings')}</label>`}
+        <div class="data-btns">${welcome ? '' : `<button class="btn sm" type="button" id="bkDl">${tx('bkDl')}</button>`}
+          <label class="btn sm glass" id="bkUpL"><input type="file" id="bkUp" accept=".zip" hidden>${tx('bkUp')}</label></div>
+        <div class="fmsg" id="bkMsg"></div>
+      </section>
+      ${welcome ? '' : `<section class="danger"><h3>${tx('dangerH')}</h3><div class="lan-row"><p class="sd">${tx('resetD')}</p>
+        <button class="btn sm danger-btn" type="button" id="resetBtn">${tx('resetB')}</button></div></section>`}`;
   }
 
   let mounted = null;
@@ -325,8 +354,69 @@ const Setup = (() => {
     const ib = box.querySelector('#installBtn');
     if (ib) ib.onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; box.querySelector('#installRow')?.remove(); };
     const fo = box.querySelector('#fixOpen'); if (fo) fo.onclick = () => { close(); Fixes.open(); };
+    if (box.querySelector('#bkUp')) dataUi(box);
     filledLb = false;
     render();
+  }
+
+  // ------------------------------------------------------------ yedek / geri yükle / sil
+  function dataUi(box) {
+    const msg = (cls, text) => { const m = box.querySelector('#bkMsg'); m.className = 'fmsg ' + cls; m.innerHTML = text; };
+    const dl = box.querySelector('#bkDl');
+    if (dl) dl.onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true; msg('', tx('bkMaking'));
+      try {
+        const r = await fetch('api/backup', { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inputs: box.querySelector('#bkInputs').checked, settings: box.querySelector('#bkSettings').checked }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+        const blob = await r.blob(), a = document.createElement('a');
+        const d = new Date(), pad = n => String(n).padStart(2, '0');
+        a.href = URL.createObjectURL(blob);
+        a.download = `allwrap-yedek-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.zip`;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        msg('ok', tx('bkDone') + ` · ${mb(blob.size)}`);
+      } catch (err) { msg('err', esc(err.message)); } finally { btn.disabled = false; }
+    };
+    box.querySelector('#bkUp').onchange = async e => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      msg('', tx('bkRestoring'));
+      try {
+        const r = await fetch('api/restore', { method: 'POST', headers: { ...H, 'Content-Type': 'application/zip' }, body: f });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || r.status);
+        msg('ok', tx('bkRestored') + '<br>' + tx('bkSaved', { f: esc(j.saved) }));
+        setTimeout(() => { sessionStorage.removeItem('scrollY'); location.reload(); }, 1600);
+      } catch (err) { msg('err', esc(err.message)); }
+    };
+    const rb = box.querySelector('#resetBtn'); if (rb) rb.onclick = () => confirmReset();
+  }
+  function confirmReset() {
+    const w = document.createElement('div');
+    w.className = 'sheet reset-sheet'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.innerHTML = `<div class="sheet-box reset-box"><h3>⚠️ ${tx('resetT')}</h3><p class="sd">${tx('resetW')}</p>
+      <label class="chk"><input type="checkbox" id="rsSet"> ${tx('resetS')}</label>
+      <label class="rs-type"><span>${tx('resetType')}</span><input id="rsIn" type="text" autocomplete="off" spellcheck="false"></label>
+      <div class="fmsg" id="rsMsg"></div>
+      <div class="data-btns"><button class="btn sm glass" type="button" id="rsNo">${tx('cancel')}</button>
+        <button class="btn sm danger-btn" type="button" id="rsGo" disabled>${tx('resetGo')}</button></div></div>`;
+    document.body.append(w);
+    const inp = w.querySelector('#rsIn'), go = w.querySelector('#rsGo');
+    const shut = () => { w.remove(); document.removeEventListener('keydown', esc_); };
+    const esc_ = e => { if (e.key === 'Escape') shut(); };
+    document.addEventListener('keydown', esc_);
+    inp.oninput = () => { go.disabled = inp.value.trim().toLocaleUpperCase('tr') !== 'SİL'; };
+    w.querySelector('#rsNo').onclick = shut;
+    w.onclick = e => { if (e.target === w) shut(); };
+    go.onclick = async () => {
+      go.disabled = true;
+      try {
+        await post('api/reset', { confirm: 'SİL', settings: w.querySelector('#rsSet').checked });
+        UI.toast(tx('resetDone'));
+        setTimeout(() => { sessionStorage.removeItem('scrollY'); location.reload(); }, 800);
+      } catch (err) { const m = w.querySelector('#rsMsg'); m.className = 'fmsg err'; m.textContent = err.message; go.disabled = false; }
+    };
+    setTimeout(() => inp.focus(), 50);
   }
 
   let filledLb = false;

@@ -9,7 +9,7 @@ import shutil
 import sys
 from pathlib import Path
 
-USER_FILES = ("data", "cache", "rapor", ".env", "duzeltmeler.txt")
+USER_FILES = ("data", "cache", "rapor", "yedekler", ".env", "duzeltmeler.txt")
 
 
 def documents_dir():

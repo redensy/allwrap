@@ -1077,3 +1077,24 @@ body.idle .wait-art i, body.idle .skel i, body.idle .skel b, body.idle .sk-row s
 /* hikâye: dinleyici profili rastgele bilgi */
 .s-fact { margin-top: 14px; align-self: center; max-width: 92%; text-align: center; padding: 10px 16px; border-radius: 16px; background: rgba(255,255,255,.1);
   font-size: clamp(13px, 2.1cqh, 17px); line-height: 1.4; color: rgba(255,255,255,.92); }
+/* Ayarlar → Verilerin / Tehlikeli bölge (setup.js dataUi) */
+.data-sec, .danger { margin-top: 22px; padding: 18px 20px; border-radius: var(--r-sm, 14px); border: 1px solid var(--line); background: var(--glass); }
+.data-sec h3, .danger h3 { margin: 0 0 6px; font-size: 15px; }
+.data-sec .sd code, .reset-box code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,.08); }
+.chk { display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; font-size: 13.5px; color: var(--tx-2); cursor: pointer; line-height: 1.4; }
+.chk input { margin-top: 2px; accent-color: var(--accent); flex: none; }
+.data-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.data-btns label.btn { cursor: pointer; }
+.danger { border-color: rgba(255, 90, 95, .35); background: rgba(255, 90, 95, .05); }
+.danger h3 { color: #ff7a7e; }
+.danger .lan-row { gap: 16px; }
+.danger-btn { background: #e5484d; color: #fff; }
+.danger-btn:hover:not(:disabled) { background: #f2555a; }
+.danger-btn:disabled { opacity: .45; cursor: not-allowed; }
+.reset-sheet { z-index: 120; align-items: center; justify-content: center; }
+.reset-box { max-width: 460px; width: calc(100% - 32px); margin: 0 auto; padding: 22px; border-radius: 20px; }
+.reset-box h3 { margin: 0 0 8px; }
+.rs-type { display: grid; gap: 6px; margin-top: 14px; font-size: 13.5px; color: var(--tx-2); }
+.rs-type input { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 90, 95, .4); background: rgba(0,0,0,.25); color: var(--tx); font: 600 15px var(--font); letter-spacing: .08em; }
+.reset-box .data-btns { justify-content: flex-end; }
+.reset-box { display: block !important; grid-template-columns: none; }

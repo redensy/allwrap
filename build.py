@@ -47,6 +47,7 @@ import socketserver
 import sys
 import webbrowser
 from functools import partial
+from pathlib import Path
 
 from core import enrich
 from core.model import Builder
@@ -614,12 +615,199 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except ValueError as e:
                 return self._json({"error": str(e)}, 400)
             return self._json({"ok": True, "rules": Overrides.read()})
+        if path in ("/api/backup", "/api/restore", "/api/reset"):
+            if Job.running():
+                return self._json({"error": "Veriler işlenirken yapılamaz; işleme bitince tekrar dene."}, 409)
+            if path == "/api/backup":
+                body = self._read_json() or {}
+                tmp = Backup.make(inputs=bool(body.get("inputs")), settings=bool(body.get("settings")), images=bool(body.get("images")))
+                try:
+                    n = tmp.stat().st_size
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/zip")
+                    self.send_header("Content-Length", str(n))
+                    self.end_headers()
+                    with open(tmp, "rb") as f:
+                        shutil.copyfileobj(f, self.wfile, 1 << 20)
+                finally:
+                    tmp.unlink(missing_ok=True)
+                return
+            if path == "/api/reset":
+                body = self._read_json() or {}
+                if body.get("confirm") != "SİL":
+                    return self._json({"error": "Onay eksik"}, 400)
+                saved = Backup.reset(settings=bool(body.get("settings")))
+                Handler._now.update(t=0, body=b"{}")
+                return self._json({"ok": True, "saved": saved})
+            # /api/restore: gövde = yedek zip
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= 4 * 1024 ** 3:
+                return self._json({"error": "Geçersiz dosya"}, 400)
+            fd, tmpname = tempfile.mkstemp(suffix=".zip")
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    left = n
+                    while left:
+                        chunk = self.rfile.read(min(left, 1 << 20))
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        left -= len(chunk)
+                if left:
+                    return self._json({"error": "Yükleme yarıda kaldı"}, 400)
+                try:
+                    saved = Backup.restore(Path(tmpname))
+                except ValueError as e:
+                    return self._json({"error": str(e)}, 400)
+            finally:
+                os.unlink(tmpname)
+            Handler._now.update(t=0)
+            return self._json({"ok": True, "saved": saved})
         if path == "/api/build":
             if not has_inputs():
                 return self._json({"error": "Önce bir Takeout dosyası ekle."}, 400)
             Job.start()
             return self._json({"ok": True})
         return self._json({"error": "Bilinmeyen istek"}, 404)
+
+
+class Backup:
+    """Kullanıcı verisini yedekle / geri yükle / sıfırla (Ayarlar → Veriler).
+    Zip içi düzen: out/ (data.js, data-ver.json), cache/, data/ (girdiler), settings/ (.env, duzeltmeler.txt), allwrap-backup.json.
+    Geri yükleme ve silme öncesi mevcut hâl otomatik olarak yedekler/ klasörüne yazılır (geri alınabilsin)."""
+    KEEP = 5  # yedekler/ içinde tutulacak otomatik yedek sayısı
+
+    @staticmethod
+    def _parts(inputs, settings, images):
+        from core.util import DATA_DIR
+        out = []  # (diskteki yol, zip içi ad)
+        for name in ("data.js", "data-ver.json"):
+            if (OUT_DIR / name).is_file():
+                out.append((OUT_DIR / name, f"out/{name}"))
+        if CACHE_DIR.is_dir():
+            for f in CACHE_DIR.rglob("*"):
+                rel = f.relative_to(CACHE_DIR).as_posix()
+                if f.is_file() and (images or not rel.startswith("img/")):
+                    out.append((f, f"cache/{rel}"))
+        if inputs and DATA_DIR.is_dir():
+            for f in DATA_DIR.rglob("*"):
+                if f.is_file() and not f.name.endswith(".part"):
+                    out.append((f, f"data/{f.relative_to(DATA_DIR).as_posix()}"))
+        if settings:
+            for name in (".env", "duzeltmeler.txt"):
+                if (ROOT / name).is_file():
+                    out.append((ROOT / name, f"settings/{name}"))
+        return out
+
+    @staticmethod
+    def make(inputs=False, settings=False, images=False, dest=None):
+        import json
+        import time
+        import zipfile
+        if dest is None:
+            fd, name = tempfile.mkstemp(suffix=".zip")
+            os.close(fd)
+            dest = Path(name)
+        meta = {"app": "allwrap", "v": 1, "t": int(time.time()), "inputs": inputs, "settings": settings, "images": images}
+        # Takeout zip'leri zaten sıkıştırılmış: tekrar sıkıştırma (hızlı)
+        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED, compresslevel=5) as z:
+            z.writestr("allwrap-backup.json", json.dumps(meta))
+            for f, arc in Backup._parts(inputs, settings, images):
+                z.write(f, arc, compress_type=zipfile.ZIP_STORED if f.suffix.lower() in (".zip", ".jpg", ".png", ".webp") else None)
+        return dest
+
+    @staticmethod
+    def autosave(reason):
+        """Değiştirmeden önce mevcut hâlin tam yedeği (girdiler + ayarlar, görseller hariç) → yedekler/."""
+        import time
+        d = ROOT / "yedekler"
+        d.mkdir(exist_ok=True)
+        dest = d / f"allwrap-{reason}-{time.strftime('%Y%m%d-%H%M%S')}.zip"
+        Backup.make(inputs=True, settings=True, dest=dest)
+        olds = sorted(d.glob("allwrap-*.zip"))
+        for o in olds[:-Backup.KEEP]:
+            o.unlink(missing_ok=True)
+        log(f"  ⛁ Önceki hâl yedeklendi: yedekler/{dest.name}")
+        return dest.name
+
+    @staticmethod
+    def _clear(path):
+        if path.is_dir():
+            shutil.rmtree(path, ignore_errors=True)
+        path.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def _reload_settings():
+        for k in ("LB_USER", "YT_API_KEY", "ALLWRAP_LAN"):
+            os.environ.pop(k, None)
+        load_env()
+
+    @staticmethod
+    def reset(settings=False):
+        from core.util import DATA_DIR
+        saved = Backup.autosave("silmeden-once")
+        Backup._clear(DATA_DIR)
+        Backup._clear(CACHE_DIR)
+        for name in ("data.js", "data-ver.json"):
+            (OUT_DIR / name).unlink(missing_ok=True)
+        if settings:
+            for name in (".env", "duzeltmeler.txt"):
+                (ROOT / name).unlink(missing_ok=True)
+            Backup._reload_settings()
+        log("  ✖ Kullanıcı verileri silindi" + (" (ayarlar dahil)" if settings else " (ayarlar korundu)"))
+        return saved
+
+    @staticmethod
+    def restore(zpath):
+        import json
+        import zipfile
+        from core.util import DATA_DIR
+        try:
+            z = zipfile.ZipFile(zpath)
+        except zipfile.BadZipFile:
+            raise ValueError("Bu bir zip dosyası değil")
+        with z:
+            names = z.namelist()
+            if "allwrap-backup.json" not in names:
+                raise ValueError("Bu bir allwrap yedeği değil")
+            meta = json.loads(z.read("allwrap-backup.json"))
+            roots = {"out": OUT_DIR, "cache": CACHE_DIR, "data": DATA_DIR, "settings": ROOT}
+            plan = []
+            for n in names:
+                if n.endswith("/") or n == "allwrap-backup.json":
+                    continue
+                top, _, rest = n.partition("/")
+                if top not in roots or not rest or ".." in Path(rest).parts or Path(rest).is_absolute():
+                    raise ValueError(f"Yedekte beklenmeyen dosya: {n}")
+                if top in ("out", "settings") and "/" in rest:
+                    raise ValueError(f"Yedekte beklenmeyen dosya: {n}")
+                plan.append((n, top, rest))
+            if not any(top == "out" for _, top, _ in plan):
+                raise ValueError("Yedekte işlenmiş veri yok")
+            saved = Backup.autosave("geri-yuklemeden-once")
+            # yedekte olan klasörler tamamen yedektekiyle değişir (cache/img yedekte yoksa korunur)
+            Backup._clear(DATA_DIR) if meta.get("inputs") else None
+            if CACHE_DIR.is_dir():
+                for f in CACHE_DIR.iterdir():
+                    if f.is_file() or (f.name != "img" or meta.get("images")):
+                        shutil.rmtree(f, ignore_errors=True) if f.is_dir() else f.unlink(missing_ok=True)
+            for n, top, rest in plan:
+                if top == "out":
+                    continue  # en son: uygulama yeni veriyi ancak her şey yerindeyken görsün
+                dst = roots[top] / rest
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(n) as src, open(dst, "wb") as out:
+                    shutil.copyfileobj(src, out, 1 << 20)
+            for n, top, rest in plan:
+                if top == "out":
+                    tmp = OUT_DIR / (rest + ".tmp")
+                    with z.open(n) as src, open(tmp, "wb") as out:
+                        shutil.copyfileobj(src, out, 1 << 20)
+                    os.replace(tmp, OUT_DIR / rest)
+            if meta.get("settings"):
+                Backup._reload_settings()
+        log(f"  ⛁ Yedek geri yüklendi ({'girdiler dahil' if meta.get('inputs') else 'girdiler hariç'})")
+        return saved
 
 
 def auto_refresh(minutes):
