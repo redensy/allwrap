@@ -90,7 +90,10 @@ const App = (() => {
         show(x);
       } finally { busy = false; }
     }
+    let shown = null;
+    document.addEventListener('allwrap:lang', () => { if (shown && !box.hidden) show(shown); });
     function show(x) {
+      shown = x;
       const img = UI.px(/googleusercontent/.test(x.img) ? x.img + '=w120-h120-l90-rj' : x.img);
       box.innerHTML = `<div class="sug-h"><span>✨ ${t('sugT')}</span><button class="mini-t" type="button" aria-label="${t('collapse')}" title="${t('collapse')}"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button></div>
         <div class="sug-b"><span class="sug-cv">${img ? `<img src="${UI.esc(img)}" alt="" onerror="UI.imgErr(this)">` : ''}</span>
@@ -124,7 +127,10 @@ const App = (() => {
       for (const a of n.artist.split(/,|&| ve | feat\.? | ft\.? | x /i)) { const k = norm(a) + '|' + norm(n.track); if (byKey.has(k)) return byKey.get(k); }
       return -1;
     };
+    let lastN = null;
+    document.addEventListener('allwrap:lang', () => { if (lastN) { last = ''; render(lastN); } });  // dil değişti: yazıları yenile
     const render = n => {
+      lastN = n;
       const key = n.track ? n.artist + '|' + n.track : '';
       if (key === last) return; last = key;
       if (!key) { els.forEach(e => e.hidden = true); return; }
@@ -202,11 +208,16 @@ const App = (() => {
       sbox.classList.toggle('lb-off', lbOff); if (!sheet.hidden) sbox.innerHTML = box.innerHTML;
     };
     sync();
-    new MutationObserver(sync).observe($('#npSide'), { attributes: true, childList: true, subtree: true });
+    if (!liveCard.once) {  // dinleyiciler bir kez kurulur (liveCard dil/veri değişince yeniden çağrılabilir)
+      liveCard.once = true;
+      new MutationObserver(() => liveSync?.()).observe($('#npSide'), { attributes: true, childList: true, subtree: true });
+      document.addEventListener('allwrap:lang', liveCard);
+      document.addEventListener('allwrap:data', liveCard);
+    }
     const openSheet = open => { sheet.hidden = !open; fab.setAttribute('aria-expanded', String(open)); if (open) { sbox.innerHTML = box.innerHTML; sbox.querySelector('a')?.focus(); } };
     fab.onclick = () => openSheet(sheet.hidden);
     sheet.onclick = e => { if (e.target === sheet || e.target.closest('a')) openSheet(false); };
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) openSheet(false); });
+    if (!liveCard.esc) { liveCard.esc = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#liveSheet').hidden) { $('#liveSheet').hidden = true; $('#liveFab').setAttribute('aria-expanded', 'false'); } }); }
   }
 
   function toggleMore(open) {
@@ -364,7 +375,7 @@ const App = (() => {
       set({ period: b.dataset.p });
     };
     $('#sources').onclick = e => { const b = e.target.closest('button'); if (b) set({ mask: +b.dataset.m }); };
-    $('#langBtn').onclick = () => { LANG = LANG === 'tr' ? 'en' : 'tr'; localStorage.setItem('lang', LANG); chrome(); render(); };
+    $('#langBtn').onclick = () => { LANG = LANG === 'tr' ? 'en' : 'tr'; localStorage.setItem('lang', LANG); chrome(); render(); document.dispatchEvent(new Event('allwrap:lang')); };
     $('#storyBtn').onclick = () => Story.open();
     $('#playerClose').onclick = UI.stopPlayer;
     $('#searchBtn').onclick = openPalette;
