@@ -338,8 +338,8 @@
     async addListenbrainz(watch, spotify, events) {
       if (!this.listens || !this.listens.length) return;
       const ends = [];
-      if (watch.length) ends.push(Math.max(...watch.map(w => w.t)) / 1000);
-      if (spotify.length) ends.push(Math.max(...spotify.map(x => x.t)) / 1000);
+      if (watch.length) ends.push(watch.reduce((m, w) => Math.max(m, w.t), -Infinity) / 1000);
+      if (spotify.length) ends.push(spotify.reduce((m, x) => Math.max(m, x.t), -Infinity) / 1000);
       const cutoff = ends.length ? Math.max(...ends) : 0;
       const fresh = this.listens.filter(l => l[0] > cutoff + 60 && l[1] && l[2]).map(l => [...l]);
       for (const l of fresh) {
