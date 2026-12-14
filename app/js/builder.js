@@ -243,7 +243,17 @@ const Builder = (() => {
       if (wide) { const hw = area.w * .4; out.push([heroKey, { x: area.x, y: area.y, w: hw, h: area.h }]); area.x += hw + gap; area.w -= hw + gap; }
       else { const hh = area.h * .36; out.push([heroKey, { x: area.x, y: area.y, w: area.w, h: hh }]); area.y += hh + gap; area.h -= hh + gap; }
     }
-    const ncol = st.tpl === 'stack' ? (wide ? 2 : rest.length > 4 ? 2 : 1) : st.tpl === 'grid' ? (wide ? (rest.length > 2 ? 3 : 2) : rest.length > 2 ? 2 : 1) : (wide ? 2 : rest.length > 3 ? 2 : 1);
+    if (st.tpl === 'grid') {  // eşit kareler, satır satır (Liste'den farkı: hepsi aynı boy)
+      const n = rest.length, nc = Math.min(n, wide ? (n > 4 ? 3 : 2) : n > 3 ? 2 : 1), nr = Math.ceil(n / nc);
+      const gw = (area.w - gap * (nc - 1)) / nc, gh = Math.min((area.h - gap * (nr - 1)) / nr, gw * 1.1);
+      let y = area.y + Math.max(0, (area.h - nr * gh - gap * (nr - 1)) / 2);
+      for (let r = 0; r < nr; r++, y += gh + gap) {
+        const row = rest.slice(r * nc, r * nc + nc), x0 = area.x + (area.w - row.length * gw - gap * (row.length - 1)) / 2;
+        row.forEach((b, k) => out.push([b, { x: x0 + k * (gw + gap), y, w: gw, h: gh }]));
+      }
+      return out;
+    }
+    const ncol = st.tpl === 'stack' ? (wide ? 2 : 1) : (wide ? 2 : rest.length > 3 ? 2 : 1);
     const cols = Array.from({ length: Math.min(ncol, rest.length) || 1 }, () => ({ w: 0, b: [] }));
     rest.forEach(b => { const c = cols.reduce((m, c) => c.w < m.w ? c : m); c.b.push(b); c.w += W8(b); });
     const cw = (area.w - gap * (cols.length - 1)) / cols.length;
