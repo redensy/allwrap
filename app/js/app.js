@@ -73,7 +73,7 @@ const App = (() => {
     const SKIP = 'sugSkip', skipped = new Set(JSON.parse(localStorage.getItem(SKIP) || '[]'));
     const remember = v => { skipped.add(v); localStorage.setItem(SKIP, JSON.stringify([...skipped].slice(-300))); };
     // tohumlar: tüm zamanların ilk 25 şarkısından (YouTube kimliği olanlar), karışık sırada
-    const seeds = S.ctx('all', 7).top('track', 'plays', 25).map(x => x.id).filter(id => /^[\w-]{11}$/.test(S.T[id][4] || ''))
+    const seeds = S.ctx('all', 7).top('track', 'sec', 25).map(x => x.id).filter(id => /^[\w-]{11}$/.test(S.T[id][4] || ''))
       .sort(() => Math.random() - .5);
     const allSeeds = [...seeds];
     let queue = [], seed = -1, busy = false;
@@ -260,7 +260,7 @@ const App = (() => {
   const state = {
     period: S && saved.period && (saved.period === 'all' || S.years.includes(+saved.period) || S.isRange(saved.period)) ? saved.period : String(S?.years[0] ?? 'all'),
     // kayıtlı kaynak filtresi artık olmayan bir kaynağı seçiyorsa (ör. Spotify verisi kaldırıldı) hepsine dön
-    mask: (S && (saved.mask & S.srcAvail.reduce((m, s) => m | (1 << s), 0))) || 7, sort: 'plays', route: 'overview', param: null,
+    mask: (S && (saved.mask & S.srcAvail.reduce((m, s) => m | (1 << s), 0))) || 7, sort: 'sec', route: 'overview', param: null,
   };
 
   const ctx = () => S.ctx(state.period, state.mask);
@@ -349,7 +349,7 @@ const App = (() => {
     el.innerHTML = v.html;
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     if (v.ambient !== undefined) UI.ambient(v.ambient);
-    else if (!c.empty) UI.ambient(UI.trackImg(c.top('track', 'plays', 1)[0]?.id, 400).src);
+    else if (!c.empty) UI.ambient(UI.trackImg(c.top('track', 'sec', 1)[0]?.id, 400).src);
     requestAnimationFrame(() => {
       if (tok !== renderToken) return;
       try { v.after && v.after(); } catch (e) { console.error(e); }

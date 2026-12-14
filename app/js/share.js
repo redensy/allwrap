@@ -122,7 +122,7 @@ const Share = (() => {
   async function summary() {
     const c = App.ctx();
     if (c.empty) return;
-    const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5), tot = c.totals(), p = c.persona();
+    const topA = c.top('artist', 'sec', 5), topT = c.top('track', 'sec', 5), tot = c.totals(), p = c.persona();
     const heroSrc = UI.artistImg(topA[0]?.id, 800).src || UI.trackImg(topT[0]?.id, 800).src;
     const { c: cv, x } = await base(heroSrc);
     x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '700 40px Unbounded'; x.textAlign = 'right';

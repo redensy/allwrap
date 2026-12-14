@@ -91,7 +91,7 @@ const Video = (() => {
 
   async function buildScenes(c) {
     const tot = c.totals(), p = c.persona(), r = c.records();
-    const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5);
+    const topA = c.top('artist', 'sec', 5), topT = c.top('track', 'sec', 5);
     const isAll = c.period === 'all';
     const L = s => s.toLocaleUpperCase(LANG);
     const [aImgs, tImgs] = await Promise.all([
@@ -146,7 +146,7 @@ const Video = (() => {
         x.restore();
       });
     } });
-    if (topA.length > 1) scenes.push(listScene(t_('storyTop5A'), topA.map(a => ({ name: S.A[a.id][0], sub: `${UI.num(a.plays)} ${t_('plays')}` })), aImgs, 'circle', PALS[2]));
+    if (topA.length > 1) scenes.push(listScene(t_('storyTop5A'), topA.map(a => ({ name: S.A[a.id][0], sub: `${UI.num(UI.mins(a.sec))} ${t_('minutes')}` })), aImgs, 'circle', PALS[2]));
 
     // gölgeli kapak bir kez hazırlanır (shadowBlur her karede çok pahalı)
     const topCover = document.createElement('canvas'); topCover.width = topCover.height = 1120;
@@ -200,7 +200,7 @@ const Video = (() => {
     if (isAll && S.years.length > 1) {
       const rows = [...S.years].reverse().map(y => {
         const yc = S.ctx(String(y), c.mask); if (yc.empty) return null;
-        const a = yc.top('artist', 'plays', 1)[0]; return { y, min: UI.mins(yc.totals().sec), a: a ? S.A[a.id][0] : '—' };
+        const a = yc.top('artist', 'sec', 1)[0]; return { y, min: UI.mins(yc.totals().sec), a: a ? S.A[a.id][0] : '—' };
       }).filter(Boolean).slice(-7);
       const max = Math.max(...rows.map(r => r.min), 1);
       scenes.push({ d: 4.5, pal: PALS[3], draw(x, t) {

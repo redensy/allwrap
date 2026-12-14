@@ -52,7 +52,7 @@ const Story = (() => {
 
   function build(c) {
     const tot = c.totals(), pv = c.prev(), r = c.records(), p = c.persona(), d = c.discoveries();
-    const topA = c.top('artist', 'plays', 5), topT = c.top('track', 'plays', 5);
+    const topA = c.top('artist', 'sec', 5), topT = c.top('track', 'sec', 5);
     const P = periodLabel(c.period), isAll = c.period === 'all', isRange = S.isRange(c.period);
     // özel aralık: iç kod (2026-01-01_2026-12-08) yerine iki satır okunur tarih
     const rng = isRange ? (() => { const [f, to] = S.periodRange(c.period), o = { day: 'numeric', month: 'short', year: 'numeric' };
@@ -68,7 +68,7 @@ const Story = (() => {
       <div class="lead anim d4" style="margin-top:14px">${t(isAll ? 'storyIntro2All' : isRange ? 'storyIntro2Range' : 'storyIntro2')}</div>` });
 
     let cmp = '';
-    if (pv) { const ch = tot.sec / Math.max(1, pv.totals().sec) - 1; cmp = t(ch >= 0 ? 'vsPrevUp' : 'vsPrevDown', { p: num(Math.abs(ch) * 100) }); }
+    if (pv) { const ch = tot.sec / Math.max(1, pv.totals().sec) - 1; const n = UI.vsPrevN(c.period); cmp = t((ch >= 0 ? 'vsPrevUp' : 'vsPrevDown') + (n ? 'R' : ''), { p: num(Math.abs(ch) * 100), n: num(n) }); }
     out.push({ cls: 'grad2', html: `${blobs('#7c5cff', '#00b3a4')}
       <div class="kick anim d1">${isAll ? t('storyMinutesAll') : t('storyMinutes')}</div>
       <div class="huge anim d2" style="margin:18px 0 6px;--len:${num(minutes).length}"><span class="countup" data-to="${minutes}">0</span></div>
@@ -113,7 +113,7 @@ const Story = (() => {
       out.push({ cls: 'grad3', html: `${blobs('#ff4f7b', '#ffb547')}
         <div class="big anim d1" style="font-size:clamp(30px,6cqh,56px)">${t('storyTop5A')}</div>
         <div class="s-list">${topA.map((x, i) => `<div class="s-item anim d${Math.min(5, i + 1)}"><span class="n">${i + 1}</span>${avatar(x.id, 200)}
-          <div style="min-width:0"><div class="t">${LA(x.id)}</div><div class="s">${num(x.plays)} ${t('plays')}</div></div></div>`).join('')}</div>` });
+          <div style="min-width:0"><div class="t">${LA(x.id)}</div><div class="s">${num(mins(x.sec))} ${t('minutes')}</div></div></div>`).join('')}</div>` });
     }
 
     if (topT[0]) {
@@ -149,7 +149,7 @@ const Story = (() => {
       const rows = S.years.map(y => {
         const yc = S.ctx(String(y), c.mask);
         if (yc.empty) return null;
-        const ta = yc.top('artist', 'plays', 1)[0], tt = yc.top('track', 'plays', 1)[0];
+        const ta = yc.top('artist', 'sec', 1)[0], tt = yc.top('track', 'sec', 1)[0];
         return ta && tt ? { y, ta: ta.id, tt: tt.id, min: mins(yc.totals().sec) } : null;
       }).filter(Boolean).slice(0, 6);
       out.push({ cls: 'grad4', html: `${blobs('#10b981', '#338ced')}
@@ -239,7 +239,7 @@ const Story = (() => {
   // Hikâye açılmadan önce duraklatılmış olarak hazırlanır (prepare) → açılınca hemen çalar.
   // Ses kapatılınca oynatıcı kaldırılmaz, sadece susturulur → açınca kaldığı yerden devam eder.
   const topVid = c => {
-    const top = !c || c.empty ? null : c.top('track', 'plays', 1)[0];
+    const top = !c || c.empty ? null : c.top('track', 'sec', 1)[0];
     return top && /^[\w-]{11}$/.test(S.T[top.id][4] || '') ? S.T[top.id][4] : null;
   };
   let pstate = -1, started = false, fallback = 0;

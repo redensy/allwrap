@@ -170,7 +170,7 @@ const makeS = () => {
         return { plays, sec };
       });
     }
-    top(kind, by = 'plays', limit = 50) {
+    top(kind, by = 'sec', limit = 50) {
       const k = 'top' + kind + by;
       const all = memo(this, k, () => {
         const { plays, sec } = this.agg(kind);
@@ -183,7 +183,7 @@ const makeS = () => {
       return limit ? all.slice(0, limit) : all;
     }
     rankOf(kind, id) {
-      const list = this.top(kind, 'plays', 0);
+      const list = this.top(kind, 'sec', 0);
       const r = list.findIndex(x => x.id === id);
       return r < 0 ? null : r + 1;
     }
@@ -351,7 +351,7 @@ const makeS = () => {
     // sanatçı çeşitliliği: dinlemelerin ne kadarı ilk 10 sanatçıdan
     concentration() {
       return memo(this, 'conc', () => {
-        const top = new Set(this.top('artist', 'plays', 10).map(x => x.id));
+        const top = new Set(this.top('artist', 'sec', 10).map(x => x.id));
         let p = 0;
         for (const i of this.idx) if (tArtists[evT[i]].some(a => top.has(a))) p++;
         return this.idx.length ? p / this.idx.length : 0;
@@ -375,7 +375,7 @@ const makeS = () => {
     movers(kind) {
       const pv = this.prev();
       if (!pv) return null;
-      const cur = this.top(kind, 'plays', 0), prv = pv.top(kind, 'plays', 0);
+      const cur = this.top(kind, 'sec', 0), prv = pv.top(kind, 'sec', 0);
       const prank = new Map(prv.map((x, i) => [x.id, i + 1]));
       return cur.map((x, i) => ({ ...x, rank: i + 1, prev: prank.get(x.id) || null }));
     }
@@ -602,20 +602,20 @@ const makeS = () => {
   function forgotten(limit = 12) {
     const c = ctx('all', 7);
     const cutoff = maxTs - 150 * DAY;
-    return c.top('artist', 'plays', 0).filter(x => lastA[x.id] < cutoff && x.plays >= 20).slice(0, limit)
+    return c.top('artist', 'sec', 0).filter(x => lastA[x.id] < cutoff && x.plays >= 20).slice(0, limit)
       .map(x => ({ ...x, last: lastA[x.id] }));
   }
   function forgottenTracks(limit = 12) {
     const c = ctx('all', 7);
     const cutoff = maxTs - 150 * DAY;
-    return c.top('track', 'plays', 0).filter(x => lastT[x.id] < cutoff && x.plays >= 10).slice(0, limit)
+    return c.top('track', 'sec', 0).filter(x => lastT[x.id] < cutoff && x.plays >= 10).slice(0, limit)
       .map(x => ({ ...x, last: lastT[x.id] }));
   }
   // her yıl ilk 20'de olan sanatçılar
   function loyal(mask) {
     if (years.length < 2) return [];
-    const sets = years.map(y => new Set(ctx(String(y), mask).top('artist', 'plays', 20).map(x => x.id)));
-    const all = ctx('all', mask).top('artist', 'plays', 60);
+    const sets = years.map(y => new Set(ctx(String(y), mask).top('artist', 'sec', 20).map(x => x.id)));
+    const all = ctx('all', mask).top('artist', 'sec', 60);
     return all.filter(x => sets.every(s => s.has(x.id))).map(x => x.id);
   }
 

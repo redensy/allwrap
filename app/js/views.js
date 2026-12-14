@@ -49,7 +49,7 @@ const Views = (() => {
   function overview(c) {
     if (c.empty) return empty();
     const tot = c.totals(), pv = c.prev(), ptot = pv && pv.totals();
-    const topT = c.top('track', 'plays', 15), topA = c.top('artist', 'plays', 12);
+    const topT = c.top('track', 'sec', 15), topA = c.top('artist', 'sec', 12);
     const hero = topT[0];
     if (!hero) return empty();  // dönemde sadece kaldırılmış videolar var
     const disc = c.discoveries();
@@ -97,10 +97,10 @@ const Views = (() => {
   function listPage(kind) {
     return (c, st) => {
       if (c.empty) return empty();
-      const by = st.sort || 'plays';
+      const by = st.sort || 'sec';
       const all = c.top(kind, by, 0);
       const pv = c.prev();
-      const prank = pv ? new Map(pv.top(kind, 'plays', 0).map((x, i) => [x.id, i + 1])) : null;
+      const prank = pv ? new Map(pv.top(kind, by, 0).map((x, i) => [x.id, i + 1])) : null;
       const max = all[0] ? (by === 'sec' ? all[0].sec : all[0].plays) : 1;
       const subFn = x => kind === 'track' ? `${esc(S.A[S.T[x.id][1][0]][0])} · ${num(x.plays)} ${t('plays')}` : playsSub(x);
       const title = { track: t('tracks'), artist: t('artists'), album: t('albums') }[kind];
@@ -346,7 +346,7 @@ const Views = (() => {
     const yearsHtml = S.years.map(y => {
       const yc = S.ctx(String(y), st.mask);
       if (yc.empty) return '';
-      const tot = yc.totals(), ta = yc.top('artist', 'plays', 1)[0], tt = yc.top('track', 'plays', 1)[0];
+      const tot = yc.totals(), ta = yc.top('artist', 'sec', 1)[0], tt = yc.top('track', 'sec', 1)[0];
       if (!ta || !tt) return '';  // o yıl sadece kaldırılmış videolar
       return `<a class="card fact click" href="javascript:App.set({period:'${y}', route:'overview'})">
         ${cover('track', tt.id, 160)}<div class="body"><div class="k">${y}</div><div class="val">${num(mins(tot.sec))} ${t('minShort')}</div>

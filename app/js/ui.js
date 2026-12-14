@@ -240,11 +240,18 @@ const UI = (() => {
       ${media || `<div class="ic">${icon}</div>`}
       <div class="body"><div class="k">${k}</div><div class="val">${val}</div><div class="ctx">${ctx || ''}</div></div></${h ? 'a' : 'div'}>`;
   }
+  /** Karşılaştırma etiketi: tarih aralığında "önceki N güne göre", yılda "önceki yıla göre" */
+  function vsPrevN(period) {
+    if (!S.isRange(period)) return 0;
+    const [f, tt] = S.periodRange(period);
+    return Math.round((tt - f) / 86400);
+  }
+  function vsPrev() { const n = vsPrevN(App.state.period); return n ? t('vsPrevR', { n: num(n) }) : t('vsPrev'); }
   function kpi(label, value, delta, cls = '') {
     let d = '';
     if (delta != null && isFinite(delta)) {
       const up = delta >= 0;
-      d = `<span class="d ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${UI.P(num(Math.abs(delta) * 100))}<span class="vs"> · ${t('vsPrev')}</span></span>`;
+      d = `<span class="d ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${UI.P(num(Math.abs(delta) * 100))}<span class="vs"> · ${UI.vsPrev()}</span></span>`;
     }
     return `<div class="card kpi ${cls}"><span class="l">${label}</span><span class="v">${value}</span>${d}</div>`;
   }
@@ -328,7 +335,7 @@ const UI = (() => {
   }
 
   return { setBg, bgFromFile, P, THEMES, theme, themeName, setTheme, STYLES, styleName, setStyle, px, ICONS, ico, info, logoMark, logoHtml, drawLogo, favLines, $, esc, num, compact, mins, hrs, pct, dur, date, dayDate, monthName, periodLabel, trackImg, albumImg, artistImg,
-    imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, secH, showTip, hideTip, dominant, ambient,
+    imgTag, imgErr, cover, avatar, artistLinks, row, tile, podium, fact, kpi, vsPrev, vsPrevN, secH, showTip, hideTip, dominant, ambient,
     play, stopPlayer, toast, hashColor, initials, boost, ph };
 })();
 

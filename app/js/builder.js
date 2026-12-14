@@ -28,7 +28,7 @@ const Builder = (() => {
   function subject(c) {
     if (st.subj === 'period') return null;
     if (st.sid == null || nameOf(st.subj, st.sid) !== st.sname) {
-      const top = c.top(st.subj, 'plays', 1)[0]; if (!top) return null;
+      const top = c.top(st.subj, 'sec', 1)[0]; if (!top) return null;
       st.sid = top.id; st.sname = nameOf(st.subj, top.id); save();
     }
     return { kind: st.subj, id: st.sid };
@@ -88,7 +88,7 @@ const Builder = (() => {
         const tx = r.x + p + sz + fs * .7;
         x.fillStyle = '#fff'; x.font = `800 ${fs}px Unbounded`; x.fillText(String(i + 1), tx, y + sz / 2 + fs * .35);
         const nx = tx + fs * 1.5, maxW = r.x + r.w - p - nx;
-        const sub = kind === 'track' ? S.T[it.id][1].map(a => S.A[a][0]).join(', ') : `${UI.num(it.plays)} ${t('plays')}`;
+        const sub = kind === 'track' ? S.T[it.id][1].map(a => S.A[a][0]).join(', ') : `${UI.num(UI.mins(it.sec))} ${t('minutes')}`;
         x.font = `700 ${fs}px Inter`; x.fillText(fit(x, name, maxW), nx, y + sz / 2 + (sub && sz > 70 ? -fs * .1 : fs * .35));
         if (sub && sz > 70) { x.fillStyle = white(.6); x.font = `500 ${Math.round(fs * .72)}px Inter`; x.fillText(fit(x, sub, maxW), nx, y + sz / 2 + fs * .85); }
       });
@@ -97,7 +97,7 @@ const Builder = (() => {
     topArtists(x, r, d) { return DRAW.list(x, r, d, 'artist'); },
     async topAlbum(x, r, d) {
       panel(x, r);
-      const al = d.c.top('album', 'plays', 1)[0]; if (!al) return;
+      const al = d.c.top('album', 'sec', 1)[0]; if (!al) return;
       const img = UI.albumImg(al.id, 360), p = Math.min(r.h * .14, r.w * .06), s = Math.min(r.h - p * 2, r.w * .36);
       drawImg(x, await loadImg(img.src), r.x + p, r.y + (r.h - s) / 2, s, { round: s * .1, ytq: img.ytq, name: S.AL[al.id][0] });
       const tx = r.x + p * 2 + s, maxW = r.x + r.w - p - tx, fs = Math.min(r.h * .13, maxW * .11, 30);
@@ -217,7 +217,7 @@ const Builder = (() => {
         x.fillStyle = '#fff'; x.font = `800 ${fs}px Unbounded`; x.fillText(String(i + 1), tx, y + sz / 2 + fs * .35);
         const nx = tx + fs * 1.5, maxW = r.x + r.w - p - nx;
         x.font = `700 ${fs}px Inter`; x.fillText(fit(x, S.T[it.id][0], maxW), nx, y + sz / 2 + (sz > 70 ? -fs * .1 : fs * .35));
-        if (sz > 70) { x.fillStyle = white(.6); x.font = `500 ${Math.round(fs * .72)}px Inter`; x.fillText(`${UI.num(it.plays)} ${t('plays')}`, nx, y + sz / 2 + fs * .85); }
+        if (sz > 70) { x.fillStyle = white(.6); x.font = `500 ${Math.round(fs * .72)}px Inter`; x.fillText(`${UI.num(UI.mins(it.sec))} ${t('minutes')}`, nx, y + sz / 2 + fs * .85); }
       });
     },
     eMonths(x, r, d) {
@@ -262,7 +262,7 @@ const Builder = (() => {
     const [W, H] = RATIOS[st.ratio];
     const sj = subject(c);
     if (sj) return drawEntity(c, sj, W, H);
-    const d = { c, topA: c.top('artist', 'plays', 10), topT: c.top('track', 'plays', 10), tot: c.totals(), p: c.persona() };
+    const d = { c, topA: c.top('artist', 'sec', 10), topT: c.top('track', 'sec', 10), tot: c.totals(), p: c.persona() };
     const heroSrc = UI.artistImg(d.topA[0]?.id, 720).src || UI.trackImg(d.topT[0]?.id, 720).src;
     const { c: cv, x } = await Share.base(heroSrc, W, H);
     x.fillStyle = white(.85); x.font = '700 40px Unbounded'; x.textAlign = 'right';
@@ -347,7 +347,7 @@ const Builder = (() => {
       const q = root.querySelector('#bldQ');
       if (q) {
         const res = root.querySelector('#bldRes');
-        const pool = c.top(sj.kind, 'plays', 0);
+        const pool = c.top(sj.kind, 'sec', 0);
         q.addEventListener('input', () => {
           const s = q.value.trim().toLocaleLowerCase(LANG);
           const hits = s ? pool.filter(it => (nameOf(sj.kind, it.id) + ' ' + subOf(sj.kind, it.id)).toLocaleLowerCase(LANG).includes(s)).slice(0, 8) : [];
