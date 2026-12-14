@@ -335,9 +335,10 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
   const MB = n => (n / 1048576).toLocaleString(lang(), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
+  let pushing = false;  // Drive'a yükleme sürüyor: kenar kartı uyarı değil "kaydediliyor" der
   async function pushDrive(interactive = true, auto = false) {
     if (sample || !yts) return;
-    const st = document.querySelector('#wSaveSt'); if (st) st.textContent = tx('syncing');
+    pushing = true; refreshUi();
     let box = interactive ? busyBox(tx('bLogin'), tx('bLoginD')) : null;
     try {
       await login(interactive, auto);
@@ -349,7 +350,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       if (interactive) UI.toast('☁️ ' + tx('saved'));
       log('  ☁ Google Drive\'a kaydedildi');
     } catch (e) { box?.close(); if (!e.login) UI.toast('⚠️ ' + tx('syncFail') + ': ' + e.message); log('  ! Drive: ' + e.message, 'err'); }
-    refreshUi();
+    pushing = false; refreshUi();
   }
   /** Drive'daki kayıt daha yeniyse onu yükler. quietSame: zaten güncelse bildirim yok (eşitle → hemen ardından kaydeder) */
   async function pullDrive(interactive, quietSame, auto) {
@@ -584,6 +585,13 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   function banner(c, p) {
     if (!sample && !unsaved()) return false;
     const g = EDrive.enabled() && (meta.drive || meta.gWant), uT = tx(g ? 'unsavedG' : 'unsaved'), uD = tx(g ? 'unsavedGD' : 'unsavedD');
+    if (!sample && pushing) {
+      c.hidden = false; c.className = 'live job-card';
+      c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${tx('syncing')}</span></div>`;
+      p.hidden = false; p.classList.remove('web-warn'); p.onclick = null;
+      p.innerHTML = `<span class="jp-spin" aria-hidden="true"></span><span class="jp-t"><b>${tx('syncing')}</b></span>`;
+      return true;
+    }
     c.hidden = false; c.className = 'live job-card web-warn' + (sample ? ' sample' : '');
     c.innerHTML = sample
       ? `<div class="live-h"><span class="jc-dot"></span><span>${tx('sampleOn')}</span></div><button class="jc-btn" type="button" data-w>${tx('sampleOff')}</button>`
