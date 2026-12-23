@@ -2,7 +2,8 @@
    Sunucuya hiçbir şey gitmez: tarayıcı doğrudan Google'la konuşur. Kapsam sadece drive.appdata: uygulama kullanıcının
    diğer Drive dosyalarını göremez, kullanıcı da bu klasörü Drive'da görmez (Ayarlar → Uygulamaları yönet'ten silebilir).
    Dosyalar gzip'li JSON: allwrap-data.json.gz (uygulamanın gösterdiği veri), allwrap-src.json.gz (yeniden işlemek için
-   ayrıştırılmış kaynaklar: yeni Takeout gelince Spotify vb. kaybolmasın). */
+   ayrıştırılmış kaynaklar: yeni Takeout gelince Spotify vb. kaybolmasın),
+   allwrap-rules.json.gz (sanatçı düzeltmeleri: her değişiklikte hemen, cihazlar arası birleştirilerek). */
 (function (root) {
   'use strict';
   const CLIENT_ID = '11869852207-p4dp9dku4l2vog79hddv482j1sn7l9jm.apps.googleusercontent.com';

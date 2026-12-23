@@ -110,7 +110,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
 
   // ------------------------------------------------------------ durum
   // inputs: [{name, size, files:[{path, text}]}] — yüklenen her dosyanın işe yarayan json/csv içeriği
-  let yts = null, inputs = [], settings = { lbUser: '' }, rules = [], meta = {}, sample = false;
+  let yts = null, inputs = [], settings = { lbUser: '' }, rules = [], rulesDel = {}, meta = {}, sample = false;  // rulesDel: silinen kural anahtarı → silinme zamanı
   let lbCache = { user: '', listens: [] };
   const job = { running: false, ok: null, step: '', prog: null, phase: 'full', phases: ['full'], lines: [], started: 0, finished: 0 };
   let dataVer = 0;
@@ -123,9 +123,10 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   async function boot() {
     EDrive.preload();
     try {
-      [yts, inputs, settings, rules, meta, lbCache] = await Promise.all(['yts', 'inputs', 'settings', 'rules', 'meta', 'lb'].map(k => idb.get(k)));
-      inputs = inputs || []; settings = settings || { lbUser: '' }; rules = rules || []; meta = meta || {}; lbCache = lbCache || { user: '', listens: [] };
+      [yts, inputs, settings, rules, meta, lbCache, rulesDel] = await Promise.all(['yts', 'inputs', 'settings', 'rules', 'meta', 'lb', 'rulesDel'].map(k => idb.get(k)));
+      inputs = inputs || []; settings = settings || { lbUser: '' }; rules = rules || []; rulesDel = rulesDel || {}; meta = meta || {}; lbCache = lbCache || { user: '', listens: [] };
     } catch (e) { console.warn('IndexedDB', e); inputs = []; }
+    if (yts && meta.rulesSig === undefined) meta.rulesSig = rulesSig(rules);
     if (yts) { window.YTS = yts; S = makeS(); dataVer = meta.saved || 1; }
     log('allwrap (web) hazır · ' + (yts ? `${(yts.ev.length / 4).toLocaleString()} dinleme` : 'veri yok'));
     setInterval(lbTick, 20 * 60 * 1000);
@@ -229,12 +230,13 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       if (settings.lbUser) { step(tx('lb')); log('  ListenBrainz okunuyor...'); await fetchListens(settings.lbUser); listens = lbCache.listens; }
       const svc = ELookup.make('', (t, d, n) => step(tx('w_' + t), d, n));
       const info = await svc.info();
+      const overrides = overridesMap(), sig = rulesSig(rules); meta.rulesRemote = 0;
       const b = new EModel.Builder({
-        lookup: svc.lookup, info, overrides: overridesMap(), listens,
+        lookup: svc.lookup, info, overrides, listens,
         progress: k => { step(tx('st_' + k)); if (k !== 'done') log({ read: '[2/5] Video bilgileri...', videos: '[2/5] Video bilgileri (süre, kategori)...', tracks: '[3/5] Şarkı bilgileri (albüm, kapak, sanatçılar)...', artists: '[4/5] Sanatçı görselleri...' }[k] || ''); },
       });
       const publish = async (d, final) => {
-        yts = d; dataVer = Date.now(); await idb.set('yts', d);
+        yts = d; dataVer = Date.now(); meta.rulesSig = sig; await idb.set('yts', d);
         // ara sonuç (sanatçı fotoğrafları yok) işaretlenir: sekme kapanırsa sonraki açılışta işleme kendiliğinden sürer
         if (final) { meta.saved = dataVer; meta.partial = false; } else meta.partial = true;
         await idb.set('meta', meta);
@@ -257,7 +259,25 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
 
   // ------------------------------------------------------------ düzeltmeler
   const badName = x => !x || x.length > 120 || /[\n\r]/.test(x) || x.includes('=>') || ` ${x} `.includes(' # ') || x.includes('+');
+  /** Kuralların sıradan bağımsız özeti: gösterilen veri hangi kurallarla işlendi? */
+  const rulesSig = rs => JSON.stringify(rs.map(r => [EU.fold(r.src), r.to || []]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
+  /** Başka cihazın kurallarını kural kural birleştirir: aynı sanatçıda son değişiklik (ya da silme) kazanır. */
+  function mergeRules(rs, del) {
+    const at = new Map(rules.map(r => [EU.fold(r.src), r]));
+    for (const r of rs || []) { const k = EU.fold(r.src), o = at.get(k); if (!o || (r.t || 0) > (o.t || 0)) at.set(k, r); }
+    for (const k in del || {}) rulesDel[k] = Math.max(rulesDel[k] || 0, del[k]);
+    rules = [...at].filter(([k, r]) => !(rulesDel[k] >= (r.t || 0))).map(([, r]) => r);
+  }
+  /** Kurallar yerelde değişti: çıkanlara silinme zamanı yaz, Drive'a gönderilmeyi beklesin. */
+  async function rulesChanged(before) {
+    const keys = new Set(rules.map(r => EU.fold(r.src)));
+    for (const r of before) { const k = EU.fold(r.src); if (!keys.has(k)) rulesDel[k] = Date.now(); }
+    for (const k of keys) delete rulesDel[k];
+    ruleSeq++; meta.rulesDirty = 1;
+    await idb.set('rules', rules); await idb.set('rulesDel', rulesDel); await idb.set('meta', meta);
+  }
   async function setRule(b) {
+    const before = rules;
     if (b.op === 'del') { rules = rules.filter(r => EU.fold(r.src) !== EU.fold(b.src || '')); }
     else {
       const src = String(b.src || '').trim(), to = (Array.isArray(b.to) ? b.to : []).map(x => String(x).trim()).filter(Boolean);
@@ -265,11 +285,12 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       if (badName(src) || to.some(badName) || (to.length === 1 && EU.fold(to[0]) === EU.fold(src))) throw new Error('Geçersiz ad (=>, + ve # kullanılamaz; ad kendisine yönlendirilemez).');
       const keys = new Set([EU.fold(src), EU.fold(b.old || '')].filter(Boolean));
       const i = rules.findIndex(r => keys.has(EU.fold(r.src)));
-      const rule = { src, to, note, section: 'Siteden eklenenler', key: EU.fold(src) };
+      const rule = { src, to, note, section: 'Siteden eklenenler', key: EU.fold(src), t: Date.now() };
       rules = rules.filter((r, n) => n === i || !keys.has(EU.fold(r.src)));
       if (i >= 0) rules[rules.findIndex(r => keys.has(EU.fold(r.src)))] = rule; else rules.push(rule);
     }
-    await idb.set('rules', rules);
+    await rulesChanged(before);
+    queueRules();
     return rules;
   }
 
@@ -296,12 +317,14 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     const start = ent.off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
     const d = JSON.parse(await new Response(file.slice(start, start + ent.csize).stream().pipeThrough(new DecompressionStream('gzip'))).text());
     if (d.app !== 'allwrap') throw new Error(tx('notBackup'));
-    yts = d.yts || null; rules = d.rules || []; if (d.settings) settings = d.settings; if (d.inputs) inputs = d.inputs; lbCache = d.lb || lbCache;
-    meta.saved = Date.now();
+    const before = rules;
+    yts = d.yts || null; rules = (d.rules || []).map(r => ({ ...r, t: Date.now() })); if (d.settings) settings = d.settings; if (d.inputs) inputs = d.inputs; lbCache = d.lb || lbCache;
+    meta.saved = Date.now(); meta.rulesSig = rulesSig(rules);
+    await rulesChanged(before);
     for (const [k, v] of [['yts', yts], ['rules', rules], ['settings', settings], ['inputs', inputs], ['lb', lbCache], ['meta', meta]]) await idb.set(k, v);
   }
   async function reset(all) {
-    for (const k of ['yts', 'inputs', 'lb', 'meta', ...(all ? ['settings', 'rules'] : [])]) await idb.del(k);
+    for (const k of ['yts', 'inputs', 'lb', 'meta', ...(all ? ['settings', 'rules', 'rulesDel'] : [])]) await idb.del(k);
   }
 
   // ------------------------------------------------------------ Drive
@@ -335,6 +358,35 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   }
   const MB = n => (n / 1048576).toLocaleString(lang(), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
+  /* Sanatçı düzeltmeleri ayrı, küçük bir dosyada: kural eklenince/silinince hemen gider (yeniden işlemeyi ve büyük veri
+     yüklemesini beklemez), önce Drive'dakiyle birleştirilir ki iki cihazda yapılan değişiklikler birbirini ezmesin. */
+  const RULES = 'allwrap-rules.json.gz';
+  let ruleSeq = 0, ruleTimer = 0, ruleBusy = false, ruleNoPopup = false, ruleChain = Promise.resolve();
+  const rulesOnce = () => (ruleChain = ruleChain.catch(() => {}).then(async () => {
+    const f = await EDrive.load(RULES), seq = ruleSeq, old = rulesSig(rules);
+    const state = () => JSON.stringify([rules, rulesDel]);
+    if (f) mergeRules(f.data.rules, f.data.del);
+    if (rulesSig(rules) !== old) meta.rulesRemote = 1;
+    await idb.set('rules', rules); await idb.set('rulesDel', rulesDel);
+    if (!f || JSON.stringify([f.data.rules, f.data.del]) !== state()) await EDrive.save(RULES, { rules, del: rulesDel });
+    if (seq === ruleSeq) meta.rulesDirty = 0;
+    await idb.set('meta', meta);
+  }));
+  /** Başka cihazdan gelen kural gösterilen veriye henüz işlenmediyse yeniden işle (sürüyorsa bitince tekrar bakılır). */
+  function applyRemoteRules() {
+    if (meta.rulesRemote && rulesSig(rules) !== meta.rulesSig && inputs.length && !job.running && !sample) { log('  Düzeltmeler başka cihazda değişmiş: yeniden işleniyor'); build(); }
+  }
+  async function syncRules() {
+    if (sample || !EDrive.enabled() || !(meta.drive || meta.gWant)) return;
+    if (!EDrive.signedIn() && ruleNoPopup) return;  // pencere bir kez kapatıldıysa her kuralda yeniden açma; "Kaydet" kartı bekler
+    ruleBusy = true; refreshUi();
+    try { await login(false, true); ruleNoPopup = false; await rulesOnce(); log('  ☁ Düzeltmeler Drive ile eşitlendi'); }
+    catch (e) { if (e.login) ruleNoPopup = true; log('  ! Drive (düzeltmeler): ' + e.message, 'err'); }
+    ruleBusy = false; refreshUi();
+    applyRemoteRules();
+  }
+  function queueRules() { clearTimeout(ruleTimer); ruleTimer = setTimeout(syncRules, 600); }
+
   let pushing = false;  // Drive'a yükleme sürüyor: kenar kartı uyarı değil "kaydediliyor" der
   async function pushDrive(interactive = true, auto = false) {
     if (sample || !yts) return;
@@ -343,14 +395,16 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     try {
       await login(interactive, auto);
       box?.set(tx('bPush'), tx('bPushD'));
+      await rulesOnce();
       await EDrive.save('allwrap-data.json.gz', yts);
-      await EDrive.save('allwrap-inputs.json.gz', { inputs, rules, settings, lb: lbCache, saved: meta.saved || Date.now() });
+      await EDrive.save('allwrap-inputs.json.gz', { inputs, rules, rulesDel, rulesSig: meta.rulesSig, settings, lb: lbCache, saved: meta.saved || Date.now() });
       meta.drive = meta.saved || Date.now(); meta.declined = false; meta.gWant = 0; await idb.set('meta', meta);
       box?.close(); box = null;
       if (interactive) UI.toast('☁️ ' + tx('saved'));
       log('  ☁ Google Drive\'a kaydedildi');
     } catch (e) { box?.close(); if (!e.login) UI.toast('⚠️ ' + tx('syncFail') + ': ' + e.message); log('  ! Drive: ' + e.message, 'err'); }
     pushing = false; refreshUi();
+    applyRemoteRules();
   }
   /** Drive'daki kayıt daha yeniyse onu yükler. quietSame: zaten güncelse bildirim yok (eşitle → hemen ardından kaydeder) */
   async function pullDrive(interactive, quietSame, auto) {
@@ -363,20 +417,26 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       if (meta.saved && extra.data.saved <= meta.saved && yts) {
         meta.drive = meta.drive || extra.data.saved; box?.close();
         if (interactive && !quietSame) UI.toast('☁️ ' + tx('upToDate'));
+        await syncRules();
         return true;
       }
       const d = await EDrive.load('allwrap-data.json.gz', (a, b) => box?.set(null, b ? tx('bDl', { a: MB(a), b: MB(b) }) : tx('bDl0', { a: MB(a) }), b ? a / b : null));
       if (!d) { box?.close(); return false; }
       box?.set(null, tx('bPrep'), null);
       await new Promise(r => setTimeout(r, 30));  // "Hazırlanıyor" ekrana çıksın (aşağısı ana iş parçacığını bir süre tutar)
-      yts = d.data; inputs = extra.data.inputs || []; rules = extra.data.rules || []; settings = extra.data.settings || settings; lbCache = extra.data.lb || lbCache;
+      yts = d.data; inputs = extra.data.inputs || []; settings = extra.data.settings || settings; lbCache = extra.data.lb || lbCache;
+      if (!extra.data.rulesDel) rules = rules.filter(r => r.t);  // eski kayıt silinenleri bilmez: zamansız yerel kuralların yerine geçer
+      mergeRules(extra.data.rules, extra.data.rulesDel);
+      meta.rulesSig = extra.data.rulesSig ?? rulesSig(extra.data.rules || []);
+      meta.rulesRemote = rulesSig(rules) !== meta.rulesSig ? 1 : 0;
       meta.saved = meta.drive = extra.data.saved; sample = false;
-      for (const [k, v] of [['yts', yts], ['inputs', inputs], ['rules', rules], ['settings', settings], ['lb', lbCache], ['meta', meta]]) await idb.set(k, v);
+      for (const [k, v] of [['yts', yts], ['inputs', inputs], ['rules', rules], ['rulesDel', rulesDel], ['settings', settings], ['lb', lbCache], ['meta', meta]]) await idb.set(k, v);
       dataVer = Date.now();
       if (!App.setData(yts)) { location.reload(); return true; }
       box?.close();
       UI.toast('☁️ ' + (interactive ? tx('pullOk') : tx('pulled')));
       refreshUi();
+      await syncRules();
       return true;
     } catch (e) { box?.close(); if (interactive && !e.login) UI.toast('⚠️ ' + e.message); return false; }
   }
@@ -456,7 +516,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   // ------------------------------------------------------------ arayüz parçaları (Setup kullanır)
   const G_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" class="g-ic"><path fill="#4285F4" stroke="none" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" stroke="none" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" stroke="none" d="M5.8 14c-.2-.7-.4-1.3-.4-2s.1-1.4.4-2V7.1H2.1A11 11 0 0 0 1 12c0 1.8.4 3.4 1.1 4.9L5.8 14z"/><path fill="#EA4335" stroke="none" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1L5.8 10c.9-2.6 3.3-4.6 6.2-4.6z"/></svg>';
   const driveOn = () => EDrive.enabled() && !!meta.drive;
-  const unsaved = () => !sample && !!yts && !(driveOn() && meta.drive >= (meta.saved || 0));
+  const unsaved = () => !sample && !!yts && !(driveOn() && meta.drive >= (meta.saved || 0) && !meta.rulesDirty);
 
   /** Karşılama ekranının üstü: tanıtım + örnek veri */
   function hero() {
@@ -585,7 +645,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   function banner(c, p) {
     if (!sample && !unsaved()) return false;
     const g = EDrive.enabled() && (meta.drive || meta.gWant), uT = tx(g ? 'unsavedG' : 'unsaved'), uD = tx(g ? 'unsavedGD' : 'unsavedD');
-    if (!sample && pushing) {
+    if (!sample && (pushing || ruleBusy)) {
       c.hidden = false; c.className = 'live job-card';
       c.innerHTML = `<div class="live-h"><span class="jc-dot"></span><span>${tx('syncing')}</span></div>`;
       p.hidden = false; p.classList.remove('web-warn'); p.onclick = null;

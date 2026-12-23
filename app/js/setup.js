@@ -254,6 +254,9 @@ const Setup = (() => {
     timer = setTimeout(poll, fast ? 1200 : full ? 4000 : doneAt ? 3000 : 12000);
   }
 
+  // web: Drive kaydı başladı/bitti → kenar kartı sıradaki yoklamayı (12 sn'ye kadar) beklemesin
+  document.addEventListener('allwrap:web', () => { if (st) { clearTimeout(timer); timer = setTimeout(poll, 50); } });
+
   const busy = () => upActive() || !$('#fixSheet').hidden || !$('#story').hidden || !$('#setupSheet').hidden || !$('#conSheet').hidden || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
   function onStatus() {
     if (typeof App !== "undefined") App.lbState(!!(st.settings && st.settings.lbUser));
