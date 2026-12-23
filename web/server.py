@@ -356,6 +356,11 @@ def make_handler(svc, static):
     return H
 
 
+class Server(ThreadingHTTPServer):
+    # Varsayılan 5: bir sayfa açılışı 20'den çok dosyayı birden ister, sıra dolunca bağlantı düşer ve sayfa yarım açılır
+    request_queue_size = 256
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
@@ -381,7 +386,7 @@ def main():
                 print(f"  {f}: {len(d):,}")
     print(f"allwrap bilgi servisi: http://{a.host}:{a.port}  önbellek: {svc.db.count()}  API anahtarı: {'var' if svc.key else 'yok'}",
           flush=True)
-    ThreadingHTTPServer((a.host, a.port), make_handler(svc, Path(a.static))).serve_forever()
+    Server((a.host, a.port), make_handler(svc, Path(a.static))).serve_forever()
 
 
 if __name__ == "__main__":
