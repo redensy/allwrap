@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Music and Spotify Stats | allwrap</title>
+<meta name="description" content="See your top songs, artists and listening habits. Processes your YouTube Music and Spotify history in your browser; free, no account needed.">
+<link rel="canonical" href="https://allwrap.duckdns.org/en/">
+<link rel="alternate" hreflang="tr" href="https://allwrap.duckdns.org/tr/">
+<link rel="alternate" hreflang="en" href="https://allwrap.duckdns.org/en/">
+<link rel="alternate" hreflang="x-default" href="https://allwrap.duckdns.org/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="allwrap">
+<meta property="og:title" content="YouTube Music and Spotify Stats | allwrap">
+<meta property="og:description" content="See your top songs, artists and listening habits. Processes your YouTube Music and Spotify history in your browser; free, no account needed.">
+<meta property="og:url" content="https://allwrap.duckdns.org/en/">
+<meta property="og:image" content="https://allwrap.duckdns.org/site/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b10">
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"allwrap","url":"https://allwrap.duckdns.org/","description":"See your top songs, artists and listening habits. Processes your YouTube Music and Spotify history in your browser; free, no account needed.","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":["tr","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/img/icon.svg" alt="" width="34" height="34">allwrap</a><a class="lang" href="/tr/" hreflang="tr" lang="tr">Türkçe</a></header>
+<main>
+<h1>Your YouTube Music and Spotify listening stats</h1>
+<p class="lead">allwrap turns your listening history into your top songs, artists and albums. There is no waiting for a year-end recap: look at any date range, any day. It is free and you don't need an account.</p>
+<a class="cta" href="/">Open the app</a>
+<p class="note">No file yet? You can explore with sample data from the start screen.</p>
+<figure><img src="/site/ekran-en.webp" width="1440" height="900" alt="allwrap home page showing the music stats of a sample listener"><figcaption>The home page with sample data.</figcaption></figure>
+<h2>What you get</h2>
+<ul>
+<li><b>Your top lists:</b> songs, artists and albums, by listening time and number of plays.</li>
+<li><b>Your habits:</b> the hours and days you listen, your streaks and the songs you skip.</li>
+<li><b>Your years:</b> a summary of every year and month, compared with the period before.</li>
+<li><b>Story and share cards:</b> watch your stats as a full-screen story or share them as an image.</li>
+</ul>
+<h2>How to see your YouTube Music stats</h2>
+<p>Google hands out your listening history on its download page, Takeout. YouTube Music is part of the YouTube history.</p>
+<ol>
+<li>Open <a href="https://takeout.google.com/settings/takeout/custom/youtube">Google Takeout</a>. YouTube is already selected.</li>
+<li>Click "All YouTube data included" and keep only history, music (library) and playlists.</li>
+<li>Under "Multiple formats", choose <b>JSON</b> for history.</li>
+<li>Create the export. A download link arrives by email within a few hours, sometimes a few days.</li>
+<li>Drop the .zip into allwrap without unpacking it and press "Process data".</li>
+</ol>
+<h2>How to add your Spotify history</h2>
+<ol>
+<li>Open the <a href="https://www.spotify.com/account/privacy/">Spotify privacy page</a>.</li>
+<li>Tick <b>Extended streaming history</b> and request your data.</li>
+<li>Click the link in the confirmation email.</li>
+<li>The file arrives within 30 days. Drop the .zip into allwrap and it is merged with your YouTube Music history.</li>
+</ol>
+<h2>Where does my data go?</h2>
+<p>The files you upload are processed <b>in your own browser</b> and are not sent to our server. To find covers, albums and artist photos, only song and channel IDs plus artist and song names are sent. When you listened is never sent.</p>
+<p>To see your data on other devices, you can sign in with Google. It is then saved to a hidden app folder in your own Google Drive. allwrap cannot see your other Drive files.</p>
+<h2>Questions</h2>
+<dl>
+<dt>Does it cost anything?</dt><dd>No. The source code is also open on <a href="https://github.com/redensy/allwrap">GitHub</a>.</dd>
+<dt>Does it work on a phone?</dt><dd>Yes. It runs in the browser and can be added to your home screen like an app.</dd>
+<dt>Are new listens added automatically?</dt><dd>Yes, if you connect a free ListenBrainz account. Otherwise you upload a new Takeout file now and then.</dd>
+<dt>Is Apple Music supported?</dt><dd>Not yet.</dd>
+<dt>Do I have to sign in with Google?</dt><dd>No. Google sign-in is in testing and only works for added accounts; you can request access. Without it, your data stays in that browser and is deleted if you clear the browser's data.</dd>
+</dl>
+<a class="cta" href="/">Open the app</a>
+</main>
+<footer>allwrap is an independent project and is not affiliated with Google, YouTube or Spotify.</footer>
+<script>document.querySelectorAll('a[href="/"]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.getItem('lang')||localStorage.setItem('lang','en')}catch{}}))</script>
+</body>
+</html>

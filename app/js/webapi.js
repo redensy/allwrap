@@ -10,9 +10,9 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
   const L = {
     tr: {
       heroT: 'Müzik geçmişin, her gün.', heroD: 'YouTube Music, YouTube ve Spotify geçmişinden en çok dinlediklerin, alışkanlıkların, hikaye ve paylaşım kartları. Kurulum yok, kayıt zorunlu değil.',
-      sample: 'Örnek veriyle gez', sampleD: 'Önce nasıl göründüğüne bak: uydurma bir dinleyicinin iki yılı.',
+      how: 'Nasıl çalışır?', sample: 'Örnek veriyle gez', sampleD: 'Önce nasıl göründüğüne bak: uydurma bir dinleyicinin iki yılı.',
       back: 'Daha önce Google ile kaydettin mi?', google: 'Google ile devam et',
-      privacy: 'Dinleme geçmişin bilgisayarından çıkmaz: dosyalar bu tarayıcıda işlenir. Sunucuya sadece şarkı kimlikleri gider (kapak ve albüm bilgisi almak için).',
+      privacy: 'Dinleme geçmişin bilgisayarından çıkmaz: dosyalar bu tarayıcıda işlenir. Kapak ve albüm bilgisi için sunucuya sadece şarkı ve kanal kimlikleri ile sanatçı ve şarkı adları gider; ne zaman dinlediğin gitmez.',
       gH: 'Google hesabı ve kayıt', gOn: 'Google Drive\'a kaydediliyor', gOff: 'Sadece bu tarayıcıda',
       gOnD: 'Her cihazda Google ile giriş yapınca verin gelir. Son kayıt: {t}',
       gOffD: 'Tarayıcı verisi temizlenirse, başka bir tarayıcıdan ya da telefondan girersen verin orada olmaz. Google ile kaydedersen her cihazda giriş yapınca gelir.',
@@ -51,9 +51,9 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
     },
     en: {
       heroT: 'Your music history, every day.', heroD: 'Top songs, artists, habits, a story mode and share cards from your YouTube Music, YouTube and Spotify history. Nothing to install, no sign-up required.',
-      sample: 'Explore with sample data', sampleD: 'See how it looks first: two years of a made-up listener.',
+      how: 'How does it work?', sample: 'Explore with sample data', sampleD: 'See how it looks first: two years of a made-up listener.',
       back: 'Saved with Google before?', google: 'Continue with Google',
-      privacy: 'Your listening history never leaves your computer: files are processed in this browser. Only song IDs go to the server (to fetch covers and album info).',
+      privacy: 'Your listening history never leaves your computer: files are processed in this browser. To fetch covers and album info, only song and channel IDs plus artist and song names go to the server, never when you listened.',
       gH: 'Google account & saving', gOn: 'Saving to Google Drive', gOff: 'Only in this browser',
       gOnD: 'Sign in with Google on any device and your data is there. Last saved: {t}',
       gOffD: 'If browser data is cleared, or you open allwrap on another browser or your phone, your data will not be there. Save with Google and it appears on every device you sign in on.',
@@ -524,6 +524,7 @@ window.WebApi = !window.ALLWRAP_WEB ? undefined : (() => {
       <div class="web-hero-b"><button class="btn web-sample" type="button" onclick="WebApi.loadSample()"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4v16l13-8z"/></svg>${tx('sample')}</button>
       <button class="btn glass g-btn web-sample" type="button" onclick="WebApi.pullDrive(true)">${G_ICON}${tx('google')}</button></div>
       <small class="web-sub">${tx('sampleD')} · ${tx('back')}</small>
+      <small class="web-sub web-access"><a class="linkbtn" href="/${lang() === 'tr' ? 'tr' : 'en'}/">${tx('how')}</a></small>
       <small class="web-sub web-access">${tx('noAccess')} <button class="linkbtn" type="button" onclick="WebApi.feedback('access')">${tx('askAccess')}</button></small></div>`;
   }
   const privacy = () => `<p class="web-priv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${tx('privacy')}</p>`;

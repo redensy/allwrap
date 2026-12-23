@@ -67,6 +67,11 @@ def _tables(key):
 
 # asong sonuçları Python'daki gibi sanatçı aramasıyla aynı önbellekte durur
 STORE = {"asong": "asearch"}
+SITE = ROOT / "web" / "site"  # arama motorları ve tanıtım sayfaları (yalnız web sürümünde)
+SITE_FILES = {"/robots.txt": ("robots.txt", "text/plain; charset=utf-8"), "/sitemap.xml": ("sitemap.xml", "application/xml; charset=utf-8"),
+              "/tr/": ("tr.html", "text/html; charset=utf-8"), "/en/": ("en.html", "text/html; charset=utf-8"),
+              "/site/site.css": ("site.css", "text/css; charset=utf-8"),
+              **{f"/site/{n}-{g}.{e}": (f"{n}-{g}.{e}", f"image/{e}") for n, e in (("og", "png"), ("ekran", "webp")) for g in ("tr", "en")}}
 SAMPLE = ROOT / "web" / "sample.json"  # örnek veri (dev/web/ornek_veri.sh ile üretilir)
 
 
@@ -260,6 +265,11 @@ def make_handler(svc, static):
                 return (self.headers.get("X-Forwarded-For") or "127.0.0.1").split(",")[0].strip()
             return self.client_address[0]
 
+        def do_HEAD(self):  # bağlantı önizleyiciler HEAD ile sorabilir
+            if self.path.split("?")[0] in SITE_FILES or self.path in ("/tr", "/en"):
+                return self.do_GET()
+            return super().do_HEAD()
+
         def do_GET(self):
             if self.path.startswith("/api/suggest"):
                 return self._suggest()
@@ -268,6 +278,14 @@ def make_handler(svc, static):
             if self.path.startswith("/api/"):
                 return self._json(404, {"error": "yok"})
             path = self.path.split("?")[0]
+            if path in SITE_FILES:
+                f, ctype = SITE_FILES[path]
+                return self._raw((SITE / f).read_bytes(), ctype)
+            if path in ("/tr", "/en"):
+                self.send_response(301)
+                self.send_header("Location", path + "/")
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
             if path == "/data.js":  # web sürümü: veri yok, arayüz web modunda açılır (veri tarayıcıda/Drive'da)
                 return self._raw(b"window.ALLWRAP_WEB=1;\n", "text/javascript; charset=utf-8")
             if path == "/sample.json" and SAMPLE.exists():
@@ -283,7 +301,8 @@ def make_handler(svc, static):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", cache)
             self.end_headers()
-            self.wfile.write(body)
+            if self.command != "HEAD":
+                self.wfile.write(body)
 
         def _suggest(self):
             """YouTube Music radyosu (ilgili şarkılar) — 'Bi dinle' kartı. Gelen tek şey bir şarkı kimliği; süzme tarayıcıda."""
